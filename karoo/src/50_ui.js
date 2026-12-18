@@ -17,7 +17,7 @@
   const HERO_FALLBACK = { riaan: { id: 'riaan', name: 'Riaan', title: 'the Ranger', start: 'sling', perk: '' } };
   const heroes = () => (C().HEROES && Object.keys(C().HEROES).length ? C().HEROES : HERO_FALLBACK);
   const heroOrder = () => (C().HERO_ORDER || Object.keys(heroes())).filter(id => heroes()[id]);
-  const KM = { pretoria: 0, freestate: 455, karoo: 1000, hexriver: 1330, cape: 1460 };
+  const KM = { pretoria: [0, 'Pretoria'], freestate: [460, 'Bloemfontein'], karoo: [940, 'Beaufort West'], hexriver: [1290, 'De Doorns'], cape: [1460, 'Cape Town'] };
 
   /* pixel canvases: art-res source → element drawn at an integer device scale (css ≈ CSS px per art px) */
   function pxCanvas(src, css) {
@@ -36,16 +36,16 @@
 
   /* tap: pointer based (robust against canvas touch handlers), with movement cancel for scroll lists and an input lock */
   function tap(el, fn, o = {}) {
-    let down = false, id = -1, sx = 0, sy = 0;
-    el.addEventListener('pointerdown', e => { if (e.button > 0) return; down = true; id = e.pointerId; sx = e.clientX; sy = e.clientY; el.classList.add('press'); e.stopPropagation(); });
+    let down = false, id = -1, sx = 0, sy = 0, downAt = 0;
+    el.addEventListener('pointerdown', e => { if (e.button > 0) return; down = true; id = e.pointerId; sx = e.clientX; sy = e.clientY; downAt = T(); el.classList.add('press'); e.stopPropagation(); });
     el.addEventListener('pointermove', e => { if (down && e.pointerId === id && Math.hypot(e.clientX - sx, e.clientY - sy) > 14) { down = false; el.classList.remove('press'); } });
     const end = e => { if (!down || e.pointerId !== id) return; down = false; el.classList.remove('press'); if (e.type === 'pointerup') fire(e); };
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     el.addEventListener('pointerleave', e => { if (down && e.pointerType === 'mouse') { down = false; el.classList.remove('press'); } });
-    el.addEventListener('click', e => { if (e.detail === 0) fire(e); });
+    el.addEventListener('click', e => { if (e.detail === 0) { downAt = T(); fire(e); } });
     function fire(e) {
       if (el.disabled || (el.classList.contains('off') && !o.allowOff)) { if (o.onOff) o.onOff(); return; }
-      const lock = Math.max(+(el.dataset.lock || 0), S.lockUntil || 0); if (T() < lock) return;
+      const lock = Math.max(+(el.dataset.lock || 0), S.lockUntil || 0); if (T() < lock || downAt < lock) return; // a press that began before the screen was ready never counts
       if (o.sound !== false) sfx('click', { vol: 0.5 });
       try { fn(e); } catch (err) { console.error('UI tap', err); }
     }
@@ -204,6 +204,7 @@
     try { el = b(data || {}); } catch (e) { console.error('UI.show ' + name, e); el = $('div', 'scr solid'); el.appendChild(topBar(name.toUpperCase(), () => UI.show('title'))); }
     if (prev && prev.el && prev.el.parentNode) prev.el.remove();
     document.querySelectorAll('#ui>.modal').forEach(m => m.remove());
+    const bn = document.getElementById('kn-banner'); if (bn) { bn.remove(); S.bannerUntil = 0; }
     el.dataset.screen = name; S.root.insertBefore(el, S.toasts);
     S.cur = { name, el, t: T(), data };
     setPauseVis(false);
@@ -225,8 +226,8 @@
     if (!S.inited) return;
     const wait = (S.bannerUntil || 0) - T(); if (wait > 0) { clearTimeout(S.tqT); S.tqT = setTimeout(pumpToasts, wait + 60); return; }
     while (S.toasts.children.length < 2 && S.tq.length) {
-      const d = S.tq.shift(), el = $('div', 'toast ' + d.kind), ic = { evolve: 'star', quest: 'trophy', warn: 'skull' }[d.kind];
-      if (ic) el.appendChild(pxIcon(ic, 1.25)); el.appendChild($('span', '', esc(d.text))); el._d = d;
+      const d = S.tq.shift(), el = $('div', 'toast ' + d.kind), ic = { evolve: 'star', quest: 'trophy', warn: 'skull', power: 'loadshed' }[d.kind];
+      if (ic) el.appendChild(pxIcon(ic, 1.25)); el.appendChild($('span', '', esc(d.text) + (d.kind === 'power' ? '<br><small>Power’s out. The dark creeps closer — stay in your light.</small>' : ''))); el._d = d;
       S.toasts.appendChild(el); if (d.kind === 'evolve' || d.kind === 'quest') buzz(15);
       el._tm = setTimeout(() => { el.remove(); pumpToasts(); }, 2650);
     }
@@ -304,6 +305,7 @@
       o.globalCompositeOperation = 'lighter'; const g = o.createRadialGradient(cxr, H + 6, 2, cxr, H + 6, (H - hz) * 0.9); g.addColorStop(0, 'rgba(255,214,150,.42)'); g.addColorStop(1, 'rgba(255,214,150,0)'); o.fillStyle = g; o.fillRect(0, hz, W, H - hz);
       for (const e of st.eyes) { const bl = (s + e.ph) % 7; if (bl > 6.75) continue; const a = 0.55 + 0.45 * Math.sin(s * 1.3 + e.ph); o.globalAlpha = a; o.fillStyle = e.c; o.fillRect(e.x, e.y, e.sz, 1); o.fillRect(e.x + 2 + e.sz, e.y, e.sz, 1); }
       o.globalAlpha = 1; o.globalCompositeOperation = 'source-over';
+      const fy = Math.round(H * (H > W ? 0.7 : 0.62)), fg = o.createLinearGradient(0, fy, 0, H); fg.addColorStop(0, 'rgba(11,7,22,0)'); fg.addColorStop(0.35, 'rgba(11,7,22,.82)'); fg.addColorStop(1, 'rgba(11,7,22,.96)'); o.fillStyle = fg; o.fillRect(0, fy, W, H - fy);
       ctx.imageSmoothingEnabled = false; ctx.drawImage(off, 0, 0, W, H, 0, 0, W * k, H * k);
     }
     return { draw, reset() { off = null; } };
@@ -319,7 +321,9 @@
     const sc = titleScene(bg); addTick(t => sc.draw(t)); const rs = () => sc.reset(); window.addEventListener('resize', rs, { once: true });
     const bar = $('div', 'bar'); bar.appendChild($('div', 'grow')); bar.appendChild(goldPill()); el.appendChild(bar);
     const lg = $('div', 'title-logo'), L = pxCanvas(logoCanvas(), window.innerHeight < 520 ? 2 : 3); L.classList.add('logo'); lg.appendChild(L);
-    lg.appendChild(pxText('Survive the night. Drive to the Cape.', 1.25, { color: '#d9ccff', outline: '#120826' })); el.appendChild(lg);
+    lg.appendChild(pxText('Survive the night. Drive to the Cape.', 1.25, { color: '#d9ccff', outline: '#120826' }));
+    if (Meta.stageBeaten('hexriver') && !Meta.unlocked('hero:drico')) lg.appendChild($('div', 'tease', 'A passenger waits in Cape Town…'));
+    el.appendChild(lg);
     const menu = $('div', 'title-menu');
     let saved = null; try { saved = Run.hasSave() ? (Run.savedInfo ? Run.savedInfo() : {}) : null; } catch (e) { saved = null; }
     if (saved) {
@@ -369,7 +373,7 @@
       const pin = $('div', 'pin' + (s.id === nx.id && !beat ? ' here' : '')); pin.appendChild(pxIcon(beat ? 'star' : un ? 'car' : 'lock', 1.6)); wrapEl.appendChild(pin); wrapEl.appendChild(card);
       const th = $('div', 'thumb'); th.appendChild(stageThumb(s.id, !un)); card.appendChild(th);
       const inf = $('div', 'info');
-      inf.appendChild($('div', 'km', (KM[s.id] != null ? KM[s.id].toLocaleString('en-ZA') + ' KM' : 'LEG ' + (i + 1))));
+      const km = KM[s.id]; inf.appendChild($('div', 'km', km ? (km[0] ? '≈' : '') + km[0].toLocaleString('en-ZA') + ' KM · ' + esc(km[1]).toUpperCase() : 'LEG ' + (i + 1)));
       inf.appendChild(pxText(s.name.toUpperCase(), 2, { grad: un ? GOLD_GRAD : ['#9a90b8', '#7a7098', '#5a5078'] }));
       inf.appendChild($('div', 'small muted', esc(s.sub || '') + (s.blurb && un ? ' — ' + esc(s.blurb) : '')));
       const tags = $('div', 'row'); tags.style.gap = '6px'; tags.style.flexWrap = 'wrap';
@@ -571,7 +575,11 @@
     let offers = (d.offers || []).slice(), banish = false;
     const el = $('div', 'scr dim choose'), P = G.P;
     const hd = $('div', 'hd');
-    if (kind === 'levelup') { hd.appendChild(pxText('LEVEL UP!', 5, { grad: GOLD_GRAD })); hd.appendChild($('div', 'small muted', 'Level ' + (P ? P.level : '') + ' — pick one')); }
+    if (kind === 'levelup') {
+      const q = (d.counts && d.counts.queued) | 0, row = $('div', 'row center'); row.appendChild(pxText('LEVEL UP!', 5, { grad: GOLD_GRAD }));
+      if (q > 1) { const t = pxText('×' + q, 3, { color: '#ffffff' }); t.classList.add('qtag'); row.appendChild(t); }
+      hd.appendChild(row); hd.appendChild($('div', 'small muted', 'Level ' + (P ? P.level : '') + ' — pick one' + (q > 1 ? ' (' + q + ' waiting)' : '')));
+    }
     else { hd.appendChild(pxText('WINDPUMP SHRINE', 3, { grad: SKY_GRAD })); hd.appendChild($('div', 'small muted', 'The wind turns. Take one blessing.')); }
     el.appendChild(hd);
     const cards = $('div', 'cards'), tools = $('div', 'tools');
@@ -606,39 +614,81 @@
   BUILD.shrine = d => choiceScreen('shrine', d);
 
   /* ------------------------------------------------------------------ chest: slot-machine reveal ------------------------------------------------------------------ */
+  function chestShell(title, grad, tier) {
+    const el = $('div', 'scr dark chest'), rays = $('div', 'rays'), beam = $('div', 'beam'); el.appendChild(rays); el.appendChild(beam);
+    const body = $('div', 'cbody'), foot = $('div', 'cfoot'); el.appendChild(body); el.appendChild(foot);
+    body.appendChild(pxText(title, window.innerHeight < 520 ? 2.5 : 3, { grad }));
+    const gc = $('div', 'goldcount'); gc.appendChild(pxIcon('gold', 1.5)); gc.appendChild(pxText('0', 3, { color: '#ffd45a' })); gc.style.visibility = 'hidden'; foot.appendChild(gc);
+    const done = btn('COLLECT', 'big', () => { hideScreen(); try { Run.chestDone(); } catch (e) { G.mode = 'run'; } }, { css: 3 }); done.style.cssText = 'min-width:220px;visibility:hidden'; foot.appendChild(done);
+    const setGold = v => { const ng = pxText(fmtNum(v), 3, { color: '#ffd45a' }); gc.lastChild.replaceWith(ng); };
+    return { el, body, foot, gc, done, setGold };
+  }
+  function itemRow(it) {
+    const row = $('div', 'it'); row.appendChild(pxIcon(it.icon || 'star', 1.25));
+    const lbl = it.isEvo || it.kind === 'evo' ? ' — EVOLVED!' : it.kind === 'gold' ? '' : it.lv === 1 ? ' — NEW!' : it.lv ? ' — Lv ' + it.lv : '';
+    row.appendChild($('span', '', '<b>' + esc(it.title || '') + '</b><span style="color:' + (it.isEvo ? '#ffd34a' : '#bfb4e0') + '">' + esc(lbl) + '</span>'));
+    return row;
+  }
+  /* the jackpot: the base weapon flickers into its evolution, a white flash, and the new name is stamped down */
+  function evoChest(res) {
+    const items = res.items || [], evo = items.find(i => i.isEvo || i.kind === 'evo'), rest = items.filter(i => i !== evo), goldTotal = Math.round(res.gold || 0);
+    const sh = chestShell('EVOLUTION!', ['#ffffff', '#ffe48a', '#ffb43a', '#ff7a3a'], 2), { el, body, gc, done } = sh;
+    el.classList.add('evolve'); el.style.setProperty('--bc', '#ffd34a');
+    const W = C().WEAPONS || {}, from = evo.from && W[evo.from], fromIcon = (from && from.icon) || ('icon_' + (evo.from || 'sling'));
+    const land = window.innerHeight < 520, box = $('div', 'morph'), a = pxIcon(fromIcon, land ? 4 : 6), b = pxIcon(evo.icon || 'star', land ? 4 : 6); b.style.display = 'none';
+    box.appendChild(a); box.appendChild(b); body.appendChild(box);
+    const name = $('div', 'stamp'), sub = $('div', 'small muted', esc((from ? from.name : 'Your weapon') + ' has evolved'));
+    name.style.visibility = 'hidden'; sub.style.visibility = 'hidden'; body.appendChild(name); body.appendChild(sub);
+    const found = $('div', 'found'); body.appendChild(found);
+    const flash = $('div', 'flash'); el.appendChild(flash);
+    const t0 = T(), morph = 1300; let stage = 0, last = 0, showB = false, gShown = 0, ff = false;
+    const reveal = () => {
+      stage = 2; a.style.display = 'none'; b.style.display = ''; box.classList.add('done'); flash.classList.add('go');
+      const css = clamp(Math.floor((Math.min(window.innerWidth, 560) - 40) / Math.max(1, Art.textWidth(String(evo.title || '').toUpperCase()))), 2, land ? 3 : 5);
+      name.appendChild(pxText(String(evo.title || 'Evolved').toUpperCase(), css, { grad: GOLD_GRAD })); name.style.visibility = 'visible'; sub.style.visibility = 'visible';
+      sfx('evolve', { vol: 1 }); buzz(60); try { Fx.flash('#ffffff', 0.25); } catch (e) { /* */ }
+    };
+    const finish = () => { if (stage < 2) reveal(); stage = 3; rest.forEach((it, i) => { const r = itemRow(it); r.style.animationDelay = (i * 90) + 'ms'; found.appendChild(r); }); gc.style.visibility = goldTotal ? 'visible' : 'hidden'; done.style.visibility = 'visible'; done.dataset.lock = T() + 450; sfx('chest', { vol: 0.8 }); };
+    tap(el, () => { ff = true; }, { sound: false });
+    setTimeout(() => el.classList.add('lit'), 250);
+    addTick(t => {
+      const e = t - t0;
+      if (stage === 0) { stage = 1; }
+      if (stage === 1) {
+        const period = lerp(260, 35, clamp(e / morph, 0, 1));
+        if (t - last > period) { last = t; showB = !showB; a.style.display = showB ? 'none' : ''; b.style.display = showB ? '' : 'none'; sfx('tick', { vol: 0.35, pitch: 1 + e / morph }); }
+        box.style.transform = 'scale(' + (1 + 0.08 * Math.sin(e / 40) * (e / morph)) + ') rotate(' + (Math.sin(e / 55) * 4 * (e / morph)) + 'deg)';
+        if (ff || e > morph) { box.style.transform = ''; reveal(); }
+      } else if (stage === 2 && (ff || e > morph + 900)) finish();
+      if (stage === 3 && gShown < goldTotal) { gShown = Math.min(goldTotal, gShown + Math.max(1, Math.ceil(goldTotal / 24))); sh.setGold(gShown); }
+    });
+    lock(150);
+    return el;
+  }
   BUILD.chest = res => {
     const items = (res && res.items) || [], tier = clamp((res && res.tier) | 0, 0, 2), goldTotal = Math.round((res && res.gold) || 0);
-    const el = $('div', 'scr dark chest');
-    const best = items.some(i => i.isEvo) ? '#ffd34a' : items.length >= 5 ? '#c06bff' : items.length >= 3 ? '#4fb0ff' : ['#e8dcc8', '#cfe6ff', '#ffd34a'][tier];
+    if (items.some(i => i && (i.isEvo || i.kind === 'evo'))) return evoChest(res);
+    const sh = chestShell(['WOODEN CHEST', 'SILVER CHEST', 'GOLDEN CHEST'][tier], tier === 2 ? GOLD_GRAD : tier === 1 ? SKY_GRAD : ['#fff0d8', '#e8c89a', '#b88a5a'], tier), { el, body, gc, done } = sh;
+    const best = items.length >= 5 ? '#c06bff' : items.length >= 3 ? '#4fb0ff' : ['#e8dcc8', '#cfe6ff', '#ffd34a'][tier];
     el.style.setProperty('--bc', best);
-    const rays = $('div', 'rays'), beam = $('div', 'beam'); el.appendChild(rays); el.appendChild(beam);
-    el.appendChild(pxText(['WOODEN CHEST', 'SILVER CHEST', 'GOLDEN CHEST'][tier], 3, { grad: tier === 2 ? GOLD_GRAD : tier === 1 ? SKY_GRAD : ['#fff0d8', '#e8c89a', '#b88a5a'] }));
-    const box = $('div', 'box rattle'); box.appendChild(pxSpr('chest_' + tier, 6)); box.style.margin = '14px 0 4px'; el.appendChild(box);
-    const slots = $('div', 'slots'); el.appendChild(slots);
-    const found = $('div', 'found'); el.appendChild(found);
-    const gc = $('div', 'goldcount'); gc.appendChild(pxIcon('gold', 1.5)); let gnum = pxText('0', 3, { color: '#ffd45a' }); gc.appendChild(gnum); gc.style.visibility = 'hidden'; el.appendChild(gc);
-    const done = btn('COLLECT', 'big', () => { hideScreen(); try { Run.chestDone(); } catch (e) { G.mode = 'run'; } }, { css: 3 }); done.style.cssText = 'margin-top:14px;min-width:220px;visibility:hidden'; el.appendChild(done);
+    const land = window.innerHeight < 520, box = $('div', 'box rattle'); box.appendChild(pxSpr('chest_' + tier, land ? 3.5 : 6)); body.appendChild(box);
+    const slots = $('div', 'slots'); body.appendChild(slots);
+    const found = $('div', 'found' + (items.length > 2 ? ' many' : '')); body.appendChild(found);
     const pool = [];
     for (const k of Object.keys(C().WEAPONS || {})) pool.push(C().WEAPONS[k].icon || ('icon_' + k)); for (const k of Object.keys(C().PASSIVES || {})) pool.push(C().PASSIVES[k].icon || ('icon_' + k));
     if (!pool.length) pool.push('icon_sling', 'icon_embers', 'icon_boomerang', 'icon_storm', 'icon_biltong', 'icon_hat', 'icon_coin', 'icon_magnet');
-    const SL = [];
-    const nSlots = Math.max(1, items.length);
+    const SL = [], nSlots = Math.max(1, items.length);
     for (let i = 0; i < nSlots; i++) {
-      const s = $('div', 'slot'), strip = $('div', 'strip'); const n = 7;
+      const s = $('div', 'slot'), strip = $('div', 'strip'), n = 7;
       for (let k = 0; k < n; k++) { const w = $('div', ''); w.appendChild(pxIcon(pool[(i * 3 + k * 5) % pool.length], 2.5)); strip.appendChild(w); }
       s.appendChild(strip); slots.appendChild(s); SL.push({ s, strip, n, off: Math.random() * 64 * n, done: false });
     }
     const t0 = T(), build = 1250, step = 380; let lastTick = 0, phase = 0, revealed = 0, gShown = 0, finished = false, ff = false;
     const reveal = i => {
       const sl = SL[i], it = items[i]; if (!sl || sl.done) return; sl.done = true;
-      sl.strip.innerHTML = ''; sl.strip.style.transform = 'none'; const w = $('div', ''); w.appendChild(pxIcon((it && it.icon) || 'star', 2.5)); sl.strip.appendChild(w); sl.s.classList.add('done'); if (it && it.isEvo) sl.s.classList.add('evo');
-      if (it) {
-        const row = $('div', 'it'); row.appendChild(pxIcon(it.icon || 'star', 1.25));
-        const lbl = it.isEvo || it.kind === 'evo' ? ' — EVOLVED!' : it.kind === 'gold' ? '' : it.lv === 1 ? ' — NEW!' : it.lv ? ' — Lv ' + it.lv : '';
-        row.appendChild($('span', '', '<b>' + esc(it.title || '') + '</b><span style="color:' + (it.isEvo ? '#ffd34a' : '#bfb4e0') + '">' + esc(lbl) + '</span>'));
-        found.appendChild(row);
-      }
-      sfx(it && it.isEvo ? 'evolve' : 'reveal', { vol: 0.8, pitch: 1 + i * 0.08 }); buzz(it && it.isEvo ? 40 : 12);
+      sl.strip.innerHTML = ''; sl.strip.style.transform = 'none'; const w = $('div', ''); w.appendChild(pxIcon((it && it.icon) || 'star', 2.5)); sl.strip.appendChild(w); sl.s.classList.add('done');
+      if (it) found.appendChild(itemRow(it));
+      sfx('reveal', { vol: 0.8, pitch: 1 + i * 0.08 }); buzz(12);
     };
     const finish = () => {
       if (finished) return; finished = true;
@@ -647,23 +697,22 @@
       gc.style.visibility = 'visible'; done.style.visibility = 'visible'; done.dataset.lock = T() + 300;
       sfx('chest', { vol: 0.9 });
     };
-    tap(el, () => { if (!finished) { ff = true; } }, { sound: false });
+    tap(el, () => { if (!finished) ff = true; }, { sound: false });
     addTick(t => {
       const e = t - t0;
-      if (!finished && (ff || e > build + step * SL.length + 150)) { finish(); }
-      // spin the strips that are not revealed yet
+      if (!finished && (ff || e > build + step * SL.length + 150)) finish();
       const sp = e < build ? lerp(2.2, 1.1, e / build) : 0.9;
       for (const sl of SL) if (!sl.done) { sl.off = (sl.off + sp * 16) % (64 * sl.n); sl.strip.style.transform = 'translateY(' + (-Math.round(sl.off)) + 'px)'; }
       if (!finished && e < build + step * SL.length && t - lastTick > (e < build ? lerp(130, 55, e / build) : 90)) { lastTick = t; sfx('tick', { vol: 0.45, pitch: 1 + (e / build) * 0.5 }); }
       if (phase === 0 && e > build) { phase = 1; el.classList.add('lit'); box.classList.remove('rattle'); sfx('reveal', { vol: 0.6, pitch: 0.7 }); buzz(20); }
       if (phase === 1 && !finished) { const k = Math.floor((e - build) / step); while (revealed <= k && revealed < SL.length) reveal(revealed++); }
-      if (finished || phase === 1) {
-        if (gc.style.visibility !== 'visible' && revealed >= SL.length) gc.style.visibility = 'visible';
-        if (gc.style.visibility === 'visible' && gShown < goldTotal) {
-          const nv = Math.min(goldTotal, gShown + Math.max(1, Math.ceil(goldTotal / 28))); if (Math.floor(nv / Math.max(1, goldTotal / 10)) !== Math.floor(gShown / Math.max(1, goldTotal / 10))) sfx('coin', { vol: 0.35 });
-          gShown = nv; const ng = pxText(fmtNum(gShown), 3, { color: '#ffd45a' }); gnum.replaceWith(ng); gnum = ng;
+      if (finished || revealed >= SL.length) {
+        gc.style.visibility = 'visible';
+        if (gShown < goldTotal) {
+          const nv = Math.min(goldTotal, gShown + Math.max(1, Math.ceil(goldTotal / 28)));
+          if (Math.floor(nv / Math.max(1, goldTotal / 10)) !== Math.floor(gShown / Math.max(1, goldTotal / 10))) sfx('coin', { vol: 0.35 });
+          gShown = nv; sh.setGold(gShown);
         }
-        if (!finished && revealed >= SL.length && e > build + step * SL.length) finish();
       }
     });
     lock(120);
@@ -687,27 +736,33 @@
     else { hd.appendChild(pxText('THE NIGHT', 4, { grad: RED_GRAD })); hd.appendChild(pxText('TOOK YOU', 4, { grad: RED_GRAD })); }
     hd.appendChild($('div', 'small muted', esc((h ? h.name + ' · ' : '') + ((st && st.name) || '') + ' · ' + fmtTime(s.time || 0) + (s.nightmare ? ' · Nightmare' : ''))));
     el.appendChild(hd);
-    const sc = $('div', 'scroll'), body = $('div', 'col');
+    const sc = $('div', 'scroll'), body = $('div', 'endbody'), colA = $('div', 'col'), colB = $('div', 'col'); body.appendChild(colA); body.appendChild(colB);
     const sg = $('div', 'statgrid');
     [['clock', fmtTime(s.time || 0), 'Survived'], ['star', 'Lv ' + (s.level || 1), 'Level'], ['skull', fmtNum(s.kills || 0), 'Kills'], ['gold', fmtNum(s.gold || 0), 'Carried'],
       ['trophy', '+' + fmtNum(s.bonus || 0), 'Dawn bonus'], ['chest', fmtNum(s.total != null ? s.total : (s.gold || 0) + (s.bonus || 0)), 'Banked']].forEach(([ic, v, l], i) => {
       const c = $('div', 'stat pp'); c.style.animation = 'kn-up .35s ' + (delay + 0.1 + i * 0.06) + 's ease-out both'; c.appendChild(pxIcon(ic, 1.5)); c.appendChild(pxText(v, 2)); c.appendChild($('span', '', l)); sg.appendChild(c);
     });
-    body.appendChild(sg);
-    if (s.unlockedText && s.unlockedText.length) {
-      body.appendChild($('div', 'sect', win ? 'The road opens' : 'Unlocked'));
-      s.unlockedText.forEach((t, i) => { const u = $('div', 'unl pp'); u.style.animationDelay = (delay + 0.4 + i * 0.1) + 's'; const key = (s.unlocked || [])[i] || ''; const [k, id] = key.split(':'); u.appendChild(k === 'hero' && Art.has('hero_' + id) ? pxSpr('hero_' + id, 2) : pxIcon(k === 'weapon' ? id : k === 'stage' ? 'map' : 'star', 2)); u.appendChild($('div', '', '<b>' + esc(t) + '</b>')); body.appendChild(u); });
+    colA.appendChild(sg);
+    const nu = s.nextUpgrade; let garageHot = false;
+    if (nu && nu.name) {
+      garageHot = (nu.need | 0) <= 0; const u = $('div', 'pp nextup' + (garageHot ? ' hot' : '')); u.appendChild(pxIcon('car', 1.5));
+      u.appendChild($('div', '', 'Next upgrade: <b>' + esc(nu.name) + '</b> — ' + (garageHot ? '<span style="color:#7ddc6a">you can buy it now!</span>' : '<span style="color:#ffd45a">' + fmtNum(nu.need) + ' gold away</span>')));
+      colA.appendChild(u);
     }
-    if (s.quests && s.quests.length) { body.appendChild($('div', 'sect', 'Quests completed')); s.quests.forEach(q => { const u = $('div', 'unl pp'); u.appendChild(pxIcon('trophy', 1.5)); u.appendChild($('div', '', esc(q))); body.appendChild(u); }); }
+    if (s.unlockedText && s.unlockedText.length) {
+      colA.appendChild($('div', 'sect', win ? 'The road opens' : 'Unlocked'));
+      s.unlockedText.forEach((t, i) => { const u = $('div', 'unl pp'); u.style.animationDelay = (delay + 0.4 + i * 0.1) + 's'; const key = (s.unlocked || [])[i] || ''; const [k, id] = key.split(':'); u.appendChild(k === 'hero' && Art.has('hero_' + id) ? pxSpr('hero_' + id, 2) : pxIcon(k === 'weapon' ? id : k === 'stage' ? 'map' : 'star', 2)); u.appendChild($('div', '', '<b>' + esc(t) + '</b>')); colA.appendChild(u); });
+    }
+    if (s.quests && s.quests.length) { colB.appendChild($('div', 'sect', 'Quests completed')); s.quests.forEach(q => { const u = $('div', 'unl pp'); u.appendChild(pxIcon('trophy', 1.5)); u.appendChild($('div', '', esc(q))); colB.appendChild(u); }); }
     const wd = s.wdmg || {}, ids = Object.keys(wd).filter(k => wd[k] > 0).sort((a, b) => wd[b] - wd[a]).slice(0, 6), tot = ids.reduce((a, k) => a + wd[k], 0);
     if (ids.length) {
-      body.appendChild($('div', 'sect', 'Damage by weapon'));
+      colB.appendChild($('div', 'sect', 'Damage by weapon'));
       const box = $('div', 'pp'); box.style.cssText = 'padding:12px;display:flex;flex-direction:column;gap:8px';
       ids.forEach(k => { const r = $('div', 'dbar'), d = C().WEAPONS && C().WEAPONS[k]; r.appendChild(pxIcon(d ? d.icon : k, 1.25)); const b = $('div', 'b'), i = $('i'); i.style.width = Math.round(100 * wd[k] / Math.max(1, wd[ids[0]])) + '%'; b.appendChild(i); r.appendChild(b); r.appendChild($('span', '', fmtNum(wd[k]) + ' <span class="muted">' + Math.round(100 * wd[k] / Math.max(1, tot)) + '%</span>')); box.appendChild(r); });
-      body.appendChild(box);
+      colB.appendChild(box);
     }
-    if (s.evolved && s.evolved.length) { const r = $('div', 'row'); r.style.cssText = 'gap:8px;justify-content:center;margin-top:6px'; s.evolved.forEach(id => { const d = C().WEAPONS && C().WEAPONS[id]; r.appendChild(pxIcon(d ? d.icon : id, 2)); }); body.appendChild($('div', 'sect', 'Evolved')); body.appendChild(r); }
-    if (!win) { const tip = $('div', 'pp small'); tip.style.cssText = 'padding:12px 14px;margin-top:12px;color:#d8ccff;animation:kn-up .4s ' + (delay + 0.5) + 's ease-out both'; tip.innerHTML = '<b style="color:#ffd45a">Road tip:</b> ' + esc(pick(TIPS)); body.appendChild(tip); }
+    if (s.evolved && s.evolved.length) { const r = $('div', 'row'); r.style.cssText = 'gap:8px;justify-content:center;margin-top:6px'; s.evolved.forEach(id => { const d = C().WEAPONS && C().WEAPONS[id]; r.appendChild(pxIcon(d ? d.icon : id, 2)); }); colB.appendChild($('div', 'sect', 'Evolved')); colB.appendChild(r); }
+    if (!win) { const tip = $('div', 'pp small'); tip.style.cssText = 'padding:12px 14px;margin-top:12px;color:#d8ccff;animation:kn-up .4s ' + (delay + 0.5) + 's ease-out both'; tip.innerHTML = '<b style="color:#ffd45a">Road tip:</b> ' + esc(pick(TIPS)); colB.appendChild(tip); }
     sc.appendChild(body); el.appendChild(sc);
     const bb = $('div', 'bottombar end'), until = T() + delay * 1000 + 600;
     const nx = win && C().nextStage ? C().nextStage(s.stage) : null;
@@ -715,7 +770,7 @@
     if (nx && Meta.unlocked('stage:' + nx.id)) { const nb = btn('NEXT LEG', 'big stack', go(() => UI.show('heroes', { pick: nx.id })), { sub: nx.name, css: 2 }); bb.appendChild(nb); }
     else bb.appendChild(btn(win ? 'AGAIN' : 'RETRY', 'big', go(() => { hideScreen(); try { Run.start(s.stage, s.hero, { nightmare: !!s.nightmare }); } catch (e) { console.error(e); UI.show('title'); } }), { icon: 'reroll', iconCss: 1.25, css: 2 }));
     bb.appendChild(btn('ROUTE', 'alt', go(() => UI.show('route')), { icon: 'map', iconCss: 1.25, css: 1.5 }));
-    bb.appendChild(btn('GARAGE', 'alt', go(() => UI.show('garage')), { icon: 'car', iconCss: 1.25, css: 1.5 }));
+    bb.appendChild(btn('GARAGE', garageHot ? 'green hot' : 'alt', go(() => UI.show('garage')), { icon: 'car', iconCss: 1.25, css: 1.5 }));
     el.appendChild(bb);
     return el;
   };
@@ -753,6 +808,7 @@
   function hudSync() {
     const m = G.mode, cur = S.cur && S.cur.name, age = S.cur ? T() - S.cur.t : 0;
     setPauseVis(m === 'run' && !cur);
+    if (S.pendingBanner && m === 'run' && !cur) UI.bossWarning(S.pendingBanner);
     if (m === 'pause' && cur !== 'pause' && cur !== 'settings') { UI.show('pause'); return; }
     if (m === 'run' && cur && age > 300) { hideScreen(); return; }
     if ((m === 'levelup' || m === 'shrine' || m === 'chest') && !cur && !KT() && T() - (S.modeSeen || 0) > 600) {
@@ -798,6 +854,9 @@
     const R = G.run || {}, rx = cw - Math.round((it.r + 66) * d), ky = y1 + s1, ic = 16 * sP, gy = ky + ic + Math.round(5 * d), ty = Math.round((ic - 7 * s1) / 2);
     ctx.drawImage(Art.get('icon_skull'), rx - ic, ky, ic, ic); dtext(ctx, fmtNum(R.kills || 0), rx - ic - s1 * 3, ky + ty, s1, '#ffffff', 'right');
     ctx.drawImage(Art.get('icon_gold'), rx - ic, gy, ic, ic); dtext(ctx, fmtNum(R.gold || 0), rx - ic - s1 * 3, gy + ty, s1, '#ffd45a', 'right');
+    // load shedding: a crossed-out bolt and the seconds left while the power is off
+    const ls = +G.loadshed || 0;
+    if (ls > 0) { const ly = gy + ic + Math.round(5 * d), on = Math.floor(T() / 450) % 2; ctx.globalAlpha = on ? 1 : 0.55; ctx.drawImage(Art.get('icon_loadshed'), rx - ic, ly, ic, ic); ctx.globalAlpha = 1; dtext(ctx, Math.ceil(ls) + 's', rx - ic - s1 * 3, ly + ty, s1, '#ffcf4a', 'right'); }
     // boss bar
     const B = G.boss;
     if (B && !B.dead && B.maxHp > 0) {
@@ -826,6 +885,7 @@
       S.pauseBtn.id = 'kn-pause'; S.pauseBtn.hidden = true; S.hud.lastPauseVis = false; S.root.appendChild(S.pauseBtn);
       measureInsets();
       window.addEventListener('resize', () => { measureInsets(); S.hud.vig = null; });
+      Bus.on('loadshed', o => { if (o && o.on) UI.toast('LOAD SHEDDING — STAGE ' + (o.stage || 1), 'power'); });
       window.addEventListener('keydown', e => {
         if (e.code !== 'Escape' && e.code !== 'KeyP') return;
         if (G.mode === 'run') { try { Run.pause(); } catch (err) { /* */ } if (G.mode === 'pause') UI.show('pause'); }
@@ -842,18 +902,21 @@
     drawHud(ctx, view) { try { drawHud(ctx, view); } catch (e) { if (!S.hudErr) { S.hudErr = 1; console.error('UI.drawHud', e); } } },
     toast(text, kind = 'info') {
       if (!S.inited || !text) return; const now = T(); if (S.lastToast[text] && now - S.lastToast[text] < 1500) return; S.lastToast[text] = now;
+      if (/load.?shedding/i.test(text)) { if (now - (S.powerAt || 0) < 3000) return; kind = 'power'; S.powerAt = now; }
       S.tq.push({ text: String(text), kind }); if (S.tq.length > 6) S.tq.splice(S.tq.findIndex(t => t.kind === 'info') >= 0 ? S.tq.findIndex(t => t.kind === 'info') : 0, 1);
       pumpToasts();
     },
     bossWarning(name) {
-      if (!S.inited) return; const old = document.getElementById('kn-banner'); if (old) old.remove();
+      if (!S.inited) return;
+      if (G.mode !== 'run' || S.cur) { S.pendingBanner = name || 'boss'; return; } // hold it until the road is clear
+      S.pendingBanner = null; const old = document.getElementById('kn-banner'); if (old) old.remove();
       // toasts step aside while the banner is up: visible ones go back to the front of the queue
       Array.from(S.toasts.children).reverse().forEach(t => { if (t._d) S.tq.unshift(t._d); clearTimeout(t._tm); t.remove(); });
       const b = $('div', 'kn-layer'); b.id = 'kn-banner'; const nm = ('the ' + String(name || 'boss').replace(/^the\s+/i, '')).toUpperCase();
       const land = window.innerHeight < 520, css = clamp(Math.floor((window.innerWidth - 40) / Math.max(1, Art.textWidth(nm))), 2, land ? 2 : 3);
       b.appendChild(pxText(nm, css, { grad: ['#ffffff', '#ffe0a0', '#ffb04a'] })); b.appendChild(pxText('APPROACHES', 1.25, { color: '#ffd0d8' }));
       S.root.insertBefore(b, S.toasts); S.bannerUntil = T() + 2200;
-      setTimeout(() => { b.remove(); pumpToasts(); }, 2200); buzz(40);
+      setTimeout(() => { b.remove(); S.bannerUntil = 0; pumpToasts(); }, 2200); buzz(40);
     }
   });
 })();

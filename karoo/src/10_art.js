@@ -111,6 +111,16 @@
       }
       this.d = out; return this;
     }
+    /* rim light: the moonlit top/right edge of ramp r steps up so dark creatures read against dark ground */
+    rim(r, o = {}) {
+      const w = this.w, h = this.h, out = this.d.slice(), top = o.top == null ? 4 : o.top, side = o.side == null ? 5 : o.side;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (this.rid(x, y) !== r) continue; const lv = this.lv(x, y); let n = lv;
+        if (this.get(x + 1, y) === 0) n = Math.max(n, side); else if (this.get(x, y - 1) === 0) n = Math.max(n, top);
+        if (n !== lv) out[y * w + x] = r * 8 + n + 1;
+      }
+      this.d = out; return this;
+    }
     /* recolour every pixel of ramp a to ramp b (keeps levels) */
     swap(a, b) { for (let i = 0; i < this.d.length; i++) { const v = this.d[i]; if (v && ((v - 1) >> 3) === a) this.d[i] = b * 8 + ((v - 1) & 7) + 1; } return this; }
     canvas() {
@@ -156,6 +166,7 @@
     const pixes = frames.map((rows, fi) => {
       const p = new Pix(W + 2, H + 2); p.grid(rows, map, 1, 1);
       if (o.shade) for (const s of o.shade) p.shade(typeof s === 'string' ? R[s] : s, o.shadeOpt || {});
+      if (o.rim) for (const s of o.rim) p.rim(R[s], o.rimOpt || {});
       if (o.post) o.post(p, fi);
       if (o.outline !== false) p.outline(o.outlineOpt || {});
       return p;
@@ -195,16 +206,16 @@
     ramp('gloom', 262, 40, 36, { d: 11 }); ramp('bat', 288, 30, 32, { d: 10 }); ramp('batwing', 318, 34, 30, { d: 9 });
     ramp('quill', 38, 22, 72, { d: 10 }); ramp('thorn', 330, 26, 30, { d: 10 });
     ramp('jackal', 236, 24, 36, { d: 10 }); ramp('saddle', 222, 14, 64, { d: 10 });
-    ramp('stone', 252, 13, 44, { d: 10 }); ramp('crack', 26, 100, 56, { emit: true, d: 10 }); ramp('crow', 248, 34, 21, { d: 8 }); ramp('beak', 42, 62, 50);
+    ramp('stone', 238, 16, 46, { d: 11 }); ramp('golem', 232, 22, 48, { d: 11 }); ramp('crack', 26, 100, 56, { emit: true, d: 10 }); ramp('crow', 248, 34, 21, { d: 8 }); ramp('beak', 42, 62, 50);
     ramp('burlap', 34, 40, 52, { d: 10 }); ramp('straw', 47, 72, 60, { d: 10 }); ramp('ragcloth', 205, 26, 30, { d: 9 });
-    ramp('dirt', 22, 36, 28, { d: 8 }); ramp('mole', 32, 52, 52, { d: 10 }); ramp('scorp', 14, 44, 29, { d: 10 }); ramp('twig', 32, 38, 46, { d: 10 });
+    ramp('dirt', 22, 36, 28, { d: 8 }); ramp('mole', 32, 52, 52, { d: 10 }); ramp('scorp', 286, 30, 36, { d: 11 }); ramp('twig', 32, 38, 46, { d: 10 });
     ramp('wraith', 215, 34, 72, { a: 0.62, aOut: 0.5, d: 9 }); ramp('wraithdark', 250, 40, 20, { a: 0.85 });
     ramp('imp', 200, 48, 46, { d: 11 }); ramp('horn', 40, 22, 76, { d: 9 }); ramp('baboon', 30, 22, 40, { d: 10 }); ramp('baboonface', 345, 24, 34, { d: 9 });
     ramp('crab', 8, 66, 44, { d: 11 }); ramp('gull', 212, 12, 82, { d: 8 }); ramp('gullgrey', 215, 14, 52, { d: 10 });
     ramp('mist', 205, 26, 80, { a: 0.55, aOut: 0.42, d: 8 });
     ramp('hadeda', 30, 16, 42, { d: 9 }); ramp('irid', 150, 55, 40, { d: 10, hh: 290, hs: 25 });
     // bosses & world
-    ramp('bark', 18, 30, 30, { d: 9 }); ramp('jaca', 272, 55, 58, { d: 10, hh: 300 }); ramp('leafdark', 150, 30, 24, { d: 8 });
+    ramp('bark', 18, 30, 30, { d: 9 }); ramp('barkdark', 292, 24, 24, { d: 8 }); ramp('jacadark', 300, 52, 34, { d: 10, hh: 330 }); ramp('eye_rv', 322, 100, 62, { emit: true, eye: true, d: 11 }); ramp('colrock', 8, 30, 32, { d: 10 }); ramp('jaca', 272, 55, 58, { d: 10, hh: 300 }); ramp('leafdark', 150, 30, 24, { d: 8 });
     ramp('rock', 28, 14, 46, { d: 10 }); ramp('rockred', 14, 38, 40, { d: 10 }); ramp('granite', 220, 8, 56, { d: 10 });
     ramp('frost', 205, 40, 66, { d: 10 }); ramp('frostdark', 225, 40, 36, { d: 10 }); ramp('cloud', 215, 20, 84, { d: 7 });
     ramp('crystal', 195, 70, 70, { emit: true, d: 9 }); ramp('ruby', 350, 80, 52, { d: 11 }); ramp('emerald', 140, 70, 46, { d: 11 }); ramp('sapph', 220, 85, 56, { d: 11 }); ramp('amethyst', 285, 70, 60, { d: 11 });
@@ -479,11 +490,11 @@
       ['x.............x', 'ax...........xa', 'aax..3...3..xaa', '.aax.33333.xaa.', '..aaa3E3E3aaa..', '...aa33333aa...', '.....33333.....', '......3.3......', '...............'],
       ['...............', '...............', '.....3...3.....', '.....33333.....', 'xaaaa3E3E3aaaax', '.xaAa33333aAax.', '..x.x33333x.x..', '......3.3......', '...............'],
       ['...............', '...............', '.....3...3.....', '.....33333.....', '....a3E3E3a....', '...aa33333aa...', '..aaa33333aaa..', '.aax..3.3..xaa.', 'ax...........xa']
-    ], { body: 'bat', acc: 'batwing', eye: 'eye_red' }, { shade: ['bat', 'batwing'] });
+    ], { body: 'bat', acc: 'batwing', eye: 'eye_red' }, { shade: ['bat', 'batwing'], rim: ['bat'] });
 
     /* thornback: a porcupine-like shadow with bone quills */
     const tb = ['....A....A......', '..A..a..a..A....', '...a.aa.a.a.....', '.A..aaaaaaa.A...', '..aaaaaaaaaaa...', '.aaaaaaaaaaaa3..', 'aaaaxaxaxaxa333.', '.xx3333333333E3.', '...333333333333o', '...2333333333332', '....22.22..22...', '....11..11.11...'];
-    gridSprite('en_thornback', framesFrom(tb, [{}, { 10: '...22..22.22....', 11: '...11..11..11...' }]), { body: 'thorn', acc: 'quill', eye: 'eye_amber' }, { shade: ['thorn'] });
+    gridSprite('en_thornback', framesFrom(tb, [{}, { 10: '...22..22.22....', 11: '...11..11..11...' }]), { body: 'thorn', acc: 'quill', eye: 'eye_amber' }, { shade: ['thorn'], rim: ['thorn'] });
 
     /* jackal: 4-frame lope */
     const jk = ['..............4..4..', '..............43.43.', '.............433333.', '............3333E33.', '.4..........3333333o', '34.aaaaaaaaa33332...', '.33aAAAAAAAaa333....', '..33333333333333....', '...3333333333332....'];
@@ -491,23 +502,25 @@
       ['...33.........33....', '..33...........33...', '.33.............3...', '.2...............2..'],
       ['....33.......33.....', '....3.3......3.3....', '...3...3....3...3...', '...2...2....2...2...'],
       ['.....33.....33......', '......33...33.......', '.......3..33........', '.......2..2.........']];
-    gridSprite('en_jackal', [jk.concat(jl[0]), jk.concat(jl[1]), jk.concat(jl[2]), jk.concat(jl[1])], { body: 'jackal', acc: 'saddle', eye: 'eye_amber' }, { shade: ['jackal'] });
+    gridSprite('en_jackal', [jk.concat(jl[0]), jk.concat(jl[1]), jk.concat(jl[2]), jk.concat(jl[1])], { body: 'jackal', acc: 'saddle', eye: 'eye_amber' }, { shade: ['jackal'], rim: ['jackal'] });
 
     /* golem: stacked night-stone with a molten core */
     proc('en_golem', 2, 24, 25, (p, f) => {
-      const b = f ? 1 : 0, st = R.stone;
-      const part = fn => { const t = new Pix(p.w, p.h); fn(t); t.shade(st, { cap: 5 }); t.outline({ lv: 1 }); p.blit(t, 0, 0); };
+      const b = f ? 1 : 0, st = R.golem;
+      const part = fn => { const t = new Pix(p.w, p.h); fn(t); t.shade(st, { cap: 5 }); t.rim(st); t.outline({ lv: 1 }); p.blit(t, 0, 0); };
       part(t => t.ell(19.5, 16 + b - (f ? 0 : 2), 2.8, 3, st, 3));
       part(t => t.ell(8, 21, 2.6, 2.6, st, 3)); part(t => t.ell(15, 21, 2.6, 2.6, st, 3));
       part(t => t.ell(12, 14 + b, 6.5, 6, st, 3));
       part(t => t.ell(18.5, 10 + b, 3.4, 3.2, st, 3));
-      part(t => t.ell(12, 5 + b, 3.4, 3.2, st, 3));
+      part(t => t.ell(12, 5 + b, 3.6, 3.3, st, 3));
       part(t => t.ell(5.5, 10 + b, 3.4, 3.2, st, 3));
       part(t => t.ell(4.5, 16 + b - (f ? 2 : 0), 2.8, 3, st, 3));
       const cr = R.crack;
-      p.line(10, 11 + b, 12, 14 + b, cr, 4); p.line(12, 14 + b, 14, 13 + b, cr, 4); p.line(12, 14 + b, 11, 17 + b, cr, 3); p.set(16, 16 + b, cr, 3); p.set(7, 9 + b, cr, 3); p.set(17, 9 + b, cr, 3);
-      p.set(12, 14 + b, cr, 5); p.set(13, 5 + b, R.eye_amber, 5); p.set(14, 5 + b, R.eye_amber, 5); p.set(13, 6 + b, R.eye_amber, 4);
-      p.set(10, 4 + b, st, 1); p.set(11, 4 + b, st, 1);
+      p.line(8, 10 + b, 12, 14 + b, cr, 4); p.line(12, 14 + b, 16, 11 + b, cr, 4); p.line(12, 14 + b, 11, 19 + b, cr, 4); p.line(9, 17 + b, 11, 19 + b, cr, 3); p.line(15, 16 + b, 16, 18 + b, cr, 3);
+      p.line(4, 9 + b, 6, 11 + b, cr, 3); p.line(17, 9 + b, 19, 11 + b, cr, 3); p.set(4, 16 + b - (f ? 2 : 0), cr, 4); p.set(19, 16 + b - (f ? 0 : 2), cr, 4); p.set(8, 21, cr, 3); p.set(15, 21, cr, 3);
+      p.ell(12, 14 + b, 1.3, 1.3, cr, 5); p.set(12, 14 + b, R.glow_white, 6);
+      for (const ex of [10, 13]) { p.set(ex, 5 + b, R.eye_amber, 5); p.set(ex + 1, 5 + b, R.eye_amber, 5); }
+      p.line(9, 4 + b, 11, 4 + b, st, 1); p.line(13, 4 + b, 15, 4 + b, st, 1);
     });
 
     /* crow */
@@ -515,7 +528,7 @@
       ['..34...........', '..344..........', '...343.........', '....3332.......', '....33333.333..', '.2333333333E3aa', '222333333333a..', '.2..2222222....', '...............'],
       ['...............', '...............', '...............', '...........333.', '....3333333333E', '.244444443333aa', '222333333333a..', '.2..2222222....', '...............'],
       ['...............', '...............', '...............', '...........333.', '....33333333E33', '.2333333333333a', '222333333332a..', '.2..33333......', '.....3333......', '......33.......']
-    ], { body: 'crow', acc: 'beak', eye: 'eye_red' }, { shade: ['crow'] });
+    ], { body: 'crow', acc: 'beak', eye: 'eye_red' }, { shade: ['crow'], rim: ['crow'] });
 
     /* scarecrow: hops on its pole */
     const sc = ['......aa......', '.....aAAa.....', '....aaAAaa....', '..xaaaaaaaax..', '....kkKkkk....', '....kEkkEk....', '....kkkkkk....', '....keoeok....', '.....qkkq.....', 'zc.tttTTttt.cz', 'cCyttttTttttCc', '.c.ytttttty.c.', '...yyttttyy...', '....yt.ty.y...', '......mm......', '......mm......', '......mm......', '......mn......', '......nn......'];
@@ -536,7 +549,7 @@
       p.line(17, 9, 19, 7 - sw, s, 3); p.ell(19.5, 6 - sw, 1.8, 1.4, s, 3); p.set(21, 5 - sw, s, 3); p.set(21, 7 - sw, s, 3);
       const tail = [[5, 10], [3.6, 8], [3.2, 5.6], [4.2, 3.4], [6.2, 2.2], [8.6, 2 + sw * 0.4], [10.6, 3 + sw * 0.6]];
       tail.forEach(([x, y], i) => p.ell(x, y, 1.9 - i * 0.12, 1.9 - i * 0.12, s, 3));
-      p.shade(s, { cap: 4 });
+      p.shade(s, { cap: 4 }); p.rim(s);
       for (let i = 0; i < 5; i++) p.set(6 + i * 2, 11, s, 2);
       p.set(11 + sw, 5, R.glow_green, 5); p.set(12 + sw, 5, R.glow_green, 4); p.set(12 + sw, 6, R.glow_green, 3);
       p.set(17, 9, R.eye_red, 5); p.set(16, 9, R.eye_red, 4);
@@ -551,7 +564,7 @@
         p.line(8 + Math.cos(a) * r1, 8 + Math.sin(a) * r1, 8 + Math.cos(b) * r2, 8 + Math.sin(b) * r2, R.twig, rng.next() < 0.4 ? 4 : 3);
       }
       for (let i = 0; i < 6; i++) { const a = rng.next() * TAU + a0; p.set(8 + Math.cos(a) * 7.3, 8 + Math.sin(a) * 7.3, R.twig, 3); }
-      p.set(7, 8, R.eye_amber, 5); p.set(10, 8, R.eye_amber, 5);
+      p.set(7, 8, R.eye_amber, 5); p.set(10, 8, R.eye_amber, 5); p.rim(R.twig, { top: 5 });
     }, { outlineOpt: {} });
 
     /* wraith: translucent hooded spirit */
@@ -565,7 +578,7 @@
 
     /* baboon */
     const bb = ['..3...............', '.3.3..............', '.3..3........444..', '....3.33333.44444.', '....333333333E33aa', '...3333333333333ao', '...333333333333aa.', '....33333333333...'];
-    gridSprite('en_baboon', [bb.concat(['....33.....33.3...', '...33.....33..33..', '...22.....22...22.']), bb.concat(['.....33...33..3...', '.....3...33...3...', '.....2...2....2...'])], { body: 'baboon', acc: 'baboonface', eye: 'eye_amber' }, { shade: ['baboon'] });
+    gridSprite('en_baboon', [bb.concat(['....33.....33.3...', '...33.....33..33..', '...22.....22...22.']), bb.concat(['.....33...33..3...', '.....3...33...3...', '.....2...2....2...'])], { body: 'baboon', acc: 'baboonface', eye: 'eye_amber' }, { shade: ['baboon'], rim: ['baboon'] });
 
     /* crab */
     const cb = ['......E..E......', '..a...3..3...a..', '.aAa.444444.aAa.', '.a.aa333333aa.a.', '..aa33333333aa..', '....33333333....', '...2222222222...', '..2.2.2..2.2.2..', '.2..2......2..2.'];
@@ -601,26 +614,29 @@
 
   function buildBosses() {
     /* the Jacaranda Treant */
-    proc('boss_treant', 3, 62, 70, (p, f) => {
-      const sw = [-1, 0, 1][f], bk = R.bark, ja = R.jaca, arm = f === 1 ? -3 : 0;
-      p.poly([16, 69, 24, 58, 38, 58, 46, 69], bk, 3);
-      p.capsule(22, 64, 8, 69, 2.2, 1, bk, 3); p.capsule(40, 64, 54, 69, 2.2, 1, bk, 3); p.capsule(27, 66, 20, 69, 1.8, 1, bk, 3); p.capsule(36, 66, 44, 69, 1.8, 1, bk, 3);
-      p.poly([22, 62, 21, 44, 23, 30, 26, 22, 36, 22, 39, 30, 41, 44, 40, 62], bk, 3);
-      p.chain([[24, 38], [16, 34 + arm], [10, 27 + arm * 1.5], [7, 22 + arm * 2]], 3, 1.2, bk, 3);
-      p.chain([[38, 38], [46, 34 - arm], [52, 28 - arm], [55, 23 - arm]], 3, 1.2, bk, 3);
-      for (const [x, y, d] of [[7, 22 + arm * 2, -1], [55, 23 - arm, 1]]) { p.line(x, y, x + d * 3, y - 3, bk, 3); p.line(x, y, x - d * 1, y - 4, bk, 3); p.line(x, y, x + d * 4, y + 1, bk, 3); }
-      p.shade(bk, { cap: 5 });
-      for (const gx of [26, 30, 34, 37]) p.line(gx, 46, gx + (gx % 3) - 1, 60, bk, 2); // grooves
-      const blobs = [[31, 15, 17, 11], [15, 19, 10, 8], [47, 19, 10, 8], [22, 8, 10, 7], [40, 8, 10, 7], [31, 4, 9, 5], [8, 23, 6, 4], [54, 23, 6, 4], [31, 24, 13, 5]];
-      blobs.forEach(([x, y, rx, ry], i) => p.ell(x + sw * (i % 3 === 0 ? 1 : i % 3 === 1 ? 0.5 : -0.5), y, rx, ry, ja, 3));
-      p.shade(ja, { cap: 7, hi: 0.25, lo: -0.15, deep: -0.55 });
+    proc('boss_treant', 3, 84, 94, (p, f) => {
+      const sw = [-1, 0, 1][f], bk = R.barkdark, ja = R.jacadark, arm = f === 1 ? -4 : 0, cx = 42;
+      p.poly([20, 93, 30, 78, 54, 78, 64, 93], bk, 3);
+      for (const [x0, x1, w] of [[30, 6, 3], [54, 78, 3], [36, 22, 2.2], [48, 62, 2.2]]) p.chain([[x0, 86], [lerp(x0, x1, 0.6), 90], [x1, 93]], w, 0.8, bk, 3);
+      p.poly([29, 82, 28, 60, 30, 44, 35, 34, 49, 34, 54, 44, 56, 60, 55, 82], bk, 3);
+      p.chain([[31, 52], [20, 46 + arm], [11, 37 + arm * 1.5], [6, 28 + arm * 2]], 4, 1.4, bk, 3);
+      p.chain([[53, 52], [64, 46 - arm], [73, 37 - arm], [78, 28 - arm]], 4, 1.4, bk, 3);
+      for (const [x, y, d] of [[6, 28 + arm * 2, -1], [78, 28 - arm, 1]]) { p.chain([[x, y], [x + d * 4, y - 4], [x + d * 5, y - 7]], 1.2, 0.5, bk, 3); p.chain([[x, y], [x - d * 1, y - 6]], 1.1, 0.5, bk, 3); p.chain([[x, y], [x + d * 6, y + 1], [x + d * 8, y - 1]], 1.1, 0.5, bk, 3); }
+      p.shade(bk, { cap: 6 }); p.rim(bk, { top: 4, side: 5 });
+      for (const gx of [33, 38, 46, 51]) p.line(gx, 64, gx + (gx % 3) - 1, 80, bk, 1);
+      const bl = [[42, 20, 23, 14], [20, 25, 13, 10], [64, 25, 13, 10], [30, 11, 13, 9], [54, 11, 13, 9], [42, 6, 11, 6], [9, 30, 7, 5], [75, 30, 7, 5], [42, 32, 17, 6]];
+      bl.forEach(([x, y, rx, ry], i) => p.ell(x + sw * (i % 3 === 0 ? 1 : i % 3 === 1 ? 0.5 : -0.5), y, rx, ry, ja, 3));
+      p.shade(ja, { cap: 8, hi: 0.3, lo: -0.12, deep: -0.5 }); p.rim(ja, { top: 5, side: 4 });
       const rng = makeRng(31 + f);
-      for (let i = 0; i < 70; i++) { const x = rng.int(4, 58), y = rng.int(1, 27); if (p.rid(x, y) === ja && p.lv(x, y) >= 3 && rng.chance(0.5)) p.set(x, y, ja, p.lv(x, y) + 1); }
-      for (let i = 0; i < 14; i++) p.set(rng.int(6, 56), rng.int(30, 66), ja, rng.chance(0.5) ? 5 : 4);
-      // the face
-      p.line(24, 34, 28, 35, bk, 1); p.line(34, 35, 38, 34, bk, 1);
-      for (const ex of [26, 35]) { p.set(ex, 36, R.eye_violet, 5); p.set(ex + 1, 36, R.eye_violet, 5); p.set(ex, 37, R.eye_violet, 4); p.set(ex + 1, 37, R.eye_violet, 4); }
-      p.ell(31, 46, 4.5, 3 + (f === 1 ? 1 : 0), R.ink, 1); p.set(30, 47, R.glow_violet, 4); p.set(32, 46, R.glow_violet, 3); p.set(29, 44, bk, 4); p.set(33, 44, bk, 4);
+      for (let i = 0; i < 46; i++) { const x = rng.int(4, 80), y = rng.int(1, 37); if (p.rid(x, y) === ja && p.lv(x, y) >= 2) p.set(x, y, R.glow_violet, rng.chance(0.3) ? 5 : 4); }
+      for (let i = 0; i < 16; i++) { const x = rng.int(4, 80), y = rng.int(3, 36); if (p.rid(x, y) === ja) p.set(x, y, R.eye_rv, 4); }
+      for (let i = 0; i < 14; i++) p.set(rng.int(6, 78), rng.int(40, 90), R.glow_violet, rng.chance(0.5) ? 5 : 4);
+      // the face: furious brows, burning eyes, a maw full of embers
+      p.line(31, 45, 39, 49, bk, 0); p.line(31, 46, 39, 50, bk, 1); p.line(45, 49, 53, 45, bk, 0); p.line(45, 50, 53, 46, bk, 1);
+      for (const ex of [34, 48]) { p.ell(ex + 1, 52, 3, 2.4, R.ink, 0); p.rect(ex, 51, 3, 2, R.eye_rv, 5); p.set(ex + 1, 51, R.glow_white, 6); }
+      const mo = f === 1 ? 2 : 0; p.poly([33, 60, 51, 60, 48, 68 + mo, 36, 68 + mo], R.ink, 0); p.poly([35, 62, 49, 62, 46, 67 + mo, 38, 67 + mo], R.glow_pink, 3);
+      for (let x = 34; x <= 50; x += 3) { p.set(x, 61, R.bone, 5); p.set(x + 1, 66 + mo, R.bone, 4); }
+      p.set(42, 64 + mo, R.glow_white, 5);
     }, { outlineOpt: {} });
 
     /* the Harvester: a scarecrow giant with a moon-bright scythe */
@@ -650,8 +666,8 @@
 
     /* the Koppie Colossus: a dolerite hill that stood up */
     proc('boss_colossus', 2, 66, 60, (p, f) => {
-      const r = R.rockred, up = f ? 4 : 0;
-      const part = fn => { const t = new Pix(p.w, p.h); fn(t); t.shade(r, { cap: 8 }); t.outline({ lv: 1 }); p.blit(t, 0, 0); };
+      const r = R.colrock, up = f ? 4 : 0;
+      const part = fn => { const t = new Pix(p.w, p.h); fn(t); t.shade(r, { cap: 8 }); t.rim(r); t.outline({ lv: 1 }); p.blit(t, 0, 0); };
       part(t => t.ell(58, 38 + up, 7, 6.5, r, 3));
       part(t => t.ell(22, 52, 8, 7, r, 3)); part(t => t.ell(44, 52, 8, 7, r, 3));
       part(t => t.ell(53, 27, 9, 8, r, 3));
@@ -662,7 +678,7 @@
       part(t => t.ell(8, 42 - up, 7, 6.5, r, 3));
       for (const y of [31, 39, 46]) for (let x = 17; x < 50; x++) if (p.rid(x, y) === r && p.lv(x, y) > 1 && (x + y) % 9 !== 0 && p.rid(x, y - 2) === r) p.set(x, y, r, Math.max(1, p.lv(x, y) - 1));
       const cr = R.crack;
-      p.line(26, 30, 31, 37, cr, 4); p.line(31, 37, 38, 35, cr, 4); p.line(31, 37, 30, 45, cr, 3); p.line(38, 35, 43, 40, cr, 3); p.set(31, 37, cr, 5); p.set(14, 26, cr, 4); p.set(52, 27, cr, 4); p.line(12, 24, 15, 27, cr, 3); p.line(55, 36 + up, 59, 40 + up, cr, 3);
+      p.line(26, 30, 31, 37, cr, 5); p.line(31, 37, 38, 35, cr, 5); p.line(31, 37, 30, 45, cr, 4); p.line(38, 35, 43, 40, cr, 4); p.line(22, 40, 27, 44, cr, 4); p.line(40, 44, 45, 47, cr, 4); p.ell(31, 37, 1.6, 1.6, cr, 5); p.set(31, 37, R.glow_white, 6); p.line(10, 23, 16, 28, cr, 4); p.line(50, 24, 56, 29, cr, 4); p.line(5, 40 - up, 10, 44 - up, cr, 4); p.line(55, 36 + up, 60, 41 + up, cr, 4); p.line(20, 50, 24, 54, cr, 3); p.line(42, 50, 46, 54, cr, 3);
       p.rect(27, 16, 3, 1, R.eye_amber, 5); p.rect(36, 16, 3, 1, R.eye_amber, 5); p.rect(27, 17, 3, 1, R.eye_amber, 4); p.rect(36, 17, 3, 1, R.eye_amber, 4);
       p.line(26, 14, 30, 15, r, 1); p.line(36, 15, 40, 14, r, 1); p.line(29, 21, 37, 21, R.ink, 1); p.set(31, 22, R.glow_orange, 4); p.set(34, 22, R.glow_orange, 3);
       const rng = makeRng(9);
@@ -920,6 +936,7 @@
     icon('chest', p => { p.grid(['.aAAAAAAAAAa.', 'aAAamaaamaaaa', 'aaaamaaamaaax', 'mMmmmmmmmmmmn', 'xaaamGnmaaaax', 'xaaamnnmaaaax', 'xaaamaaamaaax', 'mMmmmmmmmmmmn'], smap({ acc: 'wood', metal: 'gold', glow: 'glow_gold' }), 1, 4); });
     icon('lock', p => { for (let k = 0; k < 30; k++) { const a = Math.PI + k * Math.PI / 29; p.set(8 + Math.cos(a) * 3.6, 6.5 + Math.sin(a) * 4, R.steel, 4); p.set(8 + Math.cos(a) * 2.6, 6.5 + Math.sin(a) * 3, R.steel, 3); } p.rect(4, 6, 1, 2, R.steel, 4); p.rect(11, 6, 1, 2, R.steel, 3); p.rect(3, 7, 10, 8, R.brass, 3); p.shade(R.brass, { cap: 3 }); p.set(8, 10, R.ink, 1); p.set(8, 11, R.ink, 1); p.set(7, 10, R.ink, 1); });
     icon('star', p => { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 3 : 7.2; pts.push(8 + Math.cos(a) * r, 8.6 + Math.sin(a) * r); } p.poly(pts, R.gold, 3); p.shade(R.gold, { cap: 3 }); p.set(7, 5, R.gold, 6); });
+    icon('loadshed', p => { const c = R.glow_gold; p.poly([9, 1, 3, 9, 7, 9, 5, 15, 13, 6, 9, 6, 11, 1], c, 4); p.shade(c, { all: true, min: 3, cap: 2 }); p.line(1, 2, 14, 14, R.b_crimson, 3); p.line(2, 2, 15, 14, R.b_crimson, 4); });
     icon('back', p => { p.poly([1, 8, 8, 1.5, 8, 5.5, 14.5, 5.5, 14.5, 10.5, 8, 10.5, 8, 14.5], R.white, 5); p.shade(R.white, { all: true, min: 3, cap: 3 }); });
     icon('check', p => { p.chain([[2, 8], [6, 12], [14, 3]], 1.3, 1.3, R.b_green, 4); p.shade(R.b_green, { all: true, cap: 2 }); });
     icon('pause', p => { p.rect(3, 2, 4, 12, R.white, 5); p.rect(9, 2, 4, 12, R.white, 5); p.rect(3, 13, 4, 1, R.white, 3); p.rect(9, 13, 4, 1, R.white, 3); });
@@ -1030,6 +1047,27 @@
     proc('dec_restio', 1, 12, 17, p => { for (let i = 0; i < 7; i++) { const x = 2 + i * 1.4, h = 9 + (i * 5) % 6; p.line(x, 16, x + (i - 3) * 0.6, 16 - h, R.cloth_olive, 3 + (i % 2)); p.set(x + (i - 3) * 0.6, 16 - h, R.cloth_brown, 3); } });
   }
 
+  /* N1 road signs: town + distance to Cape Town. Approximate kilometres from Pretoria along the N1. */
+  const TOWNS = { pretoria: [['PRETORIA', 0], ['MIDRAND', 25], ['JOHANNESBURG', 55]], freestate: [['KROONSTAD', 220], ['WINBURG', 330], ['BLOEMFONTEIN', 460]],
+    karoo: [['COLESBERG', 680], ['RICHMOND', 790], ['BEAUFORT WEST', 940]], hexriver: [['LAINGSBURG', 1140], ['TOUWS RIVER', 1230], ['DE DOORNS', 1290]], cape: [['WORCESTER', 1335], ['PAARL', 1400], ['CAPE TOWN', 1460]] };
+  const TINY = { A: '.#.#.#####.##.#', B: '##.#.###.#.###.', C: '.###..#..#...##', D: '##.#.##.##.###.', E: '####..##.#..###', F: '####..##.#..#..', G: '.###..#.##.#.##', H: '#.##.#####.##.#', I: '###.#..#..#.###', J: '..#..#..##.#.#.', K: '#.##.###.#.##.#', L: '#..#..#..#..###', M: '#.########.##.#', N: '##.#.##.##.##.#', O: '.#.#.##.##.#.#.', P: '##.#.###.#..#..', Q: '.#.#.##.###..##', R: '##.#.###.#.##.#', S: '.###...#...###.', T: '###.#..#..#..#.', U: '#.##.##.##.####', V: '#.##.##.##.#.#.', W: '#.##.########.#', X: '#.##.#.#.#.##.#', Y: '#.##.#.#..#..#.', Z: '###..#.#.#..###', 0: '####.##.##.####', 1: '.#.##..#..#.###', 2: '###..#####..###', 3: '###..#.##..####', 4: '#.##.####..#..#', 5: '####..###..####', 6: '####..####.####', 7: '###..#..#.#..#.', 8: '####.#####.####', 9: '####.####..####' };
+  function tinyText(p, str, x, y, rid, lv) { for (const ch of str) { if (ch === ' ') { x += 2; continue; } const g = TINY[ch]; if (!g) { x += 4; continue; } for (let i = 0; i < 15; i++) if (g[i] === '#') p.set(x + (i % 3), y + ((i / 3) | 0), rid, lv); x += 4; } return x; }
+  const tinyW = str => { let w = 0; for (const ch of str) w += ch === ' ' ? 2 : 4; return w - 1; };
+  function buildSigns() {
+    ramp('signgreen', 150, 70, 28, { d: 7 }); ramp('reflect', 60, 20, 86, { emit: true, d: 5 });
+    for (const st in TOWNS) TOWNS[st].forEach(([name, km]) => {
+      const l2 = km >= 1460 ? 'THE END OF THE ROAD' : 'CAPE TOWN ' + (1460 - km), bw = Math.max(tinyW(name), tinyW(l2) + 12) + 7, bh = 17, W = bw + 2, H = bh + 15;
+      proc('dec_sign_' + name.replace(/ /g, '_').toLowerCase(), 1, W, H, p => {
+        const g = R.signgreen, px = [4, bw - 4];
+        for (const x of px) { p.rect(x, bh, 2, H - bh - 1, R.steel, 3); p.rect(x, bh, 1, H - bh - 1, R.steel, 4); }
+        p.rect(1, 1, bw, bh, g, 3); p.rect(1, 1, bw, 1, g, 4); p.rect(1, bh, bw, 1, g, 2);
+        for (let x = 2; x < bw; x++) { p.set(x, 2, R.reflect, 3); p.set(x, bh - 1, R.reflect, 3); } for (let y = 2; y < bh; y++) { p.set(2, y, R.reflect, 3); p.set(bw - 1, y, R.reflect, 3); }
+        tinyText(p, name, Math.round(1 + (bw - tinyW(name)) / 2), 4, R.reflect, 5);
+        const bx = Math.round(1 + (bw - tinyW(l2) - 12) / 2); p.rect(bx, 9, 9, 7, R.reflect, 4); tinyText(p, 'N', bx + 1, 10, g, 1); tinyText(p, '1', bx + 5, 10, g, 1); tinyText(p, l2, bx + 12, 10, R.reflect, 4);
+      });
+    });
+  }
+
   /* placement recipes per stage. n = [min,max] per 192 px chunk */
   const DECOR = {
     pretoria: [
@@ -1076,6 +1114,12 @@
           break;
         }
       }
+    }
+    // an N1 road sign roughly every fourth chunk, naming a town on this leg
+    const towns = TOWNS[stageId]; const hs = hash2(cx, cy, 991);
+    if (towns && hs % 4 === 0) {
+      const t = towns[(hs >>> 3) % towns.length], key = 'dec_sign_' + t[0].replace(/ /g, '_').toLowerCase(), x = ox + 30 + ((hs >>> 6) % 130), y = oy + 30 + ((hs >>> 14) % 130);
+      if (x * x + y * y > 60 * 60 && !solids.some(s => (s.x - x) ** 2 + (s.y - y) ** 2 < (s.r + 30) ** 2)) out.push({ spr: key, x, y, layer: 'tall', r: 0, solid: false });
     }
     // ground first, then by y (cheap for the engine's sort)
     out.sort((a, b) => (a.layer === 'ground' ? 0 : 1) - (b.layer === 'ground' ? 0 : 1) || a.y - b.y);
@@ -1130,7 +1174,7 @@
   function init() {
     if (inited) return; inited = true;
     const t0 = nowMs(), steps = [['palettes', palettes], ['font', () => { buildFont('main', FONT_MAIN, 9, 2); buildFont('small', FONT_SMALL, 5, 1); }], ['heroes', buildHeroes], ['creatures', buildCreatures],
-      ['bosses', buildBosses], ['familiar', buildFamiliar], ['shots', buildShots], ['pickups', buildPickups], ['props', buildProps], ['icons', buildIcons], ['decor', buildDecor],
+      ['bosses', buildBosses], ['familiar', buildFamiliar], ['shots', buildShots], ['pickups', buildPickups], ['props', buildProps], ['icons', buildIcons], ['decor', buildDecor], ['signs', buildSigns],
       ['ground', () => Object.keys(GROUND_DEF).forEach(buildGround)]];
     Art.timings = {};
     for (const [n, fn] of steps) { const t = nowMs(); try { fn(); } catch (e) { console.error('Art.init ' + n + ' failed', e); } Art.timings[n] = +(nowMs() - t).toFixed(1); }

@@ -270,8 +270,13 @@ const a_E = {
   running: false, last: 0, lastRender: 0, acc: 0, alpha: 1, simT: 0, realT: 0,
   ema: 16, slowFor: 0, okFor: 0, lowQ: false, cpu: 0, cpuAcc: 0, fpsN: 0, fpsT: 0, steps: 0,
   camLX: 0, camLY: 0, attractT: 0, grid: new a_HGrid(24), big: [], qb: [[], [], [], []], qd: 0, tmp: [], tmp2: [], drawList: [], lights: [], nL: 0,
-  gemCount: 0, bigGem: null, curShot: null, heartT: 0, prevMode: '', hurtT: 0
+  gemCount: 0, bigGem: null, curShot: null, heartT: 0, prevMode: '', hurtT: 0, lowDpr: false, ls: 0, lsOn: false, lsT: 9
 };
+/** how much street lamps / prop lights shine (1 = normal, 0 = load shedding); they flicker while the power drops or returns */
+function a_lampK() {
+  const k = a_E.ls; if (k <= 0) return 1; if (k >= 1) return 0;
+  const t = a_E.realT; return (1 - k) * (Math.sin(t * 53) * Math.sin(t * 17.3) > 0.05 ? 1 : 0.2);
+}
 Engine.stats = { fps: 0, cpu: 0, lowQ: false, steps: 0, lights: 0 };
 Engine.backdrop = true; // UI may set false while an opaque full-screen menu hides the title backdrop (saves battery)
 
@@ -287,16 +292,26 @@ function a_part(x, y, vx, vy, life, size, color, grav, drag, lit) {
   p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.t = 0; p.life = life; p.size = size; p.color = color; p.grav = grav; p.drag = drag; p.lit = !!lit;
   G.parts.push(p); return p;
 }
+/** numbers that would land on the hero slide sideways so he stays readable */
+function a_numPlace(t) {
+  const P = G.P; if (!P || P.dead) return;
+  const dx = t.x - P.x;
+  if (Math.abs(dx) < 16 && t.y > P.y - 34 && t.y < P.y + 26) { t.x = P.x + (dx >= 0 ? 1 : -1) * (14 + 3 * String(t.str).length + Math.random() * 6); t.y = Math.min(t.y, P.y - 6) - Math.random() * 10; }
+}
+/** how many numbers already float around the hero */
+function a_numsNearHero() { const P = G.P; if (!P) return 0; let n = 0; for (const t of G.texts) if (Math.abs(t.x - P.x) < 44 && Math.abs(t.y - P.y) < 40) n++; return n; }
 function a_num(e, x, y, v, crit) {
   if (!G.settings.dmgNums || !(v > 0)) return;
   const now = a_E.simT, T = G.texts;
   if (e) for (let i = T.length - 1; i >= 0; i--) {
     const t = T[i];
-    if (t.e === e && now - t.last < 0.1) { t.v += v; t.crit = t.crit || crit; t.last = now; t.t = Math.min(t.t, 0.04); t.x = x; t.y = y; a_numStyle(t); return; }
+    if (t.e === e && now - t.last < 0.1) { t.v += v; t.crit = t.crit || crit; t.last = now; t.t = Math.min(t.t, 0.04); t.x = x; t.y = y; a_numStyle(t); a_numPlace(t); return; }
   }
+  if (T.length >= 28 && !crit && v < a_FX.dmgEma) { a_FX.dmgEma += (v - a_FX.dmgEma) * 0.03; return; } // late-game clutter: small hits stay silent
+  const P = G.P; if (P && Math.abs(x - P.x) < 30 && Math.abs(y - P.y) < 36 && !crit && v < a_FX.dmgEma * 3.5 && a_numsNearHero() >= 4) return; // keep the hero's face clear
   if (T.length >= 40) T.shift();
   const t = { x, y, v, crit: !!crit, big: false, t: 0, e, last: now, str: '', col: '#fff', sc: 1, pop: false };
-  a_numStyle(t); T.push(t);
+  a_numStyle(t); a_numPlace(t); T.push(t);
   a_FX.dmgEma += (v - a_FX.dmgEma) * 0.03;
 }
 function a_numStyle(t) {
@@ -487,7 +502,7 @@ Object.assign(World, {
 
 /* ------------------------------------------------------------------ Engine: entities ------------------------------------------------------------------ */
 const a_DAWN = Object.freeze({ dawn: true });
-const a_MAX_EN = 380, a_MAX_SHOTS = 300, a_MAX_FOE = 220, a_DASH_T = 0.18, a_DASH_CD = 1.6;
+const a_HARD_EN = 400, a_MAX_EN = 380, a_MAX_SHOTS = 300, a_MAX_FOE = 220, a_DASH_T = 0.18, a_DASH_CD = 1.6;
 const a_GEM_COL = ['#5cb8ff', '#62ff9a', '#ff5a74', '#c98bff'];
 const a_gemTier = v => v <= 2 ? 0 : v <= 9 ? 1 : v <= 49 ? 2 : 3;
 const a_GEM_KEY = ['gem_0', 'gem_1', 'gem_2', 'gem_3'];
@@ -499,7 +514,8 @@ Object.assign(Engine, {
   spawnEnemy(type, x, y, opts) {
     const def = Content.ENEMIES && Content.ENEMIES[type]; if (!def) return null;
     opts = opts || a_EMPTY;
-    if (G.enemies.length >= a_MAX_EN && !opts.elite && !opts.force) return null;
+    const big = opts.mini || opts.miniboss || def.internal; // minibosses and boss parts are never blocked
+    if (!big && (G.enemies.length >= a_HARD_EN || (G.enemies.length >= a_MAX_EN && !opts.elite && !opts.force))) return null;
     const sc = opts.scale || def.scale || 1, hp = (opts.hp != null ? opts.hp : (def.hp || 1)) * (opts.hpMul || 1);
     const e = {
       type, x: +x || 0, y: +y || 0, px: +x || 0, py: +y || 0, vx: 0, vy: 0, r: (def.r || 6) * sc, hp, maxHp: hp,
@@ -800,11 +816,11 @@ function a_updEnemies(dt) {
     }
     if (!P) continue;
     const hx = px - e.x, hy = py - e.y, hd2 = hx * hx + hy * hy;
-    if (!frozen && !e.hidden && !e.harmless && P.iframes <= 0 && G.mode === 'run') { // contact
+    if (!frozen && !e.hidden && !e.harmless && G.mode === 'run') { // contact
       const rr = e.r + pr - 2;
       if (hd2 < rr * rr) {
-        try { Run.hurt(e.dmg, e); } catch (err) { a_err('Run.hurt', err); }
-        if (e.ai === 'thief' && !e.data.fled && !e.data.flee && !e.data.stolen) a_steal(e);
+        if (P.iframes <= 0) { try { Run.hurt(e.dmg, e); } catch (err) { a_err('Run.hurt', err); } }
+        if (e.ai === 'thief' && !e.data.stole && !e.data.flee) a_steal(e);
       }
     }
     if (!e.boss && hd2 > relocR2) { // keep the pressure: bring stragglers back onto the spawn ring
@@ -824,12 +840,14 @@ function a_updEnemies(dt) {
     }
   }
 }
+/** a thief grabs a little gold once (max(2, 6 %), at most 15), then runs; killing it drops the gold again */
 function a_steal(e) {
-  const d = e.data; d.fled = true; if (!G.run) return;
-  const g = Math.max(0, G.run.gold | 0), take = Math.min(g, Math.max(3, Math.ceil(g * 0.12)));
-  d.stolen = take; G.run.gold = g - take;
-  if (take > 0) { const t = { x: e.x, y: e.y - e.r - 8, v: take, crit: false, big: false, t: 0, e: null, last: a_E.simT, str: '-' + take, col: '#ffd34a', sc: 1, pop: true }; if (G.texts.length >= 40) G.texts.shift(); G.texts.push(t); }
-  Fx.burst(e.x, e.y, { n: 6, color: '#ffd34a', spd: 50, life: 0.4, size: 1 }); Sfx.play('coin', { pitch: 0.6 }); Bus.emit('steal', { e, gold: take });
+  const d = e.data; if (d.stole) return; d.stole = true; d.fled = true; if (!G.run) return;
+  const g = Math.max(0, G.run.gold | 0), take = Math.min(g, 15, Math.max(2, Math.round(g * 0.06)));
+  d.stolen = (d.stolen || 0) + take; G.run.gold = g - take;
+  const P = G.P;
+  if (take > 0 && P) { const t = { x: P.x, y: P.y - 24, v: take, crit: false, big: false, t: 0, e: null, last: a_E.simT, str: '\u2212' + take, col: '#ffd34a', sc: 1, pop: true }; if (G.texts.length >= 40) G.texts.shift(); G.texts.push(t); }
+  Fx.burst(e.x, e.y, { n: 6, color: '#ffd34a', spd: 50, life: 0.4, size: 1 }); if (take > 0) Sfx.play('coin', { pitch: 0.6 }); Bus.emit('steal', { e, gold: take });
 }
 
 /* ---------- shots ---------- */
@@ -980,7 +998,7 @@ const a_showRun = () => !!(G.P && a_RUNISH[G.mode]);
 function a_resize() {
   const E = a_E, cv = E.cv; if (!cv) return;
   const rc = cv.getBoundingClientRect(), cw = Math.max(1, rc.width || window.innerWidth || 1), ch = Math.max(1, rc.height || window.innerHeight || 1);
-  const dpr = clamp(window.devicePixelRatio || 1, 1, 4), pw = Math.max(1, Math.round(cw * dpr)), ph = Math.max(1, Math.round(ch * dpr));
+  const dpr = Math.min(clamp(window.devicePixelRatio || 1, 1, 4), E.lowDpr ? 2 : 4), pw = Math.max(1, Math.round(cw * dpr)), ph = Math.max(1, Math.round(ch * dpr));
   if (pw === E.pw && ph === E.ph && G.view.dpr === dpr && E.buf) return;
   cv.width = pw; cv.height = ph; E.pw = pw; E.ph = ph;
   const S = Math.max(2, Math.floor(Math.min(pw, ph) / 200)), w = Math.ceil(pw / S), h = Math.ceil(ph / S);
@@ -1027,6 +1045,8 @@ function a_frame(t) {
     const lim = G.settings.fps30 ? 40 : 22;
     if (E.ema > lim) { E.slowFor += ft; if (E.slowFor > 2 && !E.lowQ) E.lowQ = true; } else E.slowFor = 0;
   }
+  // low quality also renders at ≤ 2× device pixels; switched only while the world is still (menus, level-up), never mid-fight
+  if (E.lowDpr !== E.lowQ && G.mode !== 'run') { E.lowDpr = E.lowQ; a_resize(); }
 }
 
 function a_cosmetic(ft) {
@@ -1038,6 +1058,10 @@ function a_cosmetic(ft) {
   FX.shy = amp * (Math.sin(rt * 53.7 + 2.1) * 0.65 + Math.sin(rt * 31.1) * 0.35);
   if (FX.flashT > 0) FX.flashT -= ft;
   if (G.P && G.P._hurtT > 0) G.P._hurtT -= ft;
+  // load shedding: Run owns G.loadshed (seconds left); Engine owns the look and the sound of the grid going down
+  const E = a_E, lsOn = G.loadshed > 0 && a_showRun();
+  if (lsOn !== E.lsOn) { E.lsOn = lsOn; E.lsT = 0; if (a_showRun()) Sfx.play(lsOn ? 'powerdown' : 'powerup'); }
+  E.lsT += ft; E.ls = clamp(E.ls + (lsOn ? ft : -ft) / 0.6, 0, 1);
   if (G.P && G.P.dead) G.P._deadT = (G.P._deadT || 0) + ft; else if (G.P) G.P._deadT = 0;
   // dawn sweep: burns everything the light passes
   if (FX.dawnT >= 0) {
@@ -1114,13 +1138,15 @@ function a_darkness() {
   else { const t = G.time || 0; k = t < 360 ? 0.34 + 0.66 * easeInOut(t / 360) : t < 540 ? 1 : 1 - 0.1 * clamp((t - 540) / 60, 0, 1); }
   let d = look.night * k * 0.9;
   if (G.boss && (G.time || 0) > 780) d = Math.min(0.92, d + 0.08);
+  d = lerp(d, 0.95, a_smooth(a_E.ls)); // load shedding: near-black
   if (a_FX.dawnT >= 0) d *= 1 - a_smooth(a_FX.dawnT / 2.4);
-  return clamp(d, 0, 0.92);
+  return clamp(d, 0, 0.95);
 }
 function a_ambientColor() {
   const look = a_look(), t = a_showRun() ? (G.time || 0) : 999;
   let c = t < 300 ? a_mix(look.dusk || a_mix(look.ambient, '#5a2a44', 0.55), look.ambient, a_smooth(t / 300)) : look.ambient;
   if (G.boss && t > 780) c = a_mix(c, '#4a0716', clamp((t - 780) / 40, 0, 0.85));
+  if (a_E.ls > 0) c = a_mix(c, '#03050e', a_smooth(a_E.ls));
   return c;
 }
 
@@ -1136,16 +1162,21 @@ const a_iy = o => (o.py != null ? o.py + (o.y - o.py) * a_E.alpha : o.y);
 
 function a_collectLights(hx, hy, showRun) {
   const E = a_E, look = a_look(); E.nL = 0;
-  if (showRun && G.P) a_L(hx, hy - 4, 92 + Math.sin(E.realT * 6.3) * 1.2 + Math.sin(E.realT * 2.1) * 1.5, look.lantern, 1, 0.2);
+  if (showRun && G.P) {
+    let la = 1; // the lantern survives load shedding, with a nervous flicker as the grid drops
+    if (E.lsOn && E.lsT < 1.4) la = Math.sin(E.realT * 41) * Math.sin(E.realT * 12.7) > 0.3 ? 0.6 : 1;
+    a_L(hx, hy - 4, 92 + Math.sin(E.realT * 6.3) * 1.2 + Math.sin(E.realT * 2.1) * 1.5, look.lantern, la, 0.2 * la);
+  }
   else a_L(G.cam.x + 30, G.cam.y - 40, 70, look.lantern, 0.45, 0.08);
   for (const L of G.lights) a_L(L.x, L.y, L.r, L.color, L.a, L.color ? 0.5 : 0);
   for (const f of a_FX.flares) { const k = 1 - f.t / f.life; a_L(f.x, f.y, f.r * (0.7 + 0.3 * k), f.color, k, 0.7 * k); }
   for (const b of a_FX.bolts) { const k = 1 - b.t / b.life; a_L((b.x1 + b.x2) / 2, (b.y1 + b.y2) / 2, 30, b.color, 0.8 * k, 0.5 * k); }
-  for (const p of G.props) {
+  const lk = a_lampK();
+  if (lk > 0.02) for (const p of G.props) {
     const li = p.light || (p.def && p.def.light); if (!li || p.removed || !a_on(p.x, p.y, 70)) continue;
     if (p.kind === 'windpump' && p.used) continue;
-    const fl = li.flicker ? 1 + Math.sin(E.realT * 9 + p.x) * 0.05 : 1;
-    a_L(p.x + (li.dx || 0), p.y + (li.dy || 0) - (li.h || 8), (li.r || 40) * fl, li.color || '#ffd9a0', li.a != null ? li.a : 0.9, li.glow != null ? li.glow : 0.35);
+    const fl = li.flicker ? 1 + Math.sin(E.realT * 9 + p.x) * 0.05 : 1, a = (li.a != null ? li.a : 0.9) * lk;
+    a_L(p.x + (li.dx || 0), p.y + (li.dy || 0) - (li.h || 8), (li.r || 40) * fl, li.color || '#ffd9a0', a, (li.glow != null ? li.glow : 0.35) * lk);
   }
   if (!showRun) { for (const a of a_FX.amb) if (a.k === 1) a_L(a.x, a.y, 10, '#d8ff7a', 0.35 + 0.3 * Math.sin(a.t * 3 + a.ph), 0.5); return; }
 
@@ -1189,7 +1220,12 @@ function a_drawEnemy(b, e, ox, oy) {
   e._dx = dx; e._dy = dy; e._dw = w; e._dh = h; e._f = f; e._cv = cv;
   if (e.data && e.data.st === 1 && e.ai === 'burrow') b.globalAlpha = 0.55;
   if (e.dying > 0) b.globalAlpha = clamp(e.dying / 0.3, 0, 1);
-  if (e.flash > 0) b.drawImage(Gfx.whiteOf(cv), dx, dy, w, h);
+  const bigHit = e.flash > 0 && (e.boss || e.miniboss);
+  if (e.flash > 0 && !bigHit) b.drawImage(Gfx.whiteOf(cv), dx, dy, w, h);
+  else if (bigHit) { // big bodies: warm tint + hot rim, never a white blob
+    b.drawImage(cv, dx, dy, w, h); b.globalAlpha = 0.42; b.drawImage(Gfx.tintOf(cv, '#ffb066'), dx, dy, w, h); b.globalAlpha = 1;
+    b.drawImage(Gfx.ringOf(cv, '#fff0c8'), dx - sc, dy - sc, w + 2 * sc, h + 2 * sc);
+  }
   else if (e.elite || e.miniboss) { const o = Gfx.outlineOf(cv, '#ffd34a'); b.drawImage(o, dx - sc, dy - sc, w + 2 * sc, h + 2 * sc); }
   else b.drawImage(cv, dx, dy, w, h);
   if (e.dying > 0) { b.drawImage(Gfx.tintOf(cv, '#ffb35a'), dx, dy, w, h); }
@@ -1269,17 +1305,10 @@ function a_render(ft) {
   // 4. Y-sorted props / chests / enemies
   list.sort(a_bySY);
   for (let i = 0; i < list.length; i++) { const o = list[i]; if (o._k === 1) a_drawEnemy(b, o, ox, oy); else if (o._k === 3) a_drawProp(b, o, ox, oy); else a_drawPickup(b, o, ox, oy); }
-  // 5. hero (afterimages, outline, blink) — always on top of the crowd
+  // 5. dash afterimages (the hero himself is drawn last of all — after enemy glow layers, weapon effects and numbers — so he is never hidden)
   if (showRun) {
     for (const g of a_FX.ghosts) { const c = a_spr(g.spr || 'hero_riaan', g.f), cv = g.flip ? Gfx.flipOf(c) : c; b.globalAlpha = 0.5 * (1 - g.t / g.life); Gfx.drawAnchored(b, Gfx.tintOf(cv, '#7fe8ff'), g.x - ox, g.y + (P.r || 6) - oy, 1); }
     b.globalAlpha = 1;
-    const hf = P.moving ? (P.anim | 0) % 4 : 0, base = a_spr(P.spr || 'hero_riaan', hf), cv = P.flip ? Gfx.flipOf(base) : base;
-    const blink = P.iframes > 0 && !(P.dashT > 0) && !P.dead && ((rt * 18) | 0) % 2;
-    if (blink) b.globalAlpha = 0.5;
-    if (P.dead) b.globalAlpha = clamp(1 - (P._deadT || 0) / 1.1, 0, 1); // fades out in a white flash
-    const img = P._hurtT > 0 || P.dead ? Gfx.outlineOf(Gfx.whiteOf(cv), '#ff5a6a') : Gfx.outlineOf(cv, '#fff1c4');
-    const hdx = Math.round(hx - ox - img.width / 2), hdy = Math.round(hy + (P.r || 6) + 1 - oy - img.height);
-    b.drawImage(img, hdx, hdy); b.globalAlpha = 1; P._dx = hdx + 1; P._dy = hdy + 1; P._f = hf; P._cv = cv;
   }
   const fogC0 = a_look().fog;
   // 6. lit particles (matter: dust, debris — they sit under the night)
@@ -1308,7 +1337,7 @@ function a_render(ft) {
   if (showRun) {
     for (let i = 0; i < list.length; i++) {
       const e = list[i]; if (e._k !== 1 || e.hidden || !e._dw || e.dying > 0) continue;
-      const em = e.flash > 0 ? null : a_emi(e.spr, e._f);
+      const em = e.flash > 0 && !(e.boss || e.miniboss) ? null : a_emi(e.spr, e._f);
       let pts = a_eyesArt(e.spr, e._f), col = e.def && e.def.eyeColor;
       if (pts === null) { const ey = Gfx.eyesOf(a_spr(e.spr, e._f)); pts = ey.pts; col = col || ey.color; }
       const blink = ((e.t + e.data.ph * 3) % 4.7) < 0.12;
@@ -1320,11 +1349,15 @@ function a_render(ft) {
       for (let k = 0; k + 1 < pts.length; k += 2) { const px = e.flip ? W - 1 - pts[k] : pts[k]; a_pb(c, e._dx + Math.round(px * sc), e._dy + Math.round(pts[k + 1] * sc), s, s); }
     }
     a_pbFlush(b);
-    const hem = a_emi(P.spr || 'hero_riaan', P._f); if (hem) b.drawImage(P.flip ? Gfx.flipOf(hem) : hem, P._dx, P._dy);
     let nE = 0; const capE = E.lowQ ? 0 : 70; // glow layers for the first pickups on screen (gems farther down the list still read fine)
     for (const p of G.pickups) { if (nE >= capE) break; if (p.dead || p._dw == null || !a_on(p.x, p.y, 16)) continue; const em = a_emi(p.spr, p._f); if (em) { nE++; b.drawImage(em, p._dx, p._dy, p._dw, p._dh); } }
   }
-  for (const p of list) if (p._k === 3) { const em = a_emi(p.spr, p._f); if (em) b.drawImage(p.flash > 0 ? Gfx.whiteOf(em) : em, p._dx, p._dy); }
+  const lk2 = a_lampK(); // lamps go dark during load shedding; glowing ore veins keep shining
+  for (const p of list) if (p._k === 3) {
+    const ore = p.kind === 'ore' || p.kind === 'diamond' || p.kind === 'rock'; if (!ore && lk2 <= 0.02) continue;
+    const em = a_emi(p.spr, p._f); if (!em) continue;
+    b.globalAlpha = ore ? 1 : lk2; b.drawImage(p.flash > 0 ? Gfx.whiteOf(em) : em, p._dx, p._dy); b.globalAlpha = 1;
+  }
   // a faint moonlit veil over the fog banks
   const fogC = a_look().fog;
   if (fogC && !E.lowQ) { const fg = Gfx.fogOf(fogC); for (const f of a_FX.fog) { b.globalAlpha = f.a * 0.3; b.drawImage(fg, Math.round(f.x - ox - fg.width / 2), Math.round(f.y - oy - fg.height / 2)); } b.globalAlpha = 1; }
@@ -1349,7 +1382,6 @@ function a_render(ft) {
       b.fillStyle = '#ffe0ee'; b.fillRect(x - 1, y - 1, 2, 2);
     }
   }
-  if (showRun && P._cv && !P.dead) { b.globalAlpha = 0.7; b.drawImage(Gfx.ringOf(P._cv, '#fff1c4'), P._dx - 1, P._dy - 1); b.globalAlpha = 1; } // hero stays readable through weapon effects
   for (const p of G.parts) if (!p.lit) { const s = Math.max(1, Math.round(p.size * (1 - 0.6 * p.t / p.life))); a_pb(p.color, Math.round(p.x - ox - s / 2), Math.round(p.y - oy - s / 2), s, s); }
   a_pbFlush(b);
   for (const bo of a_FX.bolts) {
@@ -1414,6 +1446,7 @@ function a_drawWorldUI(b, ox, oy, hx, hy) {
     try { Art.text(b, t.str, Math.round(t.x - ox), Math.round(t.y - oy - rise), { scale: sc, color: t.col, align: 'center', shadow: true }); } catch (e) { /* font not ready */ }
   }
   b.globalAlpha = 1;
+  if (P) a_drawHero(b, ox, oy, hx, hy);
   // hero HP bar + dash pips
   if (P && P.maxHp > 0 && !P.dead) {
     const w = 16, x = Math.round(hx - ox - w / 2), y = Math.round(hy - oy + (P.r || 6) + 3), f = clamp(P.hp / P.maxHp, 0, 1);
@@ -1425,6 +1458,18 @@ function a_drawWorldUI(b, ox, oy, hx, hy) {
     if (maxC > 0 && (P.dashCharges < maxC || maxC > 1)) for (let i = 0; i < maxC; i++) { b.fillStyle = i < P.dashCharges ? '#8ff0ff' : '#2a3a4a'; b.fillRect(x + w / 2 - maxC * 2 + i * 4 + 1, y + 4, 2, 1); }
   }
   a_drawArrows(b, ox, oy);
+}
+function a_drawHero(b, ox, oy, hx, hy) {
+  const P = G.P, rt = a_E.realT;
+  const hf = P.moving ? (P.anim | 0) % 4 : 0, base = a_spr(P.spr || 'hero_riaan', hf), cv = P.flip ? Gfx.flipOf(base) : base;
+  const blink = P.iframes > 0 && !(P.dashT > 0) && !P.dead && ((rt * 18) | 0) % 2;
+  b.globalAlpha = blink ? 0.55 : 1;
+  if (P.dead) b.globalAlpha = clamp(1 - (P._deadT || 0) / 1.1, 0, 1); // fades out in a white flash
+  const img = P._hurtT > 0 || P.dead ? Gfx.outlineOf(Gfx.whiteOf(cv), '#ff5a6a') : Gfx.outlineOf(cv, '#fff1c4');
+  const hdx = Math.round(hx - ox - img.width / 2), hdy = Math.round(hy + (P.r || 6) + 1 - oy - img.height);
+  b.drawImage(img, hdx, hdy);
+  const hem = !P.dead && a_emi(P.spr || 'hero_riaan', hf); if (hem) b.drawImage(P.flip ? Gfx.flipOf(hem) : hem, hdx + 1, hdy + 1);
+  b.globalAlpha = 1; P._dx = hdx + 1; P._dy = hdy + 1; P._f = hf; P._cv = cv;
 }
 function a_drawArrows(b, ox, oy) {
   const P = G.P, v = G.view; if (!P) return;
@@ -1465,7 +1510,7 @@ Object.assign(Engine, {
     const E = a_E; E.cv = canvas || document.getElementById('game'); if (!E.cv) return;
     E.ctx = E.cv.getContext('2d', { alpha: false }) || E.cv.getContext('2d');
     a_resize();
-    const rs = () => a_resize();
+    const rs = () => { a_E.lowDpr = a_E.lowQ; a_resize(); };
     window.addEventListener('resize', rs); window.addEventListener('orientationchange', () => setTimeout(rs, 120));
     if (window.visualViewport) window.visualViewport.addEventListener('resize', rs);
     document.addEventListener('visibilitychange', () => {
@@ -1647,12 +1692,31 @@ const a_SFX = {
   dash: (t, v, p) => { a_n(t, 0.15, 0.22 * v, 'bandpass', 900 * p, 3400 * p, 1.5, { at: 0.02 }); a_o(t, 'sine', 300 * p, 720 * p, 0.1, 0.08 * v); },
   freeze: (t, v) => { [2093, 2637, 3136, 4186].forEach((f, i) => a_o(t + i * 0.035, 'sine', f, f * 1.01, 0.32, 0.05 * v)); a_n(t, 0.45, 0.07 * v, 'highpass', 5200); },
   hadeda: (t, v, p) => { for (let k = 0; k < 3; k++) { const t0 = t + k * 0.2; a_o(t0, 'sawtooth', (760 - k * 70) * p, (500 - k * 50) * p, 0.16, 0.16 * v, { bp: 1350, q: 1.6, at: 0.01 }); a_o(t0, 'square', (380 - k * 35) * p, (250 - k * 25) * p, 0.14, 0.04 * v, { bp: 900 }); } },
-  hooter: (t, v, p) => { for (let k = 0; k < 2; k++) { const t0 = t + k * 0.34, d = k ? 0.2 : 0.28; a_o(t0, 'square', 415 * p, 412 * p, d, 0.09 * v, { bp: 1100, q: 1, hold: d * 0.6 }); a_o(t0, 'square', 440 * p, 437 * p, d, 0.09 * v, { bp: 1100, q: 1, hold: d * 0.6 }); } },
+  // minibus-taxi "hoot-hoot": two quick blasts of a two-tone horn (a major-third dyad), the second a tone lower, nasal and punchy
+  hooter: (t, v, p) => {
+    const blast = (t0, f, d) => {
+      a_o(t0, 'square', f, f * 0.985, d, 0.11 * v, { bp: 1250, q: 0.9, hold: d * 0.7, at: 0.006 });
+      a_o(t0, 'square', f * 1.26, f * 1.24, d, 0.1 * v, { bp: 1250, q: 0.9, hold: d * 0.7, at: 0.006 });
+      a_o(t0, 'sawtooth', f * 0.5, f * 0.49, d, 0.07 * v, { bp: 700, q: 1.2, hold: d * 0.6, at: 0.008 });
+      a_n(t0, 0.03, 0.08 * v, 'bandpass', 2200, null, 2);
+    };
+    blast(t, 466 * p, 0.12); blast(t + 0.17, 415 * p, 0.2);
+  },
+  powerdown: (t, v) => { // the grid drops: crackle, a mains hum winding down, then the clunk of the dark
+    a_n(t, 0.09, 0.16 * v, 'bandpass', 3200, 900, 2);
+    a_o(t, 'sawtooth', 100, 34, 1.1, 0.11 * v, { bp: 260, q: 1.4, hold: 0.25 }); a_o(t, 'square', 150, 52, 1.0, 0.05 * v, { bp: 400, q: 1.2, hold: 0.2 });
+    a_o(t + 1.05, 'sine', 95, 38, 0.2, 0.3 * v); a_n(t + 1.05, 0.08, 0.2 * v, 'lowpass', 900, 120);
+  },
+  powerup: (t, v) => { // relay clunk, a buzzing tube that flickers, then the hum settles back
+    a_o(t, 'sine', 120, 50, 0.12, 0.3 * v); a_n(t, 0.05, 0.16 * v, 'lowpass', 1400, 200);
+    for (let k = 0; k < 4; k++) { const t0 = t + 0.12 + k * 0.09 + (k === 2 ? 0.05 : 0); a_o(t0, 'square', 100, 100, 0.045, 0.06 * v, { bp: 300 }); a_n(t0, 0.04, 0.05 * v, 'highpass', 5000); }
+    a_o(t + 0.5, 'sawtooth', 40, 100, 0.55, 0.08 * v, { bp: 260, q: 1.2, at: 0.25 });
+  },
   splash: (t, v, p) => { a_n(t, 0.35, 0.2 * v, 'bandpass', 950 * p, 280 * p, 1); for (let k = 0; k < 3; k++) a_o(t + 0.04 + k * 0.045, 'sine', 900 + Math.random() * 900, 500, 0.05, 0.035 * v); },
   heart: (t, v) => { a_o(t, 'sine', 78, 48, 0.12, 0.24 * v); a_o(t + 0.17, 'sine', 66, 42, 0.11, 0.17 * v); }
 };
-const a_SFX_GAP = { hit: 0.025, crit: 0.03, kill: 0.03, gem: 0.03, coin: 0.04, shoot: 0.045, mine: 0.07, zap: 0.05, explode: 0.06, tick: 0.035, heart: 0.25, hurt: 0.1, thud: 0.05, dash: 0.08, splash: 0.05 };
-const a_SFX_PRIO = { levelup: 1, chest: 1, reveal: 1, boss: 1, bossdie: 1, evolve: 1, victory: 1, death: 1, warn: 1, buy: 1, shrine: 1, hurt: 1, heal: 1 };
+const a_SFX_GAP = { hooter: 0.24, powerdown: 1.5, powerup: 1.5, hit: 0.025, crit: 0.03, kill: 0.03, gem: 0.03, coin: 0.04, shoot: 0.045, mine: 0.07, zap: 0.05, explode: 0.06, tick: 0.035, heart: 0.25, hurt: 0.1, thud: 0.05, dash: 0.08, splash: 0.05 };
+const a_SFX_PRIO = { powerdown: 1, powerup: 1, levelup: 1, chest: 1, reveal: 1, boss: 1, bossdie: 1, evolve: 1, victory: 1, death: 1, warn: 1, buy: 1, shrine: 1, hurt: 1, heal: 1 };
 Object.assign(Sfx, {
   play(name, o) {
     const A = a_A, c = A.ctx; if (!c || !G.settings.sound || c.state !== 'running') return;

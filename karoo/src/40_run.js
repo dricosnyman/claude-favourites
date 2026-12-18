@@ -136,8 +136,8 @@
     const P = G.P, stats = Object.keys(C.BOONS).filter(s => !(P && P.banned.indexOf('boon:' + s) >= 0)), out = [];
     while (out.length < n && stats.length) {
       const i = (rnd() * stats.length) | 0, stat = stats.splice(i, 1)[0];
-      const rarity = C.rollRarity((luck || 0) + (shrine ? 0.15 : 0), rnd);
-      out.push(b_decorate({ kind: 'boon', id: stat, lv: 0, rarity, val: C.boonValue(stat, rarity) }));
+      let rarity = C.rollRarity(luck || 0, rnd); if (shrine) rarity = C.rarityUp(rarity);
+      out.push(b_decorate({ kind: 'boon', id: stat, lv: 0, rarity, val: C.boonValue(stat, rarity, shrine ? 1.5 : 1), shrine: !!shrine }));
     }
     return out;
   }
@@ -162,7 +162,10 @@
 
   /* ------------------------------------------------------------------ screen queue ------------------------------------------------------------------ */
   function b_queue(item) { B.queue.push(item); b_next(); }
-  function b_counts() { const P = G.P; return { rerolls: P.rerolls, skips: P.skips, banishes: P.banishes }; }
+  function b_counts() {
+    const P = G.P; let q = (B.cur && B.cur.type === 'levelup') ? 1 : 0; for (const it of B.queue) if (it.type === 'levelup') q++;
+    return { rerolls: P.rerolls, skips: P.skips, banishes: P.banishes, queued: q };
+  }
   function b_next() {
     if (B.cur || B.ended || B.dying > 0) return;
     if (G.mode !== 'run') return;
@@ -174,7 +177,7 @@
       if (T && T.autopick) { Run.choose(B.offers[0]); return; }
       b_call(UI, 'showLevelUp', B.offers, b_counts());
     } else if (it.type === 'chest') {
-      const res = b_openChest(it.tier | 0); B.chestRes = res; G.mode = 'chest';
+      B.hold = true; const res = b_openChest(it.tier | 0); B.chestRes = res; G.mode = 'chest';
       if (T) { Run.chestDone(); return; }
       if (b_call(UI, 'showChest', res) === false) Run.chestDone();
     } else if (it.type === 'shrine') {
@@ -184,7 +187,15 @@
       b_call(UI, 'showShrine', B.offers);
     } else { B.cur = null; b_next(); }
   }
+  /** toasts that would spoil a chest reveal wait until the chest closes */
+  function b_toast(text, kind) { if (B.hold) { (B.toastQ || (B.toastQ = [])).push([text, kind]); return; } b_call(UI, 'toast', text, kind); }
+  function b_release() {
+    if (!B.hold) return; B.hold = false;
+    b_flushQuests();
+    const q = B.toastQ || []; B.toastQ = []; q.forEach(([t, k], i) => { if (i === 0) b_call(UI, 'toast', t, k); else C.later(0.35 * i, () => b_call(UI, 'toast', t, k)); });
+  }
   function b_close() {
+    b_release();
     B.cur = null; B.offers = null; B.chestRes = null;
     if (!B.ended && (G.mode === 'levelup' || G.mode === 'chest' || G.mode === 'shrine')) G.mode = 'run';
     b_next();
@@ -207,7 +218,7 @@
     G.run.evolved.push(to);
     b_quest('evolve', 1); if (to === 'flock') b_quest('evo_flock', 1);
     snd('evolve', { vol: 1 }); b_call(Fx, 'flash', '#fff6d0', 0.25); b_call(Fx, 'ring', P.x, P.y, 50, '#ffe08a', 0.6);
-    b_call(UI, 'toast', 'Evolved: ' + C.WEAPONS[to].name + '!', 'evolve'); b_call(Haptic, 'buzz', 30);
+    b_toast('Evolved: ' + C.WEAPONS[to].name + '!', 'evolve'); b_call(Haptic, 'buzz', 30);
     return nw;
   }
   function b_chestCands(P, picked, _) {
@@ -258,7 +269,9 @@
     const gold = b_gold(base * (0.8 + rnd() * 0.6) * ((G.stage && G.stage.gold) || 1), false);
     G.run.chests++; b_quest('chests', 1);
     recalc();
-    const res = { tier, items, gold, rarity: n >= 5 ? 'legendary' : n >= 3 ? 'epic' : items.some(i => i.isEvo) ? 'rare' : 'common' };
+    for (const it of items) { it.tier = tier; it.isEvo = !!it.isEvo; }
+    const hasEvo = items.some(i => i.isEvo);
+    const res = { tier, items, gold, hasEvo, evo: hasEvo ? items.find(i => i.isEvo).id : null, rarity: n >= 5 ? 'legendary' : n >= 3 ? 'epic' : hasEvo ? 'rare' : 'common' };
     return res;
   }
 
@@ -298,6 +311,7 @@
   /* ------------------------------------------------------------------ quests (batched) ------------------------------------------------------------------ */
   function b_quest(track, n) { B.q[track] = (B.q[track] || 0) + n; if (track !== 'kills' && track !== 'gold') b_flushQuests(); }
   function b_flushQuests() {
+    if (B.hold) return; // quest toasts would spoil an open chest
     for (const k in B.q) { const n = B.q[k]; if (n) b_call(Meta, 'questAdd', k, n); }
     B.q = {};
   }
@@ -311,7 +325,7 @@
   const b_min = () => Math.floor((G.time || 0) / 60);
   /** stage difficulty phases in over the first 7 minutes (every run starts with the same Lv 1 kit) */
   function b_stageK(v) { const m = (G.time || 0) / 60, k = 0.25 + 0.75 * Math.min(1, m / 7); return 1 + ((v || 1) - 1) * k; }
-  function b_hpMul() { const m = (G.time || 0) / 60; return (1 + 0.10 * m + 0.014 * m * m) * (0.6 + 0.4 * Math.min(1, m / 2)) * b_stageK(G.stage && G.stage.hp) * (B.nightmare ? 1.6 : 1) * (1 + B.overMin); }
+  function b_hpMul() { const m = (G.time || 0) / 60; return (1 + 0.14 * m + 0.024 * m * m) * (0.6 + 0.4 * Math.min(1, m / 2)) * b_stageK(G.stage && G.stage.hp) * (B.nightmare ? 1.6 : 1) * (1 + B.overMin); }
   /** spawn a stage enemy with time / stage / nightmare scaling. o: {hpK, noDrop, raw, elite, mini, force} */
   function spawnFoe(type, x, y, o) {
     o = o || {};
@@ -322,15 +336,20 @@
     if (!o.raw) {
       const st = G.stage || {}, m = (G.time || 0) / 60;
       e.maxHp = e.hp = Math.max(1, Math.round(def.hp * b_hpMul() * (o.hpK || 1)));
-      e.dmg = def.dmg * b_stageK(st.dmg) * (1 + 0.03 * m) * (o.dmgK || 1) * (0.55 + 0.45 * Math.min(1, m / 4)); // dusk ramp: gentle first minutes
+      e.dmg = def.dmg * b_stageK(st.dmg) * (1 + 0.045 * m) * (o.dmgK || 1) * (0.55 + 0.45 * Math.min(1, m / 4)); // dusk ramp: gentle first minutes
       e.spd = def.spd * (st.spd || 1) * (B.nightmare ? 1.15 : 1) * Math.min(2, 1 + 0.25 * B.overMin) * (o.spdK || 1);
-      e.xp = def.xp * (st.xp || 1) * (1 + 0.045 * m) * (o.xpK || 1);
+      e.xp = def.xp * (st.xp || 1) * (1 + 0.03 * m) * (o.xpK || 1);
     }
     e.data.spd0 = e.spd;
     if (o.noDrop) e.data.noDrop = true;
     return e;
   }
-  function b_spawnAt(type, o) { const p = b_call(Engine, 'spawnRing') || { x: G.P.x + 150, y: G.P.y }; return spawnFoe(type, p.x, p.y, o); }
+  function b_spawnAt(type, o) {
+    const P = G.P; let p;
+    if ((G.time || 0) < 20 && P) { const v = G.view || { w: 216, h: 480 }, sd = Math.random() < 0.5 ? -1 : 1; p = { x: P.x + sd * (v.w / 2 + 14), y: P.y + rand(-v.h * 0.3, v.h * 0.3) }; } // opening trickle: from the near sides
+    else p = b_call(Engine, 'spawnRing') || { x: P.x + 150, y: P.y };
+    return spawnFoe(type, p.x, p.y, o);
+  }
   function b_viewR() { const v = G.view || { w: 216, h: 480 }; return { rx: v.w / 2 + 22, ry: v.h / 2 + 22 }; }
   function b_event(ev) {
     const P = G.P; if (!P) return;
@@ -381,10 +400,14 @@
     b_call(UI, 'bossWarning', def.name); b_call(Music, 'play', 'boss'); snd('boss', { vol: 1 });
     b_call(Fx, 'shake', 2.5); b_call(Haptic, 'buzz', 40);
   }
-  function b_pickType(types) {
-    let sum = 0; for (const t of types) sum += (C.ENEMIES[t].w || 1);
-    let x = Math.random() * sum; for (const t of types) { x -= (C.ENEMIES[t].w || 1); if (x < 0) return t; } return types[0];
+  /** weighted pick (def.w); types at their on-screen cap (def.cap) are skipped */
+  function b_pickType(types, counts) {
+    let sum = 0; const ok = t => !(C.ENEMIES[t].cap && counts && (counts[t] || 0) >= C.ENEMIES[t].cap);
+    for (const t of types) if (ok(t)) sum += (C.ENEMIES[t].w || 1);
+    if (sum <= 0) return types[0];
+    let x = Math.random() * sum; for (const t of types) { if (!ok(t)) continue; x -= (C.ENEMIES[t].w || 1); if (x < 0) return t; } return types[0];
   }
+  function b_typeCounts() { const c = {}; for (const e of G.enemies) if (!e.dead) c[e.type] = (c[e.type] || 0) + 1; return c; }
   function b_director(dt) {
     const st = G.stage, t = G.time, P = G.P;
     while (B.evI < st.events.length && st.events[B.evI].t <= t) { const ev = st.events[B.evI++]; try { b_event(ev); } catch (e) { console.error('event', e); } }
@@ -405,9 +428,9 @@
       if (alive < target) n = Math.min(Math.ceil(target - alive), 4 + m * 2);
       else if (alive < target * 1.5 && B.lullT <= 0) n = 1 + (m >> 2);
       n = Math.min(n, 380 - alive);
-      let i = 0;
+      let i = 0; const counts = n > 0 ? b_typeCounts() : null;
       while (i < n) {
-        const type = b_pickType(row.types), def = C.ENEMIES[type];
+        const type = b_pickType(row.types, counts), def = C.ENEMIES[type]; counts[type] = (counts[type] || 0) + 1;
         if (def.pack) {
           const p = b_call(Engine, 'spawnRing') || { x: P.x + 150, y: P.y };
           for (let k = 0; k < def.pack && i < n; k++, i++) spawnFoe(type, p.x + rand(-10, 10), p.y + rand(-10, 10), {});
@@ -521,7 +544,7 @@
     if (!G.run || B.ended || !p) return;
     const P = G.P;
     switch (p.kind) {
-      case 'gem': b_xp(p.val || 1); break;
+      case 'gem': b_xp((p.val || 1) * (G.loadshed > 0 ? 1.5 : 1)); break;
       case 'coin': b_gold(p.val || 1); break;
       case 'food': b_heal(30); G.run.food = (G.run.food || 0) + 1; b_quest('food', 1); snd('heal', { vol: 0.7 }); break;
       case 'magnet': G.vacuumT = Math.max(G.vacuumT || 0, 2.5); snd('magnet', { vol: 0.8 }); break;
@@ -577,6 +600,7 @@
     if (B.ended) return null; opt = opt || {};
     const P = G.P, stg = G.stage, R = G.run;
     B.dying = 0; B.cur = null; B.queue.length = 0;
+    B.hold = false; B.toastQ = []; b_lsEnd(false);
     if (P && G.time >= 480) b_quest('survive8', 0); // (counted live)
     b_flushQuests();
     const bonus = win ? Math.round((stg.bonus || 100) * (B.nightmare ? 1.5 : 1)) : 0;
@@ -615,7 +639,8 @@
     const summary = {
       win: !!win, stage: stg.id, stageName: stg.name, hero: P && P.char, time: G.time, level: P ? P.level : 1, kills: R.kills, gold: Math.max(0, R.gold), bonus,
       total: goldHome, unlocked, unlockedText: unlocked.map(unlockName), quests: qs, nightmare: B.nightmare, evolved: R.evolved.slice(), mined: R.mined, chests: R.chests,
-      dmg: R.dmg, wdmg: Object.assign({}, R.wdmg), weapons: P ? P.weapons.map(w => ({ id: w.id, lv: w.lv })) : [], quit: !!opt.quit
+      dmg: R.dmg, wdmg: Object.assign({}, R.wdmg), weapons: P ? P.weapons.map(w => ({ id: w.id, lv: w.lv })) : [], quit: !!opt.quit,
+      loadsheds: R.loadsheds || 0, nextUpgrade: nextUpgrade()
     };
     B.ended = true; B.summary = summary;
     if (opt.quit) { G.mode = 'title'; G.boss = null; b_call(Music, 'stop'); b_call(UI, 'show', 'title'); return summary; }
@@ -624,6 +649,17 @@
     if (!win) b_call(Music, 'stop');
     b_call(UI, 'showEnd', summary);
     return summary;
+  }
+  /** cheapest next garage rank and how much gold is still missing (for the "one more run" line) */
+  function nextUpgrade() {
+    let total = 0; for (const it of C.SHOP) total += b_rank(it.id);
+    const bank = (G.save && G.save.gold) || 0; let best = null;
+    for (const it of C.SHOP) {
+      const r = b_rank(it.id); if (r >= it.max) continue;
+      let cost = b_call(Meta, 'cost', it.id); if (!(cost > 0)) cost = C.shopCost(it, r, total);
+      if (!best || cost < best.cost) best = { id: it.id, name: it.name, rank: r + 1, cost, need: Math.max(0, cost - bank) };
+    }
+    return best;
   }
   function unlockName(key) {
     const [k, id] = String(key).split(':');
@@ -646,7 +682,7 @@
       level: P.level, xp: P.xp, xpNext: P.xpNext, hp: P.hp, weapons: P.weapons.map(w => ({ id: w.id, lv: w.lv, evo: !!w.evo })), passives: P.passives.map(p => ({ id: p.id, lv: p.lv })),
       boons: Object.assign({}, P.boons), rerolls: P.rerolls, skips: P.skips, banishes: P.banishes, revives: P.revives, banned: P.banned.slice(),
       run: Object.assign({}, R, { evolved: R.evolved.slice(), wdmg: Object.assign({}, R.wdmg) }), padN: B.padN, evI: B.evI, bossDead: B.bossDead, overMin: B.overMin,
-      flags: Object.assign({}, B.flags), queue: q, goldFrac: B.goldFrac, qDone0: B.qDone0, gone: Array.from(B.gone).slice(-3000), usedIds: Array.from(B.usedIds), saved: Date.now()
+      flags: Object.assign({}, B.flags), queue: q, goldFrac: B.goldFrac, qDone0: B.qDone0, gone: Array.from(B.gone).slice(-3000), usedIds: Array.from(B.usedIds), lsPlan: (B.lsPlan || []).slice(), lsN: B.lsN | 0, loadshed: G.loadshed > 0 ? G.loadshed : 0, saved: Date.now()
     });
   }
   function hasSave() { const s = Store.get('run', null); return !!(s && s.v === 1 && s.stage && s.hero); }
@@ -673,7 +709,9 @@
       crates: 0, food: 0, evolved: [], wdmg: {}, hero: heroId, stage: stage.id, nightmare: !!opts.nightmare };
     Object.assign(B, { queue: [], cur: null, offers: null, spawnT: 0.3, evI: 0, lullT: 0, saveT: 0, flushT: 0, dying: 0, dawn: false, dawnT: 0, ended: false,
       nightmare: !!opts.nightmare, padN: 0, goldFrac: 0, overMin: 0, bossDead: false, flags: {}, q: {}, qDone0: b_questsDone(), statusT: 0, summary: null,
-      gone: new Set(), usedIds: new Set(), dmgQ: [], dmgT: 0 });
+      gone: new Set(), usedIds: new Set(), dmgQ: [], dmgT: 0, hold: false, toastQ: [], lsPlan: [], lsN: 0, lsOn: false });
+    if (G.loadshed > 0) { G.loadshed = 0; Bus.emit('loadshed', { on: false }); }
+    G.loadshed = 0; B.lsPlan = b_lsPlan(stage);
     const heroOk = C.HEROES[heroId] ? heroId : 'riaan';
     const P = G.P = createPlayer(heroOk);
     recalc(); P.hp = P.maxHp;
@@ -692,6 +730,7 @@
       B.padN = rs.padN | 0; B.evI = rs.evI | 0; B.bossDead = !!rs.bossDead; B.overMin = rs.overMin | 0; B.flags = rs.flags || {}; B.goldFrac = rs.goldFrac || 0;
       if (rs.qDone0) B.qDone0 = rs.qDone0;
       B.gone = new Set(rs.gone || []); B.usedIds = new Set(rs.usedIds || []);
+      B.lsPlan = (rs.lsPlan || []).filter(t => t > G.time); B.lsN = rs.lsN | 0; B.resumeLs = rs.loadshed > 0 ? rs.loadshed : 0;
       // skip past events (boss is re-spawned by the director if it was alive)
       while (B.evI < stage.events.length && stage.events[B.evI].t <= G.time && stage.events[B.evI].kind !== 'boss') B.evI++;
       B.queue = (rs.queue || []).map(q => ({ type: q.type, tier: q.tier | 0 }));
@@ -704,6 +743,7 @@
     G.mode = 'run';
     try { Input.enabled = true; } catch (e) {} // a run means gameplay input (menus switch it off)
     if (rs) b_call(UI, 'toast', 'Run resumed — ' + fmtTime(G.time), 'info');
+    if (rs && B.resumeLs > 0) { B.lsOn = true; b_lsStart(B.resumeLs, true); B.resumeLs = 0; }
     b_saveRun();
     b_next();
     return P;
@@ -733,11 +773,40 @@
       if (om !== B.overMin) { B.overMin = om; G.overtime = om; b_call(Fx, 'flash', '#ff2030', 0.5); b_call(UI, 'toast', om === 1 ? 'The night turns red…' : 'The red night deepens…', 'warn'); snd('warn', { vol: 1 }); }
     }
     if (B.dawn) { B.dawnT -= dt; if (B.dawnT <= 0) { b_end(true); return; } }
+    b_loadshed(dt);
     // housekeeping
     B.saveT += dt; if (B.saveT >= 15) { B.saveT = 0; b_saveRun(); }
     B.dmgT = (B.dmgT || 0) + dt; if (B.dmgT >= 1) { B.dmgT -= 1; const q = B.dmgQ || (B.dmgQ = []); q.push(G.run.dmg); if (q.length > 61) q.shift(); B.propScan(); }
     B.flushT += dt; if (B.flushT >= 1.5) { B.flushT = 0; b_flushQuests(); }
     if ((G.tick & 15) === 0) b_call(Music, 'intensity', G.boss ? 1 : clamp(0.15 + G.enemies.length / 260, 0, 1));
+  }
+  /* ---------- load shedding: rolling blackouts (stages 2–5, sometimes Pretoria after the first win) ---------- */
+  function b_lsPlan(stage) {
+    const idx = C.STAGES.indexOf(stage), out = [];
+    let n = 0;
+    if (idx >= 1) n = Math.random() < 0.5 ? 1 : 2;
+    else if (G.save && G.save.beaten && G.save.beaten.pretoria && Math.random() < 0.3) n = 1;
+    if (n === 1) out.push(rand(180, 520));
+    else if (n === 2) { out.push(rand(180, 330)); out.push(rand(out[0] + 100, 540)); }
+    return out;
+  }
+  function b_lsStart(dur, quiet) {
+    G.loadshed = dur; B.lsN = (B.lsN || 0) + 1; const N = randi(2, 6); B.lsStage = N;
+    Bus.emit('loadshed', { on: true, stage: N, secs: dur });
+    if (!quiet) { snd('powerdown', { vol: 1 }); b_call(UI, 'toast', 'LOAD SHEDDING — STAGE ' + N, 'warn'); b_call(Haptic, 'buzz', 30); }
+  }
+  function b_lsEnd(survived) {
+    if (!(G.loadshed > 0) && !B.lsOn) return;
+    G.loadshed = 0; B.lsOn = false; Bus.emit('loadshed', { on: false });
+    if (survived) { snd('powerup', { vol: 1 }); b_toast('Power is back! ×1.5 XP while it lasted', 'info'); b_quest('loadshed', 1); G.run.loadsheds = (G.run.loadsheds || 0) + 1; }
+  }
+  function b_loadshed(dt) {
+    if (G.loadshed > 0) { B.lsOn = true; G.loadshed -= dt; if (G.loadshed <= 0) b_lsEnd(true); return; }
+    const plan = B.lsPlan; if (!plan || !plan.length || B.dawn) return;
+    if (G.time >= plan[0]) {
+      if (G.boss && !G.boss.dead) { plan.length = 0; return; }   // never during the boss
+      plan.shift(); B.lsOn = true; b_lsStart(rand(25, 30));
+    }
   }
   /** burn ticks (Run-owned: e.data.bDps; e.burnT drives the Engine's orange tint) */
   function b_statuses(dt) {
@@ -769,7 +838,7 @@
 
   /* ------------------------------------------------------------------ public API ------------------------------------------------------------------ */
   Object.assign(Run, {
-    start, update, hurt, recalc, createPlayer, chunkProps, resumeSaved, hasSave, clearSave, savedInfo,
+    start, update, hurt, recalc, createPlayer, chunkProps, resumeSaved, hasSave, clearSave, savedInfo, nextUpgrade,
     offers: (n, o) => offers(n, o),
     spawnFoe, breakProp, useShrine, buyPadstal, padstalPrice,
     addXp: b_xp, addGold: b_gold, heal: b_heal, openChest: b_openChest, evolveReady: () => G.P ? !!b_evoReady(G.P) : false,

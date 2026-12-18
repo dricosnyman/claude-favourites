@@ -76,6 +76,8 @@
     { id: 'legendary', name: 'Legendary', mult: 3.5, w: 2, color: '#ffbe3b' }
   ];
   C.rarityOf = id => C.RARITY.find(r => r.id === id) || C.RARITY[0];
+  /** one tier up (legendary stays legendary) */
+  C.rarityUp = id => { const i = C.RARITY.findIndex(r => r.id === id); return C.RARITY[Math.min(C.RARITY.length - 1, Math.max(0, i) + 1)].id; };
   /** roll a rarity id; luck (0..) pushes the odds upward */
   C.rollRarity = (luck, rnd) => {
     const L = Math.max(0, luck || 0), r = rnd || Math.random;
@@ -86,8 +88,10 @@
   };
 
   /** XP needed to go from `level` to level+1 (DESIGN: 5, +10/level to 20, +13 to 40, +16 after; +600 at 20, +2400 at 40) */
+  const XP_EARLY = [0, 3, 6, 10, 15, 26, 42]; // levels 1–6: a quick first minute (level 2 in seconds, level 5 by ~40 s)
   C.xpNext = level => {
     let n;
+    if (level < XP_EARLY.length) return XP_EARLY[level];
     if (level < 20) n = 5 + 10 * (level - 1);
     else if (level < 40) n = 195 + 13 * (level - 20);
     else n = 195 + 13 * 20 + 16 * (level - 40);
@@ -190,8 +194,8 @@
   defW({
     id: 'embers', name: 'Ember Orbit', noun: 'coal', evoWith: 'hourglass', evoTo: 'sunwheel',
     desc: 'Glowing braai coals circle you, scorching whatever they touch.',
-    base: { dmg: 10, cd: 3.0, amt: 2, pierce: Infinity, area: 1, spd: 1, dur: 1 },
-    up: [{ amt: 1 }, { area: 0.25 }, { dmg: 5 }, { amt: 1 }, { dur: 0.5 }, { dmg: 5 }, { amt: 1 }],
+    base: { dmg: 22, cd: 2.6, amt: 2, pierce: Infinity, area: 1, spd: 1, dur: 1 },
+    up: [{ amt: 1 }, { area: 0.25 }, { dmg: 9 }, { amt: 1 }, { dur: 0.5 }, { dmg: 9 }, { amt: 1 }],
     fire(w, P, dt) {
       const S = ws(w, P), d = w.data;
       if (d.on) { d.left -= dt; if (d.left <= 0) { d.on = false; w.t = 0; } return; }
@@ -200,7 +204,7 @@
         const life = 3.0 * S.dur, n = S.amt, R = 30 * Math.sqrt(S.area), a0 = rand(0, TAU);
         d.on = true; d.left = life;
         for (let i = 0; i < n; i++) Engine.spawnShot({ x: P.x, y: P.y, vx: 0, vy: 0, r: 4 * Math.sqrt(S.area), dmg: S.dmg, pierce: Infinity, life, spr: 'shot_ember', rot: false,
-          kb: 1.2, src: 'embers', hitCd: 0.55, area: Math.sqrt(S.area), scale: Math.sqrt(S.area), keep: true, light: L_EMBER, update: b_orbit, data: { a: a0 + i * TAU / n, R, w: 3.4 * S.spd, kbP: true } });
+          kb: 1.2, src: 'embers', hitCd: 0.45, area: Math.sqrt(S.area), scale: Math.sqrt(S.area), keep: true, light: L_EMBER, update: b_orbit, data: { a: a0 + i * TAU / n, R, w: 3.4 * S.spd, kbP: true } });
         b_snd('whoosh', { vol: 0.3, pitch: 1.2 });
       }
     }
@@ -208,9 +212,9 @@
   defW({
     id: 'sunwheel', name: 'Sunwheel', isEvo: true, from: 'embers',
     desc: 'A permanent blazing wheel of sunfire that sets enemies alight.',
-    base: { dmg: 20, cd: 1, amt: 5, pierce: Infinity, area: 1, spd: 1, dur: 1 },
+    base: { dmg: 44, cd: 1, amt: 5, pierce: Infinity, area: 1, spd: 1, dur: 1 },
     fire(w, P, dt) {
-      const S = ws(w, P), d = w.data, n = S.amt, R = 44 * Math.sqrt(S.area);
+      const S = ws(w, P), d = w.data, n = S.amt, R = 50 * Math.sqrt(S.area);
       const list = d.list || (d.list = []);
       let alive = 0; for (let i = 0; i < list.length; i++) if (!list[i].data.gone) alive++;
       if (alive !== n || d.R !== R || d.dmg !== S.dmg) {
@@ -239,8 +243,8 @@
   defW({
     id: 'boomerang', name: 'Boomerang', noun: 'boomerang', evoWith: 'veldskoen', evoTo: 'twingale',
     desc: 'Thrown at the nearest enemy; it flies out, curves back and cuts through everything.',
-    base: { dmg: 14, cd: 1.5, amt: 1, pierce: Infinity, area: 1, spd: 1, dur: 1 },
-    up: [{ amt: 1 }, { dmg: 6 }, { area: 0.25 }, { amt: 1 }, { spd: 0.25 }, { dmg: 6 }, { amt: 1 }],
+    base: { dmg: 16, cd: 1.5, amt: 1, pierce: Infinity, area: 1, spd: 1, dur: 1 },
+    up: [{ amt: 1 }, { dmg: 7 }, { area: 0.25 }, { amt: 1 }, { spd: 0.25 }, { dmg: 7 }, { amt: 1 }],
     fire(w, P, dt) {
       b_burst(w, P, dt, ws(w, P), 0.16, (i, S) => {
         const e = Engine.nearest(P.x, P.y, 150);
@@ -263,7 +267,7 @@
   defW({
     id: 'twingale', name: 'Twin Gale', isEvo: true, from: 'boomerang',
     desc: 'Two great boomerangs spiral out around you and back, shredding the swarm.',
-    base: { dmg: 24, cd: 1.15, amt: 1, pierce: Infinity, area: 1, spd: 1, dur: 1 },
+    base: { dmg: 48, cd: 1.0, amt: 1, pierce: Infinity, area: 1, spd: 1, dur: 1 },
     fire(w, P, dt) {
       b_burst(w, P, dt, ws(w, P), 0.25, (i, S) => {
         const sc = Math.sqrt(S.area) * 1.3, a0 = rand(0, TAU);
@@ -301,7 +305,7 @@
   defW({
     id: 'supercell', name: 'Highveld Supercell', isEvo: true, from: 'storm',
     desc: 'A thunderhead follows you. Every strike forks to four more enemies.',
-    base: { dmg: 28, cd: 1.6, amt: 4, area: 1, spd: 1, dur: 1 },
+    base: { dmg: 40, cd: 1.5, amt: 4, area: 1, spd: 1, dur: 1 },
     fire(w, P, dt) {
       b_burst(w, P, dt, ws(w, P), 0.1, (i, S) => {
         const e = Engine.randomOnScreen(); if (!e) return;
@@ -323,6 +327,10 @@
   /* ---------- Dust Devil → Sandstorm (auras) ---------- */
   function b_auraUpd(s, dt) {
     const P = G.P, d = s.data; s.x = P.x; s.y = P.y - 2; d.a += dt * d.spin;
+    if (d.vortex) { // drag nearby enemies inward (not bosses, not burrowed)
+      const Rv = s.r + 34, v = d.vortex * dt;
+      Engine.inRadius(P.x, P.y, Rv, e => { if (e.boss || e.hidden || e.dying > 0 || (e.data && e.data.head)) return; const dx = P.x - e.x, dy = P.y - e.y, l = Math.hypot(dx, dy); if (l > 14) { e.x += dx / l * v; e.y += dy / l * v; } });
+    }
     if (d.pull) {
       const L = G.pickups, R2 = (s.r + 10) * (s.r + 10);
       for (let i = 0; i < L.length; i++) { const p = L[i]; if (p.kind !== 'gem' && p.kind !== 'coin') continue; const dx = P.x - p.x, dy = P.y - p.y, q = dx * dx + dy * dy; if (q < R2 && q > 4) { const l = Math.sqrt(q); p.x += dx / l * 110 * dt; p.y += dy / l * 110 * dt; } }
@@ -351,22 +359,22 @@
     if (!d.s || d.s.data.gone) {
       d.s = Engine.spawnShot({ x: P.x, y: P.y, vx: 0, vy: 0, r: R, dmg: S.dmg, pierce: Infinity, life: 1e9, draw: b_auraDraw, rot: false, kb: o.kb, src: w.id,
         hitCd: S.cd, slow: o.slow, slowF: o.slowF, area: 1, keep: true, update: b_auraUpd, onEnd: s => { s.data.gone = true; },
-        light: b_light(R * 1.2, o.c1, 0.25), data: { a: 0, spin: o.spin, c1: o.c1, c2: o.c2, big: o.big, pull: o.pull, kbP: true } });
+        light: b_light(R * 1.2, o.c1, 0.25), data: { a: 0, spin: o.spin, c1: o.c1, c2: o.c2, big: o.big, pull: o.pull, vortex: o.vortex || 0, kbP: true } });
     }
     const s = d.s; s.r = R; s.dmg = S.dmg; s.hitCd = S.cd; if (s.light) s.light.r = R * 1.2;
   }
   defW({
     id: 'dust', name: 'Dust Devil', noun: 'gust', evoWith: 'hide', evoTo: 'sandstorm', noAmt: true,
     desc: 'A whirl of grit around you that grinds and slows anything close.',
-    base: { dmg: 6, cd: 0.6, amt: 1, area: 1, spd: 1, dur: 1 },
-    up: [{ dmg: 2 }, { area: 0.25 }, { cdM: 0.85 }, { dmg: 3 }, { area: 0.25 }, { cdM: 0.85 }, { dmg: 4 }],
-    fire(w, P, dt) { b_auraFire(w, P, ws(w, P), { R: 27, kb: 0.25, slow: 0.6, slowF: 0.6, spin: 3, c1: '#d9b27a', c2: '#a8845a' }); }
+    base: { dmg: 8, cd: 0.6, amt: 1, area: 1, spd: 1, dur: 1 },
+    up: [{ dmg: 3 }, { area: 0.25 }, { cdM: 0.85 }, { dmg: 4 }, { area: 0.25 }, { cdM: 0.85 }, { dmg: 5 }],
+    fire(w, P, dt) { b_auraFire(w, P, ws(w, P), { R: 30, kb: 0.25, slow: 0.6, slowF: 0.6, spin: 3, c1: '#d9b27a', c2: '#a8845a' }); }
   });
   defW({
     id: 'sandstorm', name: 'Sandstorm', isEvo: true, from: 'dust', noAmt: true,
     desc: 'A roaring storm wall: shreds, slows hard and drags gems to you.',
-    base: { dmg: 14, cd: 0.45, amt: 1, area: 1, spd: 1, dur: 1 },
-    fire(w, P, dt) { b_auraFire(w, P, ws(w, P), { R: 50, kb: 0.4, slow: 1.0, slowF: 0.45, spin: 4, c1: '#f0c27a', c2: '#c0905a', big: true, pull: true }); }
+    base: { dmg: 32, cd: 0.4, amt: 1, area: 1, spd: 1, dur: 1 },
+    fire(w, P, dt) { b_auraFire(w, P, ws(w, P), { R: 62, kb: 0.1, slow: 1.0, slowF: 0.45, spin: 4, c1: '#f0c27a', c2: '#c0905a', big: true, pull: true, vortex: 26 }); }
   });
 
   /* ---------- Thorn Line → Acacia Wrath ---------- */
@@ -401,8 +409,8 @@
   defW({
     id: 'thorns', name: 'Thorn Line', noun: 'thorn line', evoWith: 'hat', evoTo: 'acacia',
     desc: 'Thorns burst from the ground in a line where you are heading.',
-    base: { dmg: 16, cd: 1.6, amt: 1, len: 4, area: 1, spd: 1, dur: 1 },
-    up: [{ len: 2 }, { dmg: 6 }, { amt: 1 }, { area: 0.25 }, { len: 2 }, { dmg: 6 }, { amt: 1 }],
+    base: { dmg: 24, cd: 1.35, amt: 1, len: 4, area: 1, spd: 1, dur: 1 },
+    up: [{ len: 2 }, { dmg: 8 }, { amt: 1 }, { area: 0.25 }, { len: 2 }, { dmg: 8 }, { amt: 1 }],
     fire(w, P, dt) {
       const S = ws(w, P); w.t += dt;
       if (w.t >= S.cd) {
@@ -416,7 +424,7 @@
   defW({
     id: 'acacia', name: 'Acacia Wrath', isEvo: true, from: 'thorns',
     desc: 'A cross of giant acacia thorns in four directions. Leaves enemies bleeding.',
-    base: { dmg: 26, cd: 1.35, amt: 1, len: 9, area: 1, spd: 1, dur: 1 },
+    base: { dmg: 50, cd: 1.2, amt: 1, len: 9, area: 1, spd: 1, dur: 1 },
     fire(w, P, dt) {
       const S = ws(w, P); w.t += dt;
       if (w.t >= S.cd) {
@@ -438,8 +446,8 @@
   defW({
     id: 'ice', name: 'Frost Fan', noun: 'shard', evoWith: 'rooibos', evoTo: 'blizzard',
     desc: 'A fan of ice shards in the direction you face. Chills what it hits.',
-    base: { dmg: 10, cd: 1.3, amt: 3, pierce: 2, area: 1, spd: 1, dur: 1 },
-    up: [{ amt: 1 }, { dmg: 4 }, { pierce: 1 }, { amt: 1 }, { area: 0.25 }, { dmg: 5 }, { amt: 2 }],
+    base: { dmg: 15, cd: 1.2, amt: 3, pierce: 3, area: 1, spd: 1, dur: 1 },
+    up: [{ amt: 1 }, { dmg: 6 }, { pierce: 1 }, { amt: 1 }, { area: 0.25 }, { dmg: 7 }, { amt: 2 }],
     fire(w, P, dt) {
       const S = ws(w, P); w.t += dt;
       if (w.t >= S.cd) {
@@ -452,7 +460,7 @@
   defW({
     id: 'blizzard', name: 'Blizzard', isEvo: true, from: 'ice',
     desc: 'Shards whirl out in every direction and can freeze enemies solid.',
-    base: { dmg: 16, cd: 0.95, amt: 14, pierce: 4, area: 1, spd: 1, dur: 1 },
+    base: { dmg: 26, cd: 0.9, amt: 14, pierce: 5, area: 1, spd: 1, dur: 1 },
     fire(w, P, dt) {
       const S = ws(w, P), d = w.data; w.t += dt;
       if (w.t >= S.cd) {
@@ -526,9 +534,9 @@
   defW({
     id: 'flock', name: 'Hadeda Flock', isEvo: true, from: 'hadeda',
     desc: 'Three hadedas (and more). Every 10 s the flock screeches and stuns the screen.',
-    base: { dmg: 40, cd: 1.5, amt: 1, area: 1, spd: 1, dur: 1 },
+    base: { dmg: 85, cd: 1.3, amt: 1, area: 1, spd: 1, dur: 1 },
     fire(w, P, dt) {
-      const S = ws(w, P), d = w.data; b_hadFire(w, P, S, { R: 30, sc: 1.15, extra: 2 });
+      const S = ws(w, P), d = w.data; b_hadFire(w, P, S, { R: 36, sc: 1.15, extra: 2 });
       d.scr = (d.scr || 0) + dt;
       if (d.scr >= 10) {
         d.scr = 0; let n = 0;
@@ -572,7 +580,7 @@
   defW({
     id: 'fireworks', name: 'Firecrackers', noun: 'shell', evoWith: 'pockets', evoTo: 'finale',
     desc: 'Lobs firecracker shells that burst in a colourful blast.',
-    base: { dmg: 22, cd: 2.0, amt: 1, area: 1, spd: 1, dur: 1 },
+    base: { dmg: 20, cd: 2.0, amt: 1, area: 1, spd: 1, dur: 1 },
     up: [{ amt: 1 }, { dmg: 8 }, { area: 0.25 }, { amt: 1 }, { dmg: 8 }, { cdM: 0.85 }, { amt: 1 }],
     fire(w, P, dt) {
       b_burst(w, P, dt, ws(w, P), 0.13, (i, S) => {
@@ -584,7 +592,7 @@
   defW({
     id: 'finale', name: 'Grand Finale', isEvo: true, from: 'fireworks',
     desc: 'Cluster shells: each blast scatters five more multicolour bursts.',
-    base: { dmg: 30, cd: 1.7, amt: 3, area: 1, spd: 1, dur: 1 },
+    base: { dmg: 46, cd: 1.6, amt: 4, area: 1, spd: 1, dur: 1 },
     fire(w, P, dt) {
       b_burst(w, P, dt, ws(w, P), 0.12, (i, S) => {
         const R = 28 * Math.sqrt(S.area), dmg = S.dmg;
@@ -661,8 +669,8 @@
   defW({
     id: 'solar', name: 'Solar Flare', isEvo: true, from: 'beam',
     desc: 'Twin flare beams, far wider and longer, that set the night on fire.',
-    base: { dmg: 18, cd: 0.9, amt: 1, area: 1, spd: 1, dur: 1 },
-    fire(w, P, dt) { b_beamWeapon(w, P, dt, ws(w, P), { L: 112, W: 7, rot: 1.6, on: 6, hitCd: 0.25, n: 2, c1: '#ff9a3c' }, PS_SOLAR); }
+    base: { dmg: 26, cd: 0.9, amt: 1, area: 1, spd: 1, dur: 1 },
+    fire(w, P, dt) { b_beamWeapon(w, P, dt, ws(w, P), { L: 140, W: 9, rot: 2.1, on: 6, hitCd: 0.25, n: 2, c1: '#ff9a3c' }, PS_SOLAR); }
   });
 
   /* ---------- Taxi Hooter → Taxi Rank Chorus (Drico only) ---------- */
@@ -677,34 +685,43 @@
     });
     if (p >= 1) s.life = 0;
   }
+  /** neon sound wave: a glowing filled cone/disc, three thick bright arcs and a trailing ripple */
   function b_waveDraw(ctx, s, sx, sy) {
-    const d = s.data, p = Math.min(1, d.t / d.T), rr = d.rr || 1;
-    const ox = sx + (d.x - s.x), oy = sy + (d.y - s.y);
-    ctx.save(); ctx.lineWidth = 1;
+    const d = s.data, p = Math.min(1, d.t / d.T), rr = d.rr || 1, fade = 1 - p * p;
+    const ox = sx + (d.x - s.x), oy = sy + (d.y - s.y), full = d.spread >= TAU, a0 = d.ang - d.spread / 2, a1 = d.ang + d.spread / 2;
+    const arc = r => { ctx.beginPath(); if (full) ctx.arc(ox, oy, r, 0, TAU); else ctx.arc(ox, oy, r, a0, a1); };
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    // soft body of the wave
+    ctx.globalAlpha = 0.16 * fade; ctx.fillStyle = d.c2; ctx.beginPath();
+    if (full) { ctx.arc(ox, oy, rr, 0, TAU); ctx.arc(ox, oy, Math.max(0, rr - 14), 0, TAU, true); } else { ctx.moveTo(ox, oy); ctx.arc(ox, oy, rr, a0, a1); ctx.closePath(); }
+    ctx.fill();
+    // thick neon arcs: outer glow, bright band, hot core
+    const cols = d.cols || [d.c1, d.c2, d.c1];
     for (let k = 0; k < 3; k++) {
-      const r = rr - k * 5; if (r <= 2) continue;
-      ctx.globalAlpha = (1 - p) * (0.85 - k * 0.25); ctx.strokeStyle = k ? d.c2 : d.c1;
-      ctx.beginPath();
-      if (d.spread >= TAU) ctx.arc(ox, oy, r, 0, TAU); else ctx.arc(ox, oy, r, d.ang - d.spread / 2, d.ang + d.spread / 2);
-      ctx.stroke();
+      const r = rr - k * 7 - Math.sin(d.t * 40 + k) * 1.2; if (r <= 3) continue; // ripple
+      ctx.strokeStyle = cols[k % cols.length];
+      ctx.globalAlpha = 0.35 * fade; ctx.lineWidth = 5 - k; arc(r); ctx.stroke();
+      ctx.globalAlpha = (0.95 - k * 0.22) * fade; ctx.lineWidth = Math.max(1, 3 - k); arc(r); ctx.stroke();
     }
+    ctx.globalAlpha = fade; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; arc(rr); ctx.stroke();
     ctx.restore();
   }
   function b_wave(P, S, o) {
     const a = b_face(P);
+    Fx.ring(P.x, P.y - 3, o.spread >= TAU ? o.R * 0.5 : 18, o.c1, 0.25, { w: 2 }); Fx.light(P.x, P.y - 3, o.R, o.c2, 0.8);
     Engine.spawnShot({ x: P.x, y: P.y, vx: 0, vy: 0, r: 0.1, dmg: 0, pierce: Infinity, life: 2, draw: b_waveDraw, rot: false, kb: 0, src: o.src, nohit: NOHIT, noHit: true, keep: true, area: 1,
       update: b_waveUpd, data: { nohit: true, t: 0, T: o.T, R: o.R * Math.sqrt(S.area), x: P.x, y: P.y - 3, ang: a, spread: o.spread, dmg: S.dmg, kb: o.kb + (S.kb || 0),
-        hit: [], ps: b_ps(o.src), c1: o.c1, c2: o.c2 } });
+        hit: [], ps: b_ps(o.src), c1: o.c1, c2: o.c2, cols: o.cols } });
   }
   defW({
     id: 'hooter', name: 'Taxi Hooter', noun: 'blast', evoWith: 'piggy', evoTo: 'taxirank', owner: 'drico',
     desc: 'Drico leans on the hooter: a cone of sound that blasts enemies back.',
-    base: { dmg: 14, cd: 1.3, amt: 1, area: 1, spd: 1, dur: 1, kb: 0 },
-    up: [{ dmg: 6 }, { area: 0.25 }, { cdM: 0.85 }, { amt: 1 }, { dmg: 8 }, { area: 0.25 }, { kb: 1.5 }],
+    base: { dmg: 19, cd: 1.3, amt: 1, area: 1, spd: 1, dur: 1, kb: 0 },
+    up: [{ dmg: 7 }, { area: 0.25 }, { cdM: 0.85 }, { amt: 1 }, { dmg: 9 }, { area: 0.25 }, { kb: 1.5 }],
     fire(w, P, dt) {
       b_burst(w, P, dt, ws(w, P), 0.18, (i, S) => {
-        b_wave(P, S, { src: 'hooter', T: 0.38, R: 82, spread: 1.25, kb: 3.5, c1: '#fff2a8', c2: '#ffc94a' });
-        b_sndT('hooter', 0.15, { vol: 0.6, pitch: rand(0.95, 1.05) }); Fx.shake(0.4);
+        b_wave(P, S, { src: 'hooter', T: 0.42, R: 94, spread: 1.5, kb: 3.5, c1: '#fff36a', c2: '#ff4fd8', cols: ['#fff36a', '#ff4fd8', '#4ff0ff'] });
+        b_sndT('hooter', 0.15, { vol: 0.7, pitch: rand(0.95, 1.05) }); Fx.shake(1);
       });
     }
   });
@@ -714,8 +731,9 @@
     base: { dmg: 26, cd: 1.5, amt: 2, area: 1, spd: 1, dur: 1, kb: 0 },
     fire(w, P, dt) {
       b_burst(w, P, dt, ws(w, P), 0.22, (i, S) => {
-        b_wave(P, S, { src: 'taxirank', T: 0.5, R: 115, spread: TAU, kb: 4.5, c1: '#fff2a8', c2: '#ff9a3c' });
-        b_sndT('hooter', 0.12, { vol: 0.7, pitch: 0.8 + 0.12 * i }); Fx.shake(0.8);
+        b_wave(P, S, { src: 'taxirank', T: 0.55, R: 118, spread: TAU, kb: 4.5, c1: i % 2 ? '#4ff0ff' : '#ff4fd8', c2: '#fff36a', cols: i % 2 ? ['#4ff0ff', '#fff36a', '#ff4fd8'] : ['#ff4fd8', '#fff36a', '#4ff0ff'] });
+        Fx.ring(P.x, P.y - 3, 118 * Math.sqrt(S.area), i % 2 ? '#4ff0ff' : '#ff4fd8', 0.5, { w: 3 });
+        b_sndT('hooter', 0.12, { vol: 0.8, pitch: 0.8 + 0.12 * i }); Fx.shake(1.2);
       });
     }
   });
@@ -763,7 +781,7 @@
     ['critDmg', 'Ferocity', 0.15, v => '+' + pct(v) + ' crit damage']
   ].forEach(([stat, name, base, fmt]) => { BO[stat] = { stat, name, icon: 'icon_st_' + stat, base, fmt }; });
   /** value of a boon at a rarity (armor rounds) */
-  C.boonValue = (stat, rarity) => { const b = BO[stat]; let v = b.base * C.rarityOf(rarity).mult; if (stat === 'armor') v = Math.max(1, Math.round(v)); else v = Math.round(v * 1000) / 1000; return v; };
+  C.boonValue = (stat, rarity, k) => { const b = BO[stat]; let v = b.base * C.rarityOf(rarity).mult * (k || 1); if (stat === 'armor') v = Math.max(1, Math.round(v)); else v = Math.round(v * 1000) / 1000; return v; };
   C.BOONS = BO;
 
   /* ================================================================== STATUS (used by Combat) ================================================================== */
@@ -776,7 +794,7 @@
   defE({ id: 'duskbat', name: 'Dusk Bat', hp: 6, spd: 44, dmg: 5, xp: 1, r: 4, ai: 'zigzag', fly: true, frames: 3 });
   defE({ id: 'thornback', name: 'Thornback', hp: 26, spd: 23, dmg: 8, xp: 2, r: 7, ai: 'chase', kbRes: 0.5, frames: 4 });
   defE({ id: 'jackal', name: 'Shadow Jackal', hp: 14, spd: 46, dmg: 5, xp: 1, r: 6, ai: 'pack', frames: 4, pack: 3 });
-  defE({ id: 'golem', name: 'Ironstone Golem', hp: 110, spd: 17, dmg: 12, xp: 4, r: 10, ai: 'chase', kbRes: 0.85, mass: 4, frames: 4 });
+  defE({ id: 'golem', name: 'Ironstone Golem', hp: 110, spd: 15, dmg: 8, xp: 4, r: 10, ai: 'chase', kbRes: 0.85, mass: 4, frames: 4, w: 0.55, cap: 14 });
   defE({ id: 'crow', name: 'Night Crow', hp: 7, spd: 50, dmg: 5, xp: 1, r: 4, ai: 'zigzag', fly: true, frames: 3 });
   defE({ id: 'scarecrow', name: 'Straw Wight', hp: 26, spd: 22, dmg: 8, xp: 2, r: 7, ai: 'ranged', kbRes: 0.4, frames: 3, w: 0.3, shot: { dmg: 3, spd: 60, every: 5.2 } });
   defE({ id: 'mole', name: 'Dune Mole', hp: 22, spd: 34, dmg: 7, xp: 2, r: 6, ai: 'burrow', frames: 3 });
@@ -1100,8 +1118,8 @@
   /* ================================================================== STAGES & WAVES ================================================================== */
   // Shared per-minute template; indices point into the stage roster (early → late). count = minimum on screen, every = spawn interval (s).
   const WAVE_T = [
-    [0, [0], 12, 1.0], [1, [0, 1], 24, 0.85], [2, [0, 1, 2], 40, 0.75], [3, [0, 2, 3], 56, 0.7], [4, [0, 2, 3], 74, 0.65],
-    [5, [2, 3, 4], 95, 0.6], [6, [0, 1, 3, 4], 135, 0.55], [7, [2, 3, 4], 165, 0.5], [8, [1, 3, 4], 205, 0.45], [9, [0, 1, 2, 3, 4], 255, 0.4],
+    [0, [0], 22, 0.7], [1, [0, 1], 28, 0.8], [2, [0, 1, 2], 40, 0.75], [3, [0, 2, 3], 56, 0.7], [4, [0, 2, 3], 74, 0.65],
+    [5, [2, 3, 4], 105, 0.55], [6, [0, 1, 3, 4], 150, 0.5], [7, [2, 3, 4], 185, 0.45], [8, [1, 3, 4], 225, 0.42], [9, [0, 1, 2, 3, 4], 280, 0.38],
     [10, [0, 3], 120, 0.6], [11, [1, 3], 150, 0.55], [12, [2, 4], 180, 0.5]
   ];
   // Timed events: swarms (line from one side), rings (encircle), elites, minibosses (2:30 / 5:00 / 7:30), boss at 10:00.
@@ -1119,7 +1137,7 @@
   }
   C.STAGES = [
     b_stage({ id: 'pretoria', name: 'Pretoria', sub: 'Jacaranda Night', night: 0.68, music: 'pretoria', ground: 'jacaranda', boss: 'treant', seed: 1101,
-      roster: ['gloomling', 'duskbat', 'thornback', 'jackal', 'golem'], hp: 1.0, dmg: 1.0, spd: 1.0, gold: 1.0, xp: 1.0, countMul: 0.9, bonus: 100,
+      roster: ['gloomling', 'duskbat', 'thornback', 'jackal', 'golem'], hp: 1.0, dmg: 1.0, spd: 1.0, gold: 1.0, xp: 1.0, countMul: 1.0, bonus: 100,
       blurb: 'Purple petals, street lamps and the first shadows of the trip.' }),
     b_stage({ id: 'freestate', name: 'Free State', sub: 'Sunflower Plains', night: 0.74, music: 'freestate', ground: 'sunflower', boss: 'harvester', seed: 2202,
       roster: ['gloomling', 'crow', 'mole', 'scarecrow', 'thornback'], hp: 1.4, dmg: 1.15, spd: 1.03, gold: 1.15, xp: 1.05, countMul: 1.0, bonus: 150,
@@ -1181,7 +1199,9 @@
       const P = G.P; if (!P) return;
       if (dist(P.x, P.y, p.x, p.y) > p.r + (P.r || 6) + 8) return;
       const price = Run.padstalPrice();
-      if ((G.run && G.run.gold || 0) < price) { p.charge = 0; if (!p.data.warned || G.time - p.data.warned > 4) { p.data.warned = G.time; try { UI.toast('Padstal chest: ' + price + ' gold', 'info'); } catch (e) {} } return; }
+      if (G.time - (p.data.lastNear || -99) > 1.5) p.data.warned = false; // walked away and came back
+      p.data.lastNear = G.time;
+      if ((G.run && G.run.gold || 0) < price) { p.charge = 0; if (!p.data.warned) { p.data.warned = true; try { UI.toast('Padstal chest: ' + price + ' gold', 'info'); } catch (e) {} } return; }
       p.data.touch = G.time; p.charge = Math.min(1, (p.charge || 0) + dt / 1.0);
       if (p.charge >= 1) { p.charge = 0; Run.buyPadstal(p); }
     } };
@@ -1217,6 +1237,7 @@
     { id: 'q_gold', name: 'Petrol Money', desc: 'Collect 3,000 gold (total).', goal: 3000, track: 'gold', reward: { gold: 300 } },
     { id: 'q_bosses', name: 'Dawn Bringer', desc: 'Defeat 3 stage bosses.', goal: 3, track: 'bosses', reward: { gold: 300 } },
     { id: 'q_nightmare', name: 'Bad Dream', desc: 'Beat any stage on Nightmare.', goal: 1, track: 'nightmare', reward: { gold: 1000 } },
+    { id: 'q_loadshed', name: 'Candles and Torches', desc: 'Survive 3 load-shedding blackouts.', goal: 3, track: 'loadshed', reward: { gold: 300 } },
     { id: 'q_heroes', name: 'Full Car', desc: 'Win a stage with 4 different heroes.', goal: 4, track: 'herowin', reward: { gold: 500 } }
   ];
 

@@ -159,7 +159,7 @@
 
   /* ------------------------------------------------------------------ UI core ------------------------------------------------------------------ */
   const S = { inited: false, root: null, cur: null, toasts: null, pauseBtn: null, lockUntil: 0, ticks: new Set(), raf: 0, deferred: null, installed: false, inset: { t: 0, r: 0, b: 0, l: 0 },
-    hud: { bossShown: 0, bossTrail: 1, bossId: null, vig: null, vigKey: '', lastPauseVis: null }, lastToast: {}, modeSeen: 0 };
+    hud: { bossShown: 0, bossTrail: 1, bossId: null, vig: null, vigKey: '', lastPauseVis: null }, lastToast: {}, modeSeen: 0, tq: [], tqT: 0, bannerUntil: 0 };
   const RUN_MODALS = { levelup: 1, chest: 1, shrine: 1, pause: 1 };
   function measureInsets() {
     try {
@@ -220,6 +220,17 @@
   }
   /* the engine skips drawing the world while an opaque menu covers the whole screen */
   function setBackdrop(v) { try { Engine.backdrop = !!v; } catch (e) { /* */ } }
+  /* toasts: a short queue, at most two on screen, stacked under the HUD (never over the XP bar, clock, boss bar or pause button) */
+  function pumpToasts() {
+    if (!S.inited) return;
+    const wait = (S.bannerUntil || 0) - T(); if (wait > 0) { clearTimeout(S.tqT); S.tqT = setTimeout(pumpToasts, wait + 60); return; }
+    while (S.toasts.children.length < 2 && S.tq.length) {
+      const d = S.tq.shift(), el = $('div', 'toast ' + d.kind), ic = { evolve: 'star', quest: 'trophy', warn: 'skull' }[d.kind];
+      if (ic) el.appendChild(pxIcon(ic, 1.25)); el.appendChild($('span', '', esc(d.text))); el._d = d;
+      S.toasts.appendChild(el); if (d.kind === 'evolve' || d.kind === 'quest') buzz(15);
+      el._tm = setTimeout(() => { el.remove(); pumpToasts(); }, 2650);
+    }
+  }
   function setPauseVis(v) { if (!S.pauseBtn) return; if (S.hud.lastPauseVis !== v) { S.pauseBtn.hidden = !v; S.hud.lastPauseVis = v; } }
   function lock(ms) { S.lockUntil = T() + ms; }
   function playTitleMusic() { try { if (!G.settings.music) return; if (Music.current && Music.current() === 'title') return; Music.play('title'); } catch (e) { /* */ } }
@@ -670,8 +681,9 @@
     if (win) el.style.background = 'radial-gradient(130% 70% at 85% 10%,rgba(255,170,90,.55),rgba(120,40,90,.55) 40%,rgba(11,7,22,.96) 80%)';
     else el.style.background = 'radial-gradient(120% 80% at 50% 0%,rgba(110,10,30,.7),rgba(8,3,14,.94) 65%)';
     const delay = win ? 1.4 : 0.7; el.style.animationDelay = delay + 's'; el.style.animationDuration = '.5s';
-    const hd = $('div', 'endhd');
-    if (win) { hd.appendChild(pxText('DAWN OVER', 3, { grad: ['#fff4d8', '#ffd08a', '#ff9a5a'] })); hd.appendChild(pxText(String(s.stageName || (st && st.name) || '').toUpperCase(), 5, { grad: GOLD_GRAD })); }
+    const hd = $('div', 'endhd'), sh = window.innerHeight < 520;
+    if (win) { hd.appendChild(pxText('DAWN OVER', sh ? 2 : 3, { grad: ['#fff4d8', '#ffd08a', '#ff9a5a'] })); hd.appendChild(pxText(String(s.stageName || (st && st.name) || '').toUpperCase(), sh ? 3 : 5, { grad: GOLD_GRAD })); }
+    else if (sh) hd.appendChild(pxText('THE NIGHT TOOK YOU', 3, { grad: RED_GRAD }));
     else { hd.appendChild(pxText('THE NIGHT', 4, { grad: RED_GRAD })); hd.appendChild(pxText('TOOK YOU', 4, { grad: RED_GRAD })); }
     hd.appendChild($('div', 'small muted', esc((h ? h.name + ' · ' : '') + ((st && st.name) || '') + ' · ' + fmtTime(s.time || 0) + (s.nightmare ? ' · Nightmare' : ''))));
     el.appendChild(hd);
@@ -830,17 +842,18 @@
     drawHud(ctx, view) { try { drawHud(ctx, view); } catch (e) { if (!S.hudErr) { S.hudErr = 1; console.error('UI.drawHud', e); } } },
     toast(text, kind = 'info') {
       if (!S.inited || !text) return; const now = T(); if (S.lastToast[text] && now - S.lastToast[text] < 1500) return; S.lastToast[text] = now;
-      const el = $('div', 'toast ' + kind), ic = { evolve: 'star', quest: 'trophy', warn: 'skull' }[kind];
-      if (ic) el.appendChild(pxIcon(ic, 1.25)); el.appendChild($('span', '', esc(text)));
-      S.toasts.appendChild(el); while (S.toasts.children.length > 3) S.toasts.firstChild.remove();
-      setTimeout(() => el.remove(), 2900); if (kind === 'evolve' || kind === 'quest') buzz(15);
+      S.tq.push({ text: String(text), kind }); if (S.tq.length > 6) S.tq.splice(S.tq.findIndex(t => t.kind === 'info') >= 0 ? S.tq.findIndex(t => t.kind === 'info') : 0, 1);
+      pumpToasts();
     },
     bossWarning(name) {
       if (!S.inited) return; const old = document.getElementById('kn-banner'); if (old) old.remove();
+      // toasts step aside while the banner is up: visible ones go back to the front of the queue
+      Array.from(S.toasts.children).reverse().forEach(t => { if (t._d) S.tq.unshift(t._d); clearTimeout(t._tm); t.remove(); });
       const b = $('div', 'kn-layer'); b.id = 'kn-banner'; const nm = ('the ' + String(name || 'boss').replace(/^the\s+/i, '')).toUpperCase();
-      const css = clamp(Math.floor((window.innerWidth - 40) / Math.max(1, Art.textWidth(nm))), 2, 4);
-      b.appendChild(pxText('WARNING', 2, { color: '#ffb0b8' })); b.appendChild(pxText(nm, css, { grad: ['#ffffff', '#ffe0a0', '#ffb04a'] })); b.appendChild(pxText('APPROACHES', 2, { color: '#ffd0d8' }));
-      S.root.insertBefore(b, S.toasts); setTimeout(() => b.remove(), 3300); buzz(40);
+      const land = window.innerHeight < 520, css = clamp(Math.floor((window.innerWidth - 40) / Math.max(1, Art.textWidth(nm))), 2, land ? 2 : 3);
+      b.appendChild(pxText(nm, css, { grad: ['#ffffff', '#ffe0a0', '#ffb04a'] })); b.appendChild(pxText('APPROACHES', 1.25, { color: '#ffd0d8' }));
+      S.root.insertBefore(b, S.toasts); S.bannerUntil = T() + 2200;
+      setTimeout(() => { b.remove(); pumpToasts(); }, 2200); buzz(40);
     }
   });
 })();

@@ -568,7 +568,8 @@ Object.assign(Engine, {
   damage(e, amt, o) {
     if (!e || e.dead || e.hidden || e.dying > 0) return 0;
     o = o || a_EMPTY; amt = +amt || 0; if (!(amt > 0)) return 0;
-    e.hp -= amt; e.flash = 0.1;
+    // bosses take constant fire: flash briefly and at most ~4x a second so they never stay white (lead fix)
+    e.hp -= amt; if (!e.boss) e.flash = 0.1; else if (!(e._flcd > 0)) { e.flash = 0.05; e._flcd = 0.25; }
     const kb = (o.kb != null ? +o.kb : 1) * (1 - clamp(e.kbRes || 0, 0, 1));
     if (kb > 0) {
       let kx = o.kbx, ky = o.kby;
@@ -750,7 +751,7 @@ function a_updEnemies(dt) {
     const e = en[i]; if (e.dead) continue;
     e.px = e.x; e.py = e.y;
     if (e.dying > 0) continue; // dawn burn: handled by the cosmetic updater
-    e.t += dt; if (e.flash > 0) e.flash -= dt;
+    e.t += dt; if (e.flash > 0) e.flash -= dt; if (e._flcd > 0) e._flcd -= dt;
     let sm = 1; const ed = e.data;
     if (e.slowT > 0) { e.slowT -= dt; sm *= ed.slowF != null ? clamp(ed.slowF, 0.1, 1) : 1 - clamp(e.slowAmt || 0.4, 0, 0.9); if (e.slowT <= 0) ed.slowF = null; }
     if (e.burnT > 0 && e.burnDps > 0) { // fallback burn (Run ticks its own burns through e.data.bDps)

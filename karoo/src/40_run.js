@@ -210,27 +210,43 @@
     b_call(UI, 'toast', 'Evolved: ' + C.WEAPONS[to].name + '!', 'evolve'); b_call(Haptic, 'buzz', 30);
     return nw;
   }
+  function b_chestCands(P, picked, _) {
+    const cand = [];
+    for (const w of P.weapons) { const d = C.WEAPONS[w.id]; if (!d.isEvo && w.lv < d.max && !(picked && picked.has('weapon:' + w.id))) cand.push({ kind: 'weapon', ref: w, w: 2 }); }
+    for (const p of P.passives) { const d = C.PASSIVES[p.id]; if (p.lv < d.max && !(picked && picked.has('passive:' + p.id))) cand.push({ kind: 'passive', ref: p, w: 1 }); }
+    return cand;
+  }
+  function b_chestNew(P, picked) {
+    const cand = [];
+    if (P.weapons.length < 6) for (const id in C.WEAPONS) if (b_weaponUnlocked(id) && !b_ownsWeapon(P, id) && P.banned.indexOf(id) < 0 && !picked.has('weapon:' + id)) cand.push({ kind: 'weapon', id, w: 1 });
+    if (P.passives.length < 6) for (const id in C.PASSIVES) if (!b_ownsPassive(P, id) && P.banned.indexOf(id) < 0 && !picked.has('passive:' + id)) cand.push({ kind: 'passive', id, w: 0.8 });
+    return cand;
+  }
   /** roll and APPLY a chest: 1 / 3 / 5 items (evolutions first), plus gold */
   function b_openChest(tier, rnd) {
     const P = G.P; rnd = rnd || Math.random;
     const L = 1 + (P.st.luck || 0);
     const p5 = [0.03, 0.06, 0.15][tier] * L, p3 = [0.10, 0.25, 0.5][tier] * L, r = rnd();
     const n = r < p5 ? 5 : r < p5 + p3 ? 3 : 1;
-    const items = [];
+    const items = [], picked = new Set();
     for (let i = 0; i < n; i++) {
       const ew = b_evoReady(P);
       if (ew) {
         const from = ew.id, nw = b_evolve(ew);
         if (nw) { const d = C.WEAPONS[nw.id]; items.push({ kind: 'evo', id: nw.id, from, lv: 1, title: d.name, desc: d.desc, icon: d.icon, isEvo: true }); continue; }
       }
-      const cand = [];
-      for (const w of P.weapons) { const d = C.WEAPONS[w.id]; if (!d.isEvo && w.lv < d.max) cand.push({ kind: 'weapon', ref: w, w: 2 }); }
-      for (const p of P.passives) { const d = C.PASSIVES[p.id]; if (p.lv < d.max) cand.push({ kind: 'passive', ref: p, w: 1 }); }
+      // 1) owned items that can still level and are not in this chest yet, 2) new items if slots are free, 3) repeats
+      let cand = b_chestCands(P, picked, false);
+      if (!cand.length) cand = b_chestNew(P, picked);
+      if (!cand.length) cand = b_chestCands(P, null, false);
       if (cand.length) {
-        const c = cand[b_wpick(cand, rnd)], ref = c.ref;
-        ref.lv++;
+        const c = cand[b_wpick(cand, rnd)];
+        let ref = c.ref, isNew = false;
+        if (!ref) { isNew = true; if (c.kind === 'weapon') { ref = b_newW(c.id); P.weapons.push(ref); } else { ref = { id: c.id, lv: 1 }; P.passives.push(ref); } }
+        else ref.lv++;
+        picked.add(c.kind + ':' + ref.id);
         const d = c.kind === 'weapon' ? C.WEAPONS[ref.id] : C.PASSIVES[ref.id];
-        items.push({ kind: c.kind, id: ref.id, lv: ref.lv, title: d.name, desc: c.kind === 'weapon' ? (d.levels[ref.lv - 2] || '') : d.desc, icon: d.icon, isEvo: false });
+        items.push({ kind: c.kind, id: ref.id, lv: ref.lv, title: d.name, desc: isNew ? d.desc : c.kind === 'weapon' ? (d.levels[ref.lv - 2] || '') : d.desc, icon: d.icon, isEvo: false, isNew });
         recalc();
       } else {
         const g = Math.round(25 * (tier + 1) * (1 + rnd()));
@@ -342,6 +358,16 @@
       b_call(UI, 'toast', 'A giant ' + def.name + ' approaches!', 'warn'); snd('warn', { vol: 0.9 }); b_call(Fx, 'shake', 1.5); b_call(Haptic, 'buzz', 20);
     }
   }
+  /** recent total damage per second (rolling ~60 s, sampled each second in update) */
+  function b_recentDps() { const q = B.dmgQ; if (!q || q.length < 5) return 0; return (q[q.length - 1] - q[0]) / (q.length - 1); }
+  /** boss HP: hero level matters most, equipped evolutions a bit; a soft floor keeps overpowered builds in a ~30 s fight */
+  function bossHp(def, P) {
+    const evos = P.weapons.filter(w => C.WEAPONS[w.id] && C.WEAPONS[w.id].isEvo).length;
+    const L = P.level - 1, lf = 1 + 0.16 * Math.min(L, 44) + 0.06 * Math.max(0, L - 44); // gentler past L45
+    const lvl = def.hp * (G.stage.hp || 1) * lf * (1 + 0.35 * evos) * (B.nightmare ? 1.6 : 1);
+    const floor = b_recentDps() * 3.5 * (def.floorK || 1);
+    return Math.round(Math.max(lvl, floor));
+  }
   function b_spawnBoss() {
     if (G.boss && !G.boss.dead) return;
     if (B.bossDead) return;
@@ -349,7 +375,7 @@
     const p = b_call(Engine, 'spawnRing') || { x: P.x, y: P.y - 160 };
     const e = b_call(Engine, 'spawnBoss', def.id, p.x, p.y); if (!e) return;
     e.data = e.data || {};
-    e.maxHp = e.hp = Math.round(def.hp * (G.stage.hp || 1) * (1 + 0.1 * (P.level - 1)) * (B.nightmare ? 1.6 : 1));
+    e.maxHp = e.hp = bossHp(def, P);
     e.boss = true; e.dmg = def.dmg * (G.stage.dmg || 1); e.xp = 0; e.spd = def.spd; e.kbRes = def.kbRes == null ? 0.95 : def.kbRes;
     G.boss = e; e.name = def.name;
     b_call(UI, 'bossWarning', def.name); b_call(Music, 'play', 'boss'); snd('boss', { vol: 1 });
@@ -391,7 +417,11 @@
   }
 
   /* ------------------------------------------------------------------ props / interactables ------------------------------------------------------------------ */
-  function chunkProps(cx, cy, rng) {
+  /** props broken (gone) or used (shrines) this run, by World prop id 'cx,cy,i' — survives a resume */
+  B.gone = new Set(); B.usedIds = new Set();
+  B.propScan = () => { if (!B.usedIds.size) return; const L = G.props || []; for (const p of L) if (!p.used && p.data && p.data.wasUsed) { p.used = true; p.charge = 0; } };
+  function chunkProps(cx, cy, rng) { return b_chunkProps(cx, cy, rng).map((o, i) => { const id = cx + ',' + cy + ',' + i; if (B.gone.has(id)) return { kind: 'gone', x: o.x, y: o.y }; if (B.usedIds.has(id)) o.data = { wasUsed: true }; return o; }); }
+  function b_chunkProps(cx, cy, rng) {
     const S = 192, x0 = cx * S, y0 = cy * S, out = [];
     const ok = (x, y, pad) => { if (x * x + y * y < 46 * 46) return false; for (const o of out) if (dist2(o.x, o.y, x, y) < pad * pad) return false; return true; };
     const add = (kind, edge, pad) => { for (let k = 0; k < 6; k++) { const x = x0 + rng.range(edge, S - edge), y = y0 + rng.range(edge, S - edge); if (ok(x, y, pad || 26)) { out.push({ kind, x: Math.round(x), y: Math.round(y) }); return true; } } return false; };
@@ -416,7 +446,7 @@
   }
   function breakProp(p) {
     if (!p || p.used && p.kind !== 'windpump' || p.dead || !G.run) return;
-    p.used = true; p.dead = true; p.charge = 0;
+    p.used = true; p.dead = true; p.charge = 0; if (p.id) B.gone.add(p.id);
     const k = p.kind, m = b_min(), sg = (G.stage && G.stage.gold) || 1;
     if (k === 'rock' || k === 'ore' || k === 'diamond') {
       G.run.mined++; b_quest('mined', 1);
@@ -443,7 +473,7 @@
     b_call(World, 'removeProp', p);
   }
   function useShrine(p) {
-    G.run.shrines++; b_quest('shrines', 1);
+    G.run.shrines++; b_quest('shrines', 1); if (p.id) B.usedIds.add(p.id);
     b_call(Fx, 'ring', p.x, p.y, p.r + 8, '#9fd8ff', 0.6); b_call(Fx, 'beam', p.x, p.y, '#9fd8ff');
     b_queue({ type: 'shrine' });
   }
@@ -616,7 +646,7 @@
       level: P.level, xp: P.xp, xpNext: P.xpNext, hp: P.hp, weapons: P.weapons.map(w => ({ id: w.id, lv: w.lv, evo: !!w.evo })), passives: P.passives.map(p => ({ id: p.id, lv: p.lv })),
       boons: Object.assign({}, P.boons), rerolls: P.rerolls, skips: P.skips, banishes: P.banishes, revives: P.revives, banned: P.banned.slice(),
       run: Object.assign({}, R, { evolved: R.evolved.slice(), wdmg: Object.assign({}, R.wdmg) }), padN: B.padN, evI: B.evI, bossDead: B.bossDead, overMin: B.overMin,
-      flags: Object.assign({}, B.flags), queue: q, goldFrac: B.goldFrac, qDone0: B.qDone0, saved: Date.now()
+      flags: Object.assign({}, B.flags), queue: q, goldFrac: B.goldFrac, qDone0: B.qDone0, gone: Array.from(B.gone).slice(-3000), usedIds: Array.from(B.usedIds), saved: Date.now()
     });
   }
   function hasSave() { const s = Store.get('run', null); return !!(s && s.v === 1 && s.stage && s.hero); }
@@ -642,7 +672,8 @@
     G.run = { kills: 0, gold: 0, goldTotal: 0, dmg: 0, dmgTaken: 0, mined: 0, chests: 0, level: 1, bossKilled: false, elitesKilled: 0, minis: 0, padstals: 0, shrines: 0,
       crates: 0, food: 0, evolved: [], wdmg: {}, hero: heroId, stage: stage.id, nightmare: !!opts.nightmare };
     Object.assign(B, { queue: [], cur: null, offers: null, spawnT: 0.3, evI: 0, lullT: 0, saveT: 0, flushT: 0, dying: 0, dawn: false, dawnT: 0, ended: false,
-      nightmare: !!opts.nightmare, padN: 0, goldFrac: 0, overMin: 0, bossDead: false, flags: {}, q: {}, qDone0: b_questsDone(), statusT: 0, summary: null });
+      nightmare: !!opts.nightmare, padN: 0, goldFrac: 0, overMin: 0, bossDead: false, flags: {}, q: {}, qDone0: b_questsDone(), statusT: 0, summary: null,
+      gone: new Set(), usedIds: new Set(), dmgQ: [], dmgT: 0 });
     const heroOk = C.HEROES[heroId] ? heroId : 'riaan';
     const P = G.P = createPlayer(heroOk);
     recalc(); P.hp = P.maxHp;
@@ -660,6 +691,7 @@
       Object.assign(G.run, rs.run || {}); G.run.evolved = (rs.run && rs.run.evolved) || []; G.run.wdmg = (rs.run && rs.run.wdmg) || {};
       B.padN = rs.padN | 0; B.evI = rs.evI | 0; B.bossDead = !!rs.bossDead; B.overMin = rs.overMin | 0; B.flags = rs.flags || {}; B.goldFrac = rs.goldFrac || 0;
       if (rs.qDone0) B.qDone0 = rs.qDone0;
+      B.gone = new Set(rs.gone || []); B.usedIds = new Set(rs.usedIds || []);
       // skip past events (boss is re-spawned by the director if it was alive)
       while (B.evI < stage.events.length && stage.events[B.evI].t <= G.time && stage.events[B.evI].kind !== 'boss') B.evI++;
       B.queue = (rs.queue || []).map(q => ({ type: q.type, tier: q.tier | 0 }));
@@ -703,6 +735,7 @@
     if (B.dawn) { B.dawnT -= dt; if (B.dawnT <= 0) { b_end(true); return; } }
     // housekeeping
     B.saveT += dt; if (B.saveT >= 15) { B.saveT = 0; b_saveRun(); }
+    B.dmgT = (B.dmgT || 0) + dt; if (B.dmgT >= 1) { B.dmgT -= 1; const q = B.dmgQ || (B.dmgQ = []); q.push(G.run.dmg); if (q.length > 61) q.shift(); B.propScan(); }
     B.flushT += dt; if (B.flushT >= 1.5) { B.flushT = 0; b_flushQuests(); }
     if ((G.tick & 15) === 0) b_call(Music, 'intensity', G.boss ? 1 : clamp(0.15 + G.enemies.length / 260, 0, 1));
   }

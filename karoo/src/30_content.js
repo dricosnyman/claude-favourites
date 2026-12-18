@@ -944,7 +944,7 @@
 
   /* ---- The Harvester ---- */
   BOSS.harvester = {
-    id: 'harvester', name: 'The Harvester', spr: 'boss_harvester', hp: 1100, spd: 44, dmg: 18, r: 18, kbRes: 0.95, frames: 3,
+    id: 'harvester', name: 'The Harvester', spr: 'boss_harvester', hp: 800, spd: 44, dmg: 18, r: 18, kbRes: 0.95, frames: 3,
     update(e, dt) { if (!b_brain(e, dt, BOSS.harvester.attacks)) b_bossMove(e, dt, e.spd, 24); else b_bossMove(e, dt, e.spd * 0.25, 40); },
     attacks: [
       // Scythe sweep: wide cone toward the hero
@@ -968,7 +968,7 @@
 
   /* ---- The Koppie Colossus ---- */
   BOSS.colossus = {
-    id: 'colossus', name: 'The Koppie Colossus', spr: 'boss_colossus', hp: 1500, spd: 34, dmg: 22, r: 24, kbRes: 1, frames: 3,
+    id: 'colossus', name: 'The Koppie Colossus', spr: 'boss_colossus', hp: 1000, spd: 34, dmg: 22, r: 24, kbRes: 1, frames: 3,
     update(e, dt) {
       const d = e.data;
       if (d.charge > 0) { d.charge -= dt; e.vx = d.cvx; e.vy = d.cvy; e.x += e.vx * dt; e.y += e.vy * dt; e.tell = 0; if (Math.random() < 0.6) Fx.burst(e.x, e.y + 10, { n: 2, colors: ['#a0603a', '#d09060'], spd: 30, life: 0.4, size: 2 }); return; }
@@ -1002,7 +1002,7 @@
 
   /* ---- The Pass Wyrm (segmented) ---- */
   BOSS.wyrm = {
-    id: 'wyrm', name: 'The Pass Wyrm', spr: 'boss_wyrm', hp: 2200, spd: 50, dmg: 16, r: 15, kbRes: 1, frames: 3, segments: 10,
+    id: 'wyrm', name: 'The Pass Wyrm', spr: 'boss_wyrm', hp: 1500, spd: 50, dmg: 16, r: 15, kbRes: 1, frames: 3, segments: 10,
     update(e, dt) {
       const d = e.data, P = G.P;
       if (!d.segs) { d.segs = []; d.trail = []; d.wig = 0;
@@ -1057,12 +1057,12 @@
     ctx.restore();
   }
   BOSS.southeaster = {
-    id: 'southeaster', name: 'The Southeaster', spr: 'boss_southeaster', hp: 2400, spd: 34, dmg: 18, r: 24, kbRes: 1, frames: 4, fly: true, ghost: true,
+    id: 'southeaster', name: 'The Southeaster', spr: 'boss_southeaster', hp: 700, spd: 34, dmg: 18, r: 24, kbRes: 1, frames: 4, fly: true, ghost: true, floorK: 0.7,
     update(e, dt) {
       const P = G.P, d = e.data; d.h = (d.h || 0) + dt;
       const busy = b_brain(e, dt, BOSS.southeaster.attacks);
       // hover above-ish the hero, drifting side to side
-      const tx = P.x + Math.sin(d.h * 0.6) * 60, ty = P.y - 70 + Math.sin(d.h * 1.1) * 12;
+      const tx = P.x + Math.sin(d.h * 0.6) * 54, ty = P.y - 50 + Math.sin(d.h * 1.1) * 12;
       const dx = tx - e.x, dy = ty - e.y, l = Math.hypot(dx, dy) || 1, sp = (busy ? 0.5 : 1) * e.spd * (l > 200 ? 3 : 1);
       const v = Math.min(sp, l * 3); e.vx = dx / l * v; e.vy = dy / l * v; e.x += e.vx * dt; e.y += e.vy * dt; if (Math.abs(e.vx) > 3) e.flip = e.vx < 0;
       if (Math.random() < 0.15) Fx.burst(e.x + rand(-20, 20), e.y + 14, { n: 1, colors: ['#e8f0ff', '#b0c4e0'], spd: 12, life: 0.8, size: 2, grav: 20 });

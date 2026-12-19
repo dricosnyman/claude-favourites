@@ -79,7 +79,7 @@
   }
 
   /* ------------------------------------------------------------------ Meta: save data, settings, garage, unlocks, quests ------------------------------------------------------------------ */
-  const DEF_SET = { sound: 1, music: 1, haptics: 1, fps30: 0, shake: 1, dmgNums: 1, quality: 'auto' };
+  const DEF_SET = { sound: 1, music: 1, haptics: 1, fps30: 0, shake: 1, dmgNums: 1, quality: 'auto', screen: 'full' };
   const DEF_LOCKED_WEAPONS = ['ice', 'hadeda', 'fireworks', 'beam'];
   function defSave() {
     return { v: 1, gold: 0, spent: 0, ranks: {}, unlocks: [], quests: {}, beaten: {}, nightmare: {}, nmSel: {}, lastHero: 'riaan', lastStage: 'pretoria',
@@ -176,6 +176,18 @@
   function addTick(f) { S.ticks.add(f); if (!S.raf) S.raf = requestAnimationFrame(loop); return f; }
   function clearTicks() { S.ticks.clear(); }
   const isStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+  /* lead: screen mode. Must run inside a tap (browsers only allow full screen / orientation lock from a user gesture). */
+  const SCREEN_MODES = [['full', 'Full screen', 'Hides the browser bars; turn the phone any way'], ['landscape', 'Landscape (locked)', 'Full screen, stays sideways even with auto-rotate off'],
+    ['portrait', 'Portrait (locked)', 'Full screen, stays upright'], ['window', 'Browser window', 'Plays inside the normal Chrome window']];
+  function applyScreen() {
+    const m = G.settings.screen || 'full', de = document.documentElement, so = screen.orientation;
+    let inApp = false; try { inApp = isStandalone() || matchMedia('(display-mode: fullscreen)').matches; } catch (e) { /* */ }
+    const lock = () => { try { if (!so) return; if (m === 'landscape' || m === 'portrait') { const p = so.lock(m); if (p && p.catch) p.catch(() => {}); } else if (so.unlock) so.unlock(); } catch (e) { /* not supported */ } };
+    try {
+      if (m === 'window') { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); lock(); return; }
+      if (!inApp && !document.fullscreenElement && de.requestFullscreen) de.requestFullscreen({ navigationUI: 'hide' }).then(lock, lock); else lock();
+    } catch (e) { /* full screen refused: carry on in the window */ }
+  }
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.deferred = e; refreshInstall(); });
   window.addEventListener('appinstalled', () => { S.deferred = null; S.installed = true; refreshInstall(); UI.toast('Installed! Karoo Nights is on your home screen.', 'quest'); });
   function refreshInstall() { document.querySelectorAll('[data-install]').forEach(b => { b.hidden = S.installed || isStandalone(); }); }
@@ -328,7 +340,7 @@
     let saved = null; try { saved = Run.hasSave() ? (Run.savedInfo ? Run.savedInfo() : {}) : null; } catch (e) { saved = null; }
     if (saved) {
       const s = stageById(saved.stage), h = heroes()[saved.hero];
-      menu.appendChild(btn('CONTINUE RUN', 'green big', () => { hideScreen(); let ok = false; try { ok = Run.resumeSaved() !== false; } catch (e) { console.error(e); } if (!ok) { UI.show('title'); UI.toast('That run could not be restored.', 'warn'); } },
+      menu.appendChild(btn('CONTINUE RUN', 'green big', () => { applyScreen(); hideScreen(); let ok = false; try { ok = Run.resumeSaved() !== false; } catch (e) { console.error(e); } if (!ok) { UI.show('title'); UI.toast('That run could not be restored.', 'warn'); } },
         { sub: (s ? s.name : '') + (saved.time != null ? ' · ' + fmtTime(saved.time) : '') + (saved.level ? ' · Lv ' + saved.level : '') + (h ? ' · ' + h.name : '') }));
     }
     const nx = nextStage();
@@ -432,7 +444,7 @@
     if (pick) {
       const bb = $('div', 'bottombar');
       startBtn = btn('HIT THE ROAD', 'big', () => {
-        G.save.lastHero = sel; G.save.lastStage = pick; Meta.save(); hideScreen();
+        G.save.lastHero = sel; G.save.lastStage = pick; Meta.save(); applyScreen(); hideScreen();
         try { Run.start(pick, sel, { nightmare: !!d.nightmare }); } catch (e) { console.error('Run.start', e); UI.show('title'); }
       }, { css: 2.5 });
       bb.appendChild(startBtn); el.appendChild(bb);
@@ -517,6 +529,13 @@
       tap(row, () => { Meta.set(k, G.settings[k] ? 0 : 1); sw.classList.toggle('on', !!G.settings[k]); });
       list.appendChild(row);
     });
+    { // lead: screen mode row (tap to cycle)
+      const row = $('div', 'set pp'), cur = () => SCREEN_MODES.find(x => x[0] === (G.settings.screen || 'full')) || SCREEN_MODES[0];
+      const paint = () => { const c = cur(); row.innerHTML = '<div class="lbl"><b>Screen: ' + c[1] + '</b><span>' + c[2] + ' — tap to change</span></div>'; };
+      paint();
+      tap(row, () => { const i = SCREEN_MODES.indexOf(cur()); Meta.set('screen', SCREEN_MODES[(i + 1) % SCREEN_MODES.length][0]); paint(); applyScreen(); });
+      list.insertBefore(row, list.firstChild);
+    }
     const s = G.save.stats || {};
     list.appendChild($('div', 'sect', 'Road log'));
     const sg = $('div', 'statgrid');
@@ -768,7 +787,7 @@
     const nx = win && C().nextStage ? C().nextStage(s.stage) : null;
     const go = (fn) => () => { if (T() < until) return; fn(); };
     if (nx && Meta.unlocked('stage:' + nx.id)) { const nb = btn('NEXT LEG', 'big stack', go(() => UI.show('heroes', { pick: nx.id })), { sub: nx.name, css: 2 }); bb.appendChild(nb); }
-    else bb.appendChild(btn(win ? 'AGAIN' : 'RETRY', 'big', go(() => { hideScreen(); try { Run.start(s.stage, s.hero, { nightmare: !!s.nightmare }); } catch (e) { console.error(e); UI.show('title'); } }), { icon: 'reroll', iconCss: 1.25, css: 2 }));
+    else bb.appendChild(btn(win ? 'AGAIN' : 'RETRY', 'big', go(() => { applyScreen(); hideScreen(); try { Run.start(s.stage, s.hero, { nightmare: !!s.nightmare }); } catch (e) { console.error(e); UI.show('title'); } }), { icon: 'reroll', iconCss: 1.25, css: 2 }));
     bb.appendChild(btn('ROUTE', 'alt', go(() => UI.show('route')), { icon: 'map', iconCss: 1.25, css: 1.5 }));
     bb.appendChild(btn('GARAGE', garageHot ? 'green hot' : 'alt', go(() => UI.show('garage')), { icon: 'car', iconCss: 1.25, css: 1.5 }));
     el.appendChild(bb);

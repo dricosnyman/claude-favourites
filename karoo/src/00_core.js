@@ -49,12 +49,40 @@ const Bus = {
   emit(ev, data) { const l = this._h[ev]; if (!l) return; for (let i = 0; i < l.length; i++) { try { l[i](data); } catch (e) { console.error('Bus ' + ev, e); } } }
 };
 
-/* ---------- storage ---------- */
-const Store = {
-  get(k, d) { try { const v = localStorage.getItem('kn.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('kn.' + k, JSON.stringify(v)); } catch (e) {} },
-  del(k) { try { localStorage.removeItem('kn.' + k); } catch (e) {} }
-};
+/* ---------- storage ----------
+   localStorage when the browser allows it. A game file opened from Chrome's Downloads on Android gets a sandboxed
+   address where localStorage is blocked, so we fall back to window.name (it survives reloads, rotations and crashes
+   in the same tab) and offer a backup code (Store.exportCode / importCode) that survives anything. */
+const Store = (() => {
+  let ls = null;
+  try { localStorage.setItem('kn.__t', '1'); localStorage.removeItem('kn.__t'); ls = localStorage; } catch (e) { ls = null; }
+  let mem = {};
+  if (!ls) { try { if (typeof window.name === 'string' && window.name.indexOf('KN1:') === 0) mem = JSON.parse(window.name.slice(4)) || {}; } catch (e) { mem = {}; } }
+  const flush = () => { try { window.name = 'KN1:' + JSON.stringify(mem); } catch (e) {} };
+  const KEYS = ['save', 'settings', 'run'];
+  const raw = k => { try { return ls ? ls.getItem('kn.' + k) : (Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null); } catch (e) { return null; } };
+  const S = {
+    ok: !!ls, // false = progress only lasts while this tab is open (use the backup code)
+    get(k, d) { try { const v = raw(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { const s = JSON.stringify(v); if (ls) ls.setItem('kn.' + k, s); else { mem[k] = s; flush(); } } catch (e) {} },
+    del(k) { try { if (ls) ls.removeItem('kn.' + k); else { delete mem[k]; flush(); } } catch (e) {} },
+    /** everything that matters as one copy-pasteable text code */
+    exportCode() {
+      const o = {}; KEYS.forEach(k => { const v = raw(k); if (v != null) o[k] = v; });
+      try { return 'KN1.' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); } catch (e) { return ''; }
+    },
+    /** restore from a code; returns true on success */
+    importCode(code) {
+      try {
+        code = String(code || '').replace(/\s+/g, ''); if (code.indexOf('KN1.') !== 0) return false;
+        const o = JSON.parse(decodeURIComponent(escape(atob(code.slice(4))))); if (!o || typeof o !== 'object' || !o.save) return false;
+        KEYS.forEach(k => { if (typeof o[k] === 'string') { JSON.parse(o[k]); if (ls) ls.setItem('kn.' + k, o[k]); else mem[k] = o[k]; } });
+        if (!ls) flush(); return true;
+      } catch (e) { return false; }
+    }
+  };
+  return S;
+})();
 
 /* ---------- spatial hash (rebuilt each tick) ---------- */
 class Grid {

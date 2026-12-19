@@ -79,7 +79,7 @@
   }
 
   /* ------------------------------------------------------------------ Meta: save data, settings, garage, unlocks, quests ------------------------------------------------------------------ */
-  const DEF_SET = { sound: 1, music: 1, haptics: 1, fps30: 0, shake: 1, dmgNums: 1, quality: 'auto', screen: 'full' };
+  const DEF_SET = { sound: 1, music: 1, haptics: 1, fps30: 0, shake: 1, dmgNums: 1, quality: 'auto', screen: 'window' };
   const DEF_LOCKED_WEAPONS = ['ice', 'hadeda', 'fireworks', 'beam'];
   function defSave() {
     return { v: 1, gold: 0, spent: 0, ranks: {}, unlocks: [], quests: {}, beaten: {}, nightmare: {}, nmSel: {}, lastHero: 'riaan', lastStage: 'pretoria',
@@ -177,16 +177,19 @@
   function clearTicks() { S.ticks.clear(); }
   const isStandalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
   /* lead: screen mode. Must run inside a tap (browsers only allow full screen / orientation lock from a user gesture). */
-  const SCREEN_MODES = [['full', 'Full screen', 'Hides the browser bars; turn the phone any way'], ['landscape', 'Landscape (locked)', 'Full screen, stays sideways even with auto-rotate off'],
-    ['portrait', 'Portrait (locked)', 'Full screen, stays upright'], ['window', 'Browser window', 'Plays inside the normal Chrome window']];
+  const SCREEN_MODES = [['window', 'Browser window', 'Plays inside the normal Chrome window'], ['full', 'Full screen', 'Hides the browser bars; turn the phone any way'],
+    ['landscape', 'Landscape (locked)', 'Full screen, stays sideways even with auto-rotate off'], ['portrait', 'Portrait (locked)', 'Full screen, stays upright']];
+  const c_refit = () => { [120, 450, 1100].forEach(ms => setTimeout(() => { try { if (Engine.resize) Engine.resize(); else window.dispatchEvent(new Event('resize')); } catch (e) { /* */ } }, ms)); try { Input.release && Input.release(); } catch (e) { /* */ } };
+  try { document.addEventListener('fullscreenchange', c_refit); if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', c_refit); } catch (e) { /* */ }
   function applyScreen() {
     const m = G.settings.screen || 'full', de = document.documentElement, so = screen.orientation;
     let inApp = false; try { inApp = isStandalone() || matchMedia('(display-mode: fullscreen)').matches; } catch (e) { /* */ }
     const lock = () => { try { if (!so) return; if (m === 'landscape' || m === 'portrait') { const p = so.lock(m); if (p && p.catch) p.catch(() => {}); } else if (so.unlock) so.unlock(); } catch (e) { /* not supported */ } };
     try {
       if (m === 'window') { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); lock(); return; }
-      if (!inApp && !document.fullscreenElement && de.requestFullscreen) de.requestFullscreen({ navigationUI: 'hide' }).then(lock, lock); else lock();
+      if (!inApp && !document.fullscreenElement && de.requestFullscreen) { const r = de.requestFullscreen({ navigationUI: 'hide' }); if (r && r.then) r.then(lock, () => { lock(); UI.toast('Full screen is not available here.', 'info'); }); else lock(); } else lock();
     } catch (e) { /* full screen refused: carry on in the window */ }
+    c_refit();
   }
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.deferred = e; refreshInstall(); });
   window.addEventListener('appinstalled', () => { S.deferred = null; S.installed = true; refreshInstall(); UI.toast('Installed! Karoo Nights is on your home screen.', 'quest'); });
@@ -357,6 +360,7 @@
     menu.appendChild(row);
     const qd = (C().QUESTS || []).filter(q => G.save.quests[q.id] && G.save.quests[q.id].done).length;
     menu.appendChild($('div', 'ver', 'Pretoria → Cape Town · ' + Object.keys(G.save.beaten || {}).length + '/5 legs · ' + qd + '/' + (C().QUESTS || []).length + ' quests · works offline'));
+    if (!Store.ok) { const w = $('div', 'ver', '⚠ This phone opened the game as a file, so progress only lasts while this tab stays open. Settings → Backup code keeps it for good.'); w.style.cssText = 'color:#ffd45a;opacity:1;margin-top:4px'; menu.appendChild(w); }
     el.appendChild(menu); lock(250);
     return el;
   };
@@ -445,7 +449,7 @@
       const bb = $('div', 'bottombar');
       startBtn = btn('HIT THE ROAD', 'big', () => {
         G.save.lastHero = sel; G.save.lastStage = pick; Meta.save(); applyScreen(); hideScreen();
-        try { Run.start(pick, sel, { nightmare: !!d.nightmare }); } catch (e) { console.error('Run.start', e); UI.show('title'); }
+        try { Run.start(pick, sel, { nightmare: !!d.nightmare }); } catch (e) { console.error('Run.start', e); UI.show('title'); UI.toast('Could not start the run: ' + (e && e.message || e), 'warn'); }
       }, { css: 2.5 });
       bb.appendChild(startBtn); el.appendChild(bb);
     }
@@ -543,6 +547,28 @@
       const c = $('div', 'stat pp'); c.appendChild(pxIcon(ic, 1.5)); c.appendChild(pxText(v, 2)); c.appendChild($('span', '', l)); sg.appendChild(c);
     });
     list.appendChild(sg);
+    { // lead: backup code — copy your progress out as text, paste it back on any phone or after closing the tab
+      list.appendChild($('div', 'sect', 'Backup code'));
+      const note = $('div', 'small muted', Store.ok ? 'Your progress saves on this phone automatically. A backup code also lets you move it to another phone.'
+        : 'This phone opened the game as a file, so it can only keep progress while this tab stays open. Copy a backup code into WhatsApp or Notes, and paste it back here any time.');
+      if (!Store.ok) note.style.color = '#ffd45a';
+      list.appendChild(note);
+      const taCss = 'width:100%;box-sizing:border-box;height:96px;margin:8px 0;font:11px/1.3 monospace;color:#f6efff;background:#0c0718;border:2px solid #5c4596;padding:6px;-webkit-user-select:text;user-select:text;touch-action:auto';
+      const row = $('div', 'row'); row.style.marginTop = '8px';
+      const cb = btn('COPY CODE', 'alt', () => {
+        Meta.save(); const code = Store.exportCode();
+        const m = modal('BACKUP CODE', '<p class="small">Copy this and keep it somewhere safe (a WhatsApp message to yourself works). Paste it under RESTORE to get everything back.</p><textarea readonly style="' + taCss + '"></textarea>',
+          [['COPY', 'green', () => { let done = false; try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(code).then(() => UI.toast('Backup code copied.', 'info'), () => UI.toast('Select the code and copy it by hand.', 'warn')); done = true; } } catch (e) { /* */ }
+            if (!done) { try { const t = document.createElement('textarea'); t.value = code; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); UI.toast('Backup code copied.', 'info'); } catch (e) { UI.toast('Select the code and copy it by hand.', 'warn'); } } }], ['CLOSE', 'alt', null]]);
+        const ta = m.querySelector('textarea'); ta.value = code; setTimeout(() => { try { ta.focus(); ta.select(); } catch (e) { /* */ } }, 50);
+      }, { icon: 'chest', iconCss: 1.25, css: 1.5 });
+      const rb2 = btn('RESTORE', 'alt', () => {
+        const m = modal('RESTORE', '<p class="small">Paste a backup code. This replaces the progress on this phone.</p><textarea style="' + taCss + '" placeholder="KN1..."></textarea>',
+          [['RESTORE', 'green', () => { if (Store.importCode(ta.value)) { UI.toast('Progress restored.', 'info'); setTimeout(() => location.reload(), 600); } else UI.toast('That code did not work. Copy the whole code and try again.', 'warn'); }], ['CANCEL', 'alt', null]]);
+        const ta = m.querySelector('textarea'); setTimeout(() => { try { ta.focus(); } catch (e) { /* */ } }, 50);
+      }, { icon: 'reroll', iconCss: 1.25, css: 1.5 });
+      cb.style.flex = rb2.style.flex = '1'; row.appendChild(cb); row.appendChild(rb2); list.appendChild(row);
+    }
     if (!isStandalone()) { const ib = btn('INSTALL / PLAY OFFLINE', 'alt', doInstall, { icon: 'star', iconCss: 1.25, css: 1.5 }); ib.style.marginTop = '12px'; list.appendChild(ib); }
     if (back === 'title') {
       const rb = btn('RESET ALL PROGRESS', 'red', () => modal('RESET?', '<p>This wipes your gold, upgrades, quests and unlocked legs. There is no undo.</p>', [['CANCEL', 'alt', null], ['WIPE IT', 'red', () => { Meta.reset(); UI.show('title'); UI.toast('Progress reset. Fresh tank, fresh road.', 'info'); }]]), { css: 1.5 });

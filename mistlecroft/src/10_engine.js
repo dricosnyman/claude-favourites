@@ -225,7 +225,7 @@
     whispers: ['👍', '👎', '😂', '😱', '🤫', '🔥', '❤️', '🤔', '👀', '🙏', '😈', '✨'],
     forfeits: ['Speak only in questions until your next roll.', 'Compliment the player to your left in rhyme.', 'Narrate your next choice like a sports commentator.', 'Do your best wise-old-wizard voice until the next reveal.', 'Hum the school song (make one up) for five seconds.', 'Strike a heroic pose and hold it through the next reveal.', 'Thank the dice out loud, very politely.', 'Give the player to your right a grand new title.', 'Describe your lantern\'s glow in exactly three words.', 'Pretend your wand is a spoon for the next round.', 'Bow to the Bell Tower (any direction will do).', 'Announce your next lock-in with a dramatic “So be it!”.'],
     startOptions: [
-      { id: 'length', label: 'Term length', choices: [{ v: 'short', l: 'Short', s: '3 challenges · ~20 min' }, { v: 'standard', l: 'Standard', s: '5 challenges · ~30 min' }, { v: 'long', l: 'Long', s: '7 challenges · ~40 min' }], def: 'standard' },
+      { id: 'length', label: 'Term length', choices: [{ v: 'short', l: 'Quick', s: '3 challenges · ~20 min' }, { v: 'standard', l: 'Medium', s: '5 challenges · ~30 min' }, { v: 'long', l: 'Full', s: '7 challenges · ~40 min' }], def: 'long' },
       { id: 'pace', label: 'Choice timers', choices: [{ v: 'relaxed', l: 'Relaxed', s: '+50%' }, { v: 'normal', l: 'Normal' }, { v: 'brisk', l: 'Brisk', s: '−25%' }], def: 'normal' },
       { id: 'forfeits', label: 'Fizzle forfeits', choices: [{ v: false, l: 'Off' }, { v: true, l: 'On', s: 'silly dares' }], def: false }
     ],

@@ -329,7 +329,7 @@ Object.assign(UI, (function () {
   function optionDefs() {
     const o = C().options || C().startOptions; if (Array.isArray(o) && o.length) return o;
     return [
-      { id: 'length', label: 'Term length', choices: [{ v: 'short', l: 'Short', s: '~30 min' }, { v: 'standard', l: 'Standard', s: '~45 min' }, { v: 'long', l: 'Long', s: '~60 min' }], def: 'standard' },
+      { id: 'length', label: 'Term length', choices: [{ v: 'short', l: 'Quick', s: '~20 min' }, { v: 'standard', l: 'Medium', s: '~30 min' }, { v: 'long', l: 'Full', s: '~40 min' }], def: 'long' },
       { id: 'pace', label: 'Choice timers', choices: [{ v: 'relaxed', l: 'Relaxed' }, { v: 'normal', l: 'Normal' }, { v: 'brisk', l: 'Brisk' }], def: 'normal' },
       { id: 'forfeits', label: 'Fizzle forfeits', choices: [{ v: false, l: 'Off' }, { v: true, l: 'On', s: 'silly dares' }], def: false }
     ];

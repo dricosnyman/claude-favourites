@@ -29,7 +29,7 @@ Checked: 20,000 games (4,000 each at 2–6 players, `--check`) had 0 refused act
 - **Length at 4 players:** 3 / 5 / 7 challenges = about 13 / 19 / 25 min of timed play. With lobby and Chronicle I estimate 25–35 min for 5 and 32–45 for 7.
 
 ## Rule proposals (not implemented)
-1. **Standard term = 7 challenges** if the client wants about 45 minutes. H10 and H12 both pass at 7 (47.2%).
+1. **DECIDED by the client: 7 challenges is the default.** Done: the lobby starts on `long`, shown as Quick 3 / Medium 5 / Full 7 (ids unchanged). Still to do: judge H1–H24 at 7 challenges, not 5. H10 and H12 both pass at 7 (47.2%).
 2. **Gloam:** +1 Dusk per Corridor in which anyone opens the Darkened Door, not per visitor. Dusk 10.8 → 5.8, Heart falls 75 → 87%, H10 goes from part to pass (4,000 games, tested together with 3).
 3. **Shadow-walker under the Gloam** is achieved 16% of the time. Counting the Darkened Door as "alone" gives 98%, which is too easy; not dealing it under the Gloam is better.
 

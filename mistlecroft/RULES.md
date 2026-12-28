@@ -747,7 +747,7 @@ There is always exactly one winner. Nobody is eliminated, and the villain enduri
 | `DOORS_EXTRA` | 1/2/2/3/3 for N = 2–6 | door and passage rewards: §5 |
 | `GILD_COST` | 3 ingredients of different types | Mosshorn Grown and Exam Week: 2 of any type |
 | Timers | Rite 30, Draft 60, Term 30, Brief 25, `T_CHOOSE` 30, Second Look 8, Reveal 3, Roll 6, `T_TWEAK` 12, Doors 30, Loot 25, `T_WORKSHOP` 45, `T_TALK` 45, Show 10, finale Choose 40 (s); each challenge's own Choose timer is in §6 | Relaxed ×1.5, Brisk ×0.75 |
-| Term length | Short 3, Standard 5, Long 7 challenges | |
+| Term length | Short 3, Standard 5, Long 7 challenges | The lobby starts on Long (client decision) and shows them as Quick, Medium and Full |
 | Duel of Lanterns | volleys 3, `HIT` +3, `PARRY` +3 | |
 | Spire Race | laps 3, `GLIDE_BONUS` +2, Dive 1 = −3 | |
 | Pantry Raid | `SNORE_WAKE` 12, round cap 8 | |

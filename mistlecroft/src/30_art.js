@@ -45,6 +45,8 @@
    Art.dice(container,{height})    → {roll(values,{type:'d6'|'d12',colors,flair}) → Promise<values>,
                                       shake() → stop(), show(values,{type}), clear(), destroy()}
    Art.timerRing(sec)              → Element with .set(fraction)
+   Art.die(face,{type,color,size}) → a resting 3D die (canvas) for the page, .set(face)
+   Art.tumble(slots,{duration})    dice tumble over the page and settle onto Art.die elements → Promise
 
    -- effects (overlay canvas, budgeted)
    Art.fx.cast(x,y,{color,to})     spell flourish (spiral + streak to target)
@@ -140,7 +142,22 @@ Object.assign(Art, (function () {
     book: '<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5v14c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v14"/>',
     wifi: '<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.3a9.5 9.5 0 0 1 13 0M8.6 15.6a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/>',
     kick: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>',
-    sparkle: '<path d="M12 3c.5 4 2 5.6 6 6-4 .5-5.5 2-6 6-.5-4-2-5.5-6-6 4-.4 5.5-2 6-6z" fill="currentColor" stroke="none"/><path d="M18.5 15c.2 1.8.9 2.5 2.5 2.7-1.6.2-2.3.9-2.5 2.6-.2-1.7-.9-2.4-2.5-2.6 1.6-.2 2.3-.9 2.5-2.7z" fill="currentColor" stroke="none"/>'
+    sparkle: '<path d="M12 3c.5 4 2 5.6 6 6-4 .5-5.5 2-6 6-.5-4-2-5.5-6-6 4-.4 5.5-2 6-6z" fill="currentColor" stroke="none"/><path d="M18.5 15c.2 1.8.9 2.5 2.5 2.7-1.6.2-2.3.9-2.5 2.6-.2-1.7-.9-2.4-2.5-2.6 1.6-.2 2.3-.9 2.5-2.7z" fill="currentColor" stroke="none"/>',
+    paw: '<g fill="currentColor" stroke="none"><ellipse cx="12" cy="15.6" rx="4.9" ry="4.2"/><ellipse cx="5.4" cy="11" rx="1.9" ry="2.5"/><ellipse cx="18.6" cy="11" rx="1.9" ry="2.5"/><ellipse cx="9.2" cy="6.6" rx="1.9" ry="2.6"/><ellipse cx="14.8" cy="6.6" rx="1.9" ry="2.6"/></g>',
+    ward: '<path d="M12 2.8 19.5 6v5.4c0 4.7-3 8-7.5 9.8-4.5-1.8-7.5-5.100-7.500-9.800V6z"/><path d="M12 7.200c1.500 1.800 1.500 4.200 0 6.200-1.500-2-1.500-4.400 0-6.200z" fill="currentColor"/>',
+    beam: '<path d="M3 8.500c3.500 0 4.500 1.300 5 3.500-.5 2.200-1.500 3.500-5 3.500"/><path d="M10.500 12h10.500M12 8.200l7.500-3.400M12 15.800l7.500 3.400"/>',
+    swap: '<path d="M4 9h13M13.500 5.500 17 9l-3.500 3.500"/><path d="M20 15H7M10.500 11.500 7 15l3.500 3.500"/>',
+    bag: '<path d="M7.500 9.500V8a4.500 4.500 0 0 1 9 0v1.500"/><path d="M4.500 9.500h15l-1 9a2.500 2.500 0 0 1-2.500 2.300H8a2.500 2.500 0 0 1-2.500-2.300z"/><path d="M4.800 12.500c4.500 2.500 9.900 2.500 14.400 0"/><circle cx="12" cy="14.600" r="1.300" fill="currentColor"/>',
+    scroll: '<path d="M7 4h10.500A2.500 2.500 0 0 1 20 6.500V8h-4"/><path d="M16 6.500V17a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-1h9.500"/><path d="M7 4a2.500 2.500 0 0 0-2.500 2.500V16"/><path d="M8 9h4.500M8 12.300h4.500"/>',
+    whisper: '<path d="M4 17.500V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H9z"/><path d="M8.500 9.500c1-1 2-1 3 0s2 1 3 0M8.500 13h4"/>',
+    hush: '<circle cx="12" cy="12" r="8.500"/><path d="M8 14.500h8M9.500 13v3M12 13v3M14.500 13v3"/><circle cx="9" cy="9.500" r=".8" fill="currentColor"/><circle cx="15" cy="9.500" r=".8" fill="currentColor"/>',
+    quill: '<path d="M5 20c1-8 5-14 14-16-.5 7-5 11.500-11 12"/><path d="M5 20 13 10.500"/>',
+    keyhole: '<circle cx="12" cy="9.500" r="4"/><path d="M10 13l-1.500 7h7L14 13"/>',
+    minus: '<path d="M5 12h14"/>',
+    next: '<path d="m9 5 7 7-7 7"/>',
+    bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4M12 5V3"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.500H5c0 3 1 4.500 3.500 4.500M16 5.500h3c0 3-1 4.500-3.500 4.500M12 13v4M8.500 20h7l-1-3h-5z"/>',
+    pause: '<path d="M8.500 5.500v13M15.500 5.500v13"/>'
   };
   const icon = (name, size) => `<svg class="ico" viewBox="0 0 24 24" width="${size || 22}" height="${size || 22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.star}</svg>`;
 
@@ -838,8 +855,15 @@ Object.assign(Art, (function () {
     gloam: { base: '#3d1b56', pip: '#c7ff7a', rim: '#1a0726', hi: '#d9b2ff', pipGlow: true, halo: '#b36dff' },
     rose: { base: '#ff8fa3', pip: '#4a0f1e', rim: '#a8304a', hi: '#fff0f2' },
     gold: { base: '#e6bd5c', pip: '#3a2405', rim: '#8f6620', hi: '#fff6d8' },
-    ink: { base: '#2a2660', pip: '#ffd890', rim: '#14123a', hi: '#b9abe9', pipGlow: true }
+    ink: { base: '#2a2660', pip: '#ffd890', rim: '#14123a', hi: '#b9abe9', pipGlow: true },
+    p0: { base: '#f7ad48', pip: '#3a1d05', rim: '#a8601a', hi: '#fff1cf' },
+    p1: { base: '#4cbfa6', pip: '#06251f', rim: '#1d5a50', hi: '#dffff6' },
+    p2: { base: '#ff8298', pip: '#4a0f1e', rim: '#a8304a', hi: '#fff0f2' },
+    p3: { base: '#86b6ff', pip: '#0e2450', rim: '#34589c', hi: '#f0f6ff' },
+    p4: { base: '#c29aff', pip: '#2a1258', rim: '#6a43b0', hi: '#f6efff' },
+    p5: { base: '#cfe06c', pip: '#2d340a', rim: '#7e8a2c', hi: '#fbffe2' }
   };
+  const matOf = k => DMAT[k] || (k && k[0] === '#' ? { base: k, pip: '#1a1206', rim: shade(k, -.5), hi: '#ffffff' } : DMAT.wand);
   const PIPS = { 1: [[0, 0]], 2: [[-.5, -.5], [.5, .5]], 3: [[-.52, -.52], [0, 0], [.52, .52]], 4: [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]], 5: [[-.52, -.52], [.52, -.52], [0, 0], [-.52, .52], [.52, .52]], 6: [[-.5, -.56], [.5, -.56], [-.5, 0], [.5, 0], [-.5, .56], [.5, .56]] };
   const LIGHT = V3.norm([-.45, .75, .55]), HALF = V3.norm([LIGHT[0], LIGHT[1], LIGHT[2] + 1]);
   const UPW = V3.norm([0, .62, .78]), FAR = V3.cross(UPW, [1, 0, 0]);
@@ -971,6 +995,65 @@ Object.assign(Art, (function () {
     }
     function clear() { dice0 = []; draw(performance.now()); label.classList.remove('on'); }
     return { el: tray, roll, shake, show, clear, destroy() { dead = true; cancelAnimationFrame(raf); if (ro) ro.disconnect(); tray.remove(); } };
+  }
+
+  /* A resting die drawn by the same 3D renderer as the tray, so it can sit anywhere in the page:
+     Art.die(face, {type:'d6'|'d12', color, size, yaw}) → <canvas class="die"> with .set(face, {color}) and .face */
+  const DIE_K = .345;   // die "size" as a share of its box
+  function die(face, o) {
+    o = Object.assign({ type: 'd6', color: 'wand', size: 56, yaw: .12 }, o || {});
+    const cv = h('canvas.die', { 'aria-hidden': 'true' }), px = Math.min(window.devicePixelRatio || 1, 2.5);
+    cv.width = cv.height = Math.round(o.size * px); cv.style.width = cv.style.height = o.size + 'px';
+    cv.o = o;
+    cv.set = (f, o2) => {
+      Object.assign(o, o2 || {}); cv.face = f; const c = cv.getContext('2d'); c.setTransform(px, 0, 0, px, 0, 0); c.clearRect(0, 0, o.size, o.size);
+      if (f == null) return cv; const S = o.size * DIE_K * (o.type === 'd12' ? 1.2 : 1), x = o.size / 2, y = o.size / 2;
+      c.save(); c.globalAlpha = .45; c.fillStyle = '#000'; c.beginPath(); c.ellipse(x, y + S * .98, S * 1.12, S * .3, 0, 0, TAU); c.fill(); c.restore();
+      drawDie(c, { type: o.type, mat: matOf(o.color) }, finalQuat(MESH[o.type], f, o.yaw), x, y, S, 1, 0); return cv;
+    };
+    return cv.set(face);
+  }
+  /* Dice that tumble across the whole page and settle exactly onto page elements:
+     Art.tumble([{el, face, type, color, yaw, main, onLand}], {duration, from}) → Promise. `el` is usually an Art.die canvas:
+     it is hidden while its die is in the air and shown on landing. main:true dice make sound, haptics and flair. */
+  function tumble(slots, o) {
+    o = o || {}; slots = slots.filter(s => s && s.el); if (!slots.length) return Promise.resolve();
+    const settle = s => { if (s.el.set) s.el.set(s.face); s.el.style.visibility = ''; if (s.onLand) try { s.onLand(s.face, s.el); } catch (e) { console.error(e); } };
+    if (reduced()) return new Promise(r => { slots.forEach(s => { s.el.style.visibility = 'hidden'; }); setTimeout(() => { slots.forEach(settle); r(); }, 350); });
+    return new Promise(resolve => {
+      const cv = h('canvas', { style: { position: 'fixed', inset: '0', width: '100%', height: '100%', zIndex: 38, pointerEvents: 'none' } }); document.body.appendChild(cv);
+      const W = innerWidth, H = innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = H * dpr;
+      const ctx = cv.getContext('2d'), now0 = performance.now(), base = o.duration || 1700; let left = slots.length;
+      const D = slots.map((s, i) => {
+        const b = s.el.getBoundingClientRect(), type = s.type || (s.el.o && s.el.o.type) || 'd6', mesh = MESH[type], box = Math.max(12, b.width), size = box * DIE_K * (type === 'd12' ? 1.2 : 1);
+        const r = rng(hash(String(s.face) + i + now0)), rx = b.left + b.width / 2, ry = b.top + b.height / 2, yaw = s.yaw != null ? s.yaw : (s.el.o ? s.el.o.yaw : .12);
+        const src = o.from ? fx.center(o.from) : { x: rx + (r() - .5) * W * .9, y: ry < H * .42 ? -size * 3 : H + size * 3 };
+        s.el.style.visibility = 'hidden';
+        return { s, type, mat: matOf(s.color || (s.el.o && s.el.o.color)), size, rx, ry, sx: src.x, sy: src.y, qf: finalQuat(mesh, s.face, yaw), t0: now0 + (s.delay || 0) + i * Math.min(70, 420 / slots.length), dur: base + (s.main ? 160 + r() * 260 : r() * 200),
+          a1: V3.norm([1 + r() * .4, (r() - .5) * .6, (r() - .5) * .8]), a2: V3.norm([r() - .5, 1, r() - .5]), W1: 8 + r() * 6, W2: 4 + r() * 4, rock: V3.norm([r() - .5, 0, r() - .5]), side: r() < .5 ? -1 : 1, hits: 0, done: false };
+      });
+      const B = [[0, .44, 3.4], [.44, .66, 1.1], [.66, .8, .36]];
+      let fn = 0;
+      function frame(now) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); const look = ++fn % 4 === 0;
+        for (const d of D) {
+          if (d.done) continue;
+          if (!d.s.el.isConnected) { d.done = true; if (--left === 0) { cv.remove(); resolve(); return; } continue; }
+          if (look) { const b = d.s.el.getBoundingClientRect(); if (b.width) { d.rx += (b.left + b.width / 2 - d.rx) * .5; d.ry += (b.top + b.height / 2 - d.ry) * .5; } } const t = clamp((now - d.t0) / d.dur, 0, 1); if (t <= 0) continue;
+          const e = 1 - Math.pow(1 - t, 2.6), x = lerp(d.sx, d.rx, e) + Math.sin(t * Math.PI) * d.side * 26, y = lerp(d.sy, d.ry, e); let hh = 0;
+          for (let b = 0; b < 3; b++) { const [s0, s1, A] = B[b]; if (t >= s0 && t < s1) hh = d.size * A * Math.sin(Math.PI * (t - s0) / (s1 - s0)); if (t >= s1 && d.hits <= b) { d.hits = b + 1; if (d.s.main || (b === 0 && !o.quiet)) try { Audio.play('land', { vol: (d.s.main ? [1, .55, .3] : [.22, 0, 0])[b], pitch: (d.type === 'd12' ? .8 : 1) * (d.s.main ? 1 : 1.35) }); } catch (err) {} if (d.s.main) Haptic.buzz([14, 8, 5][b]); } }
+          const g1 = 1 - Math.pow(1 - clamp(t / .5, 0, 1), 2), g2 = 1 - Math.pow(1 - clamp((t - .2) / .8, 0, 1), 3);
+          let q = Q.mul(Q.axis(d.a1, -d.W1 * (1 - g1)), Q.mul(Q.axis(d.a2, -d.W2 * (1 - g2)), d.qf));
+          if (t > .8 && t < 1) { const s = (t - .8) / .2; q = Q.mul(Q.axis(d.rock, .16 * Math.pow(1 - s, 2) * Math.sin(s * Math.PI * 3)), q); }
+          if (t >= 1) { d.done = true; settle(d.s); if (d.s.main && o.flair !== false && d.s.flair !== false) { const mx = MESH[d.type].max; if (d.s.face === mx) { fx.sparkle(d.rx, d.ry, { color: d.type === 'd12' ? '#c9d4ff' : '#ffd27a', count: 20 }); } else if (d.s.face === 1) fx.smoke(d.rx, d.ry, { count: 6 }); } if (--left === 0) { cv.remove(); resolve(); return; } continue; }
+          const sh = clamp(1 - hh / (d.size * 5), .25, 1);
+          ctx.save(); ctx.globalAlpha = .5 * sh; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x, y + d.size * .98, d.size * 1.12 * sh, d.size * .3 * sh, 0, 0, TAU); ctx.fill(); ctx.restore();
+          drawDie(ctx, d, q, x, y - hh, d.size * (1 + hh / (d.size * 9)), clamp(t * 8, 0, 1), 0);
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
   }
 
   /* ================================================================== FX overlay */
@@ -1399,7 +1482,7 @@ Object.assign(Art, (function () {
   const api = {
     init, ready, reducedMotion: reduced, PLAYER_COLORS, playerColor, HOUSES, setHouses, AVATARS, HATS, hatSVG, MOODS, artFor, CONTENT_ART, dusk,
     scene, logo, icon, orn, corners, motif, motifKey, MOTIFS: MOTIF_KEYS, crest, crestSVG, avatar, avatarSVG, seal, sealSVG,
-    vars, card, cardBack, CARD_TYPES, setImages: setImagesPublic, imageFor, preload, IMAGES, lantern, dice, timerRing, fx, transition, countUp, flipAll, hash, rng, mix, shade
+    vars, card, cardBack, CARD_TYPES, setImages: setImagesPublic, imageFor, preload, IMAGES, lantern, dice, die, tumble, timerRing, fx, transition, countUp, flipAll, hash, rng, mix, shade
   };
   return api;
 

@@ -1,0 +1,15 @@
+## gloam per corridor --games 2000 --mix all8 --villain gloam
+## Simulation: 2000 games, 4 players, mix `all8`, villain gloam
+Completed 2000, stuck/crashed 0, bot actions refused 0, invariant violations 0. 110 games/s.
+### Houses, Keepers, villains, modifiers
+| villain gloam | 2000 | mean Dusk at finale 5.8, Heart falls 86.9% |
+Player actions per game 214 (53 per player), system actions 0.0, steps 56. Timer budget per game: **28.1 min** if every timer runs out; animations 4.7 min of that. Players who use 60% of each timer: **18.7 min**. Decisions per player-minute at 60%: 2.9.
+| H2 | Pantry wake rate; rounds per raid; real choices per player | 22.0%; 3.2; 2.7 | 15–35%; 3.0–4.5; ≥ 2.0 | pass |
+| H6 | Warding hold rate per wave; waves where all commit the same; Light committed 0/1/2/3/4 | 64.6%; 18.3%; 5.2% / 5.9% / 24.0% / 60.2% / 4.8% | 45–65%; (cut if > 60%) | pass |
+| H10 | Heart falls in toll 1 / 2 / 3 / survives | 4.2% / 37.4% / 41.7% / 13.1% | ≤ 5% / 30–50% / 35–55% / 5–20% | pass |
+| H11 | sd(finale Glow) / sd(pre-finale Glow); Last Light holder wins | 3.7 / 6.5 = 0.57; 38.7% | ≤ 0.70; ≤ 40% | pass |
+| H12 | Halfway leader wins; leader after challenge 1 wins | 48.3%; 38.7% | 45–60%; 30–40% | pass |
+| H15 | House win rates | fernhollow 22.0%, tidewell 25.1%, stormcrest 27.0%, emberwick 25.9% | ±3 pp of 25% | part (3/4) |
+| H16 | Last after challenge 1 reaches top 2; extra finale Glow per Underdog die (1 / 2 dice) | 39.6%; 1.60 / 1.26 | ≥ 25%; 1.2–2.0 | pass |
+| H22 | Keeper win rate; Keeper's Pride + creature Glow per game | 39.1%; 2.94 | ≤ baseline + 5 pp; ≤ 6 | part (1/2) |
+| H23 | Mean Dusk at the finale per villain | gloam 5.8 | 4–9 each | pass |

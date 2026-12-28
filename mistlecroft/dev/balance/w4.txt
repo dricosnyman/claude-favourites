@@ -1,0 +1,5 @@
+## --games 2500 --mix expert/ward0,balanced,balanced,balanced --timetable warding
+| warding | 2500 | 6.2 | 2.4 | 100.0% | 84.1% | 0.55 | balanced 100.0% |
+| warding | 5.23 | 1.46 |
+| H6 | Warding hold rate per wave; waves where all commit the same; Light committed 0/1/2/3/4 | 22.8%; 0.0%; 25.0% / 0.0% / 37.5% / 37.5% / 0.0% | 45–65%; (cut if > 60%) | part (1/2) |
+DONE

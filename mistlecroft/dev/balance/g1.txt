@@ -1,0 +1,19 @@
+## --games 800 --mix expert --set HEART_PER_DIE=6 --set DUSK_PER_CHALLENGE=2 --set KEEPER_PRIDE=[0,1,2,3] --timetable beast
+Completed 800, stuck/crashed 0, bot actions refused 0, invariant violations 0. 90 games/s.
+| H7 | Beast round-1 guesses; correct guesses; Test gain (points) | 0.0%; 90.8%; 1.95 | 10–40%; 35–60%; ≤ +2 |
+## --games 800 --mix expert --set HEART_PER_DIE=6 --set DUSK_PER_CHALLENGE=2 --set KEEPER_PRIDE=[0,1,2,3] --timetable beast --set BEAST_SCORES=[10,7,4]
+Completed 800, stuck/crashed 0, bot actions refused 0, invariant violations 0. 93 games/s.
+| H7 | Beast round-1 guesses; correct guesses; Test gain (points) | 0.0%; 90.8%; 1.86 | 10–40%; 35–60%; ≤ +2 |
+## --games 800 --mix expert --set HEART_PER_DIE=6 --set DUSK_PER_CHALLENGE=2 --set KEEPER_PRIDE=[0,1,2,3] --timetable beast --set BEAST_SCORES=[12,8,4]
+Completed 800, stuck/crashed 0, bot actions refused 0, invariant violations 0. 94 games/s.
+| H7 | Beast round-1 guesses; correct guesses; Test gain (points) | 0.0%; 90.8%; 2.07 | 10–40%; 35–60%; ≤ +2 |
+## --games 800 --mix expert --set HEART_PER_DIE=6 --set DUSK_PER_CHALLENGE=2 --set KEEPER_PRIDE=[0,1,2,3] --timetable beast --set BEAST_SCORES=[10,6,3]
+Completed 800, stuck/crashed 0, bot actions refused 0, invariant violations 0. 94 games/s.
+| H7 | Beast round-1 guesses; correct guesses; Test gain (points) | 0.0%; 90.8%; 1.55 | 10–40%; 35–60%; ≤ +2 |
+## --games 800 --mix expert --set HEART_PER_DIE=6 --set DUSK_PER_CHALLENGE=2 --set KEEPER_PRIDE=[0,1,2,3] --timetable rune
+Completed 800, stuck/crashed 0, bot actions refused 0, invariant violations 0. 82 games/s.
+| H20 | Rune contested claims; Run of 4 + Four of a Kind | 34.2%; 21.7% | 20–45%; ≤ 10% |
+## --games 800 --mix expert --set HEART_PER_DIE=6 --set DUSK_PER_CHALLENGE=2 --set KEEPER_PRIDE=[0,1,2,3] --timetable rune --set RUNE_PATTERNS.run4=10 --set RUNE_PATTERNS.four=12
+Completed 800, stuck/crashed 0, bot actions refused 0, invariant violations 0. 107 games/s.
+| H20 | Rune contested claims; Run of 4 + Four of a Kind | 36.3%; 18.3% | 20–45%; ≤ 10% |
+DONE

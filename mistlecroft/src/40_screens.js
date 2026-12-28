@@ -88,7 +88,7 @@ Object.assign(UI, (function () {
     if (o.camera != null) Art.scene.camera(o.camera, o.camMs);
     if (o.mood) Art.scene.mood(o.mood);
     const el = build(); el.classList.add('screen'); el.dataset.screen = key;
-    const old = curEl; cur = key; curEl = el; L.step = key;
+    const old = curEl; if (cur === 'game' && key !== 'game' && UI.Table) UI.Table.unmount(); cur = key; curEl = el; L.step = key;
     el.classList.add('screen-enter'); app().appendChild(el);
     setTimeout(() => el.classList.remove('screen-enter'), 760);
     if (old) { old.classList.add('screen-leave'); setTimeout(() => old.remove(), 460); }
@@ -357,17 +357,8 @@ Object.assign(UI, (function () {
     return h('div.panel.stack', { style: { gap: '12px' } }, h('div.panel-title', { style: { margin: '0 0 2px' } }, h('div.t-label', null, 'The four houses'), h('p.t-body', { style: { fontSize: '15px' } }, C().housesIntro || 'At the Lantern Rite each student is offered two houses and secretly picks one. Each house grants a crest power, once per game.')), grid);
   }
 
-  /* ---------------------------------------------------------------- GAME (phase 2 placeholder) */
-  function gameScreen(st) {
-    show('game', () => {
-      const v = (() => { try { return Engine.view(st, Net.me) || st; } catch (e) { return st; } })();
-      const ppl = playersOf(v);
-      const lans = h('div.lantern-row', { style: { flexWrap: 'wrap', gap: '10px' } });
-      ppl.forEach(p => { const sc = (v.scores && v.scores[p.id]) || p.glow || p.score || 0; lans.appendChild(Art.lantern({ color: colorIdx(v, p.id), value: sc, max: 40, name: p.name, size: 62 })); });
-      const card = Art.corners(h('div.panel.phase-card', null, h('div.t-label', null, 'Phase'), h('div.t-title.ph-name', null, phaseName(v.phase)), h('p.t-body', null, 'The challenge screens arrive in the next build. The engine is running underneath — this phone is in sync.'), lans));
-      return h('div', null, topbar(null, h('div.t-label', null, 'Room ' + (Net.room || '')), gear()), h('div.col', { style: { flex: 1, justifyContent: 'center' } }, card));
-    }, { camera: 0, mood: 'night' });
-  }
+  /* ---------------------------------------------------------------- GAME: mounted once, then UI.Table (41_table.js) keeps itself up to date */
+  function gameScreen() { lobbyApi = null; if (!UI.Table || (cur === 'game' && UI.Table.el)) return; show('game', () => UI.Table.mount(), { sound: false }); }
 
   /* ---------------------------------------------------------------- SETTINGS + HOW TO */
   function settings() {
@@ -409,7 +400,8 @@ Object.assign(UI, (function () {
     if (inRoomSeated()) {
       const ph = st.phase || 'lobby';
       if (ph === 'lobby') { if (cur !== 'lobby') lobby(); else if (lobbyApi) lobbyApi.update(); }
-      else if (cur !== 'game' || L.lastPhase !== ph) { if (L.lastPhase === 'lobby') { Art.transition('gold', () => gameScreen(st)); } else gameScreen(st); }
+      else if (cur !== 'game') { if (L.opening) { /* the gold curtain is falling */ } else if (L.lastPhase === 'lobby') { L.opening = true; Art.transition('gold', () => { L.opening = false; if (inRoomSeated()) gameScreen(); }); } else gameScreen(); }
+      else UI.Table.update(st);
       L.lastPhase = ph; return;
     }
     if (cur === 'lobby' || cur === 'game') {
@@ -439,14 +431,14 @@ Object.assign(UI, (function () {
     document.addEventListener('keydown', () => { try { Audio.unlock(); } catch (e) {} });
     try {
       Net.on('state', s => render(s));
-      Net.on('presence', () => { if (cur === 'lobby' && lobbyApi) lobbyApi.update(); });
+      Net.on('presence', () => { if (cur === 'lobby' && lobbyApi) lobbyApi.update(); else if (cur === 'game' && UI.Table) UI.Table.onPresence(); });
       Net.on('error', e => { if (!e) return; const m = e.message || String(e); if (/sync|replay|seq/i.test(m) && !e.fatal) return; toast(friendly(e, 'Something went wrong'), 'err'); });
       Net.on('status', onStatus);
     } catch (e) { console.error('UI wiring', e); }
     window.addEventListener('beforeunload', () => {});
     splash();
   }
-  function go(step, arg) { ({ splash, name: nameStep, familiar: familiarStep, gatehouse, join: joinStep, invite: invitation, lobby, game: () => gameScreen(Net.state || {}), settings, howto: howTo })[step](arg); }
+  function go(step, arg) { ({ splash, name: nameStep, familiar: familiarStep, gatehouse, join: joinStep, invite: invitation, lobby, game: gameScreen, settings, howto: howTo })[step](arg); }
   Object.defineProperty(UI, 'current', { get: () => cur, configurable: true });
   return { init, render, toast, sheet, confirm, settings, howTo, go, reconnecting };
 })());

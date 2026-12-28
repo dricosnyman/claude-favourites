@@ -1,0 +1,13 @@
+## --games 2000 --mix all8 --set AMB.dawnbringer=2 --set AMB.nightowl=33 --creature lanterntoad --set TOAD_SURGE_PLUS=1
+| keeper lanterntoad:mighty | 1358 | 57.4% |
+| H22 | Keeper win rate; Keeper's Pride + creature Glow per game | 50.4%; 4.75 | ≤ baseline + 5 pp; ≤ 6 | part (1/2) |
+## --games 2000 --mix all8 --set AMB.dawnbringer=2 --set AMB.nightowl=33 --creature lanterntoad --set TOAD_RESOLVE=0
+| keeper lanterntoad:mighty | 1358 | 50.7% |
+| H22 | Keeper win rate; Keeper's Pride + creature Glow per game | 45.8%; 4.75 | ≤ baseline + 5 pp; ≤ 6 | part (1/2) |
+## --games 2000 --mix all8 --set AMB.dawnbringer=2 --set AMB.nightowl=33 --creature thunderlark
+| keeper thunderlark:mighty | 1287 | 46.3% |
+| H22 | Keeper win rate; Keeper's Pride + creature Glow per game | 39.7%; 2.47 | ≤ baseline + 5 pp; ≤ 6 | part (1/2) |
+## --games 2000 --mix all8 --set AMB.dawnbringer=2 --set AMB.nightowl=33 --creature thunderlark --set LARK_FINALE=2
+| keeper thunderlark:mighty | 1287 | 45.1% |
+| H22 | Keeper win rate; Keeper's Pride + creature Glow per game | 38.9%; 2.47 | ≤ baseline + 5 pp; ≤ 6 | part (1/2) |
+## --games 2000 --mix all8 --set AMB.dawnbringer=2 --set AMB.nightowl=33 --creature thunderlark --set LARK_HEX_PLUS=1

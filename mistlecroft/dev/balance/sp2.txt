@@ -1,0 +1,29 @@
+## --games 3000 --mix expert --seed 9 --set spells.hearthbond.base.bond=1 --set spells.hearthbond.gold.bond=2
+## Simulation: 3000 games, 4 players, mix `expert`, overrides `spells.hearthbond.base.bond=1 spells.hearthbond.gold.bond=2`
+Completed 3000, stuck/crashed 0, bot actions refused 0, invariant violations 0. 16 games/s.
+| beastfriend | 1550 | 55.9% | 27.7% | 2.7 pp | expert 55.9% |
+| keeper bramblewump:mighty | 341 | 41.6% |
+| keeper lanterntoad:mighty | 359 | 44.8% |
+| keeper mosshorn:mighty | 317 | 42.0% |
+| keeper puddlewisp:mighty | 342 | 41.2% |
+| keeper quillsquid:mighty | 298 | 38.6% |
+| keeper thunderlark:mighty | 300 | 46.7% |
+starfall 35.5% · hearthbond 30.7% · greenthumb 30.3% · moonlatch 29.7% · lowlight 27.5% · kindlewink 25.4% · starlure 25.4% · shroud 24.8% · glimmerward 24.0% · brightspur 23.3% · dawnflare 23.0% · steadfast 22.9% · tanglevine 22.1% · sparkwell 22.1% · flitterbang 20.8% · thunderclap 18.7%
+| H12 | Halfway leader wins; leader after challenge 1 wins | 45.2%; 31.6% | 45–60%; 30–40% | pass |
+| H14 | Ambition achieved: Ambition bot / other bots (min–max); worst holder deviation | not seated / 27–72.9%; 7.2 pp (shadow) | 35–65% / 20–55%; ±4 pp | part (1/3) |
+| H22 | Keeper win rate; Keeper's Pride + creature Glow per game | 37.8%; 2.93 | ≤ baseline + 5 pp; ≤ 6 | part (1/2) |
+## --games 3000 --mix expert --seed 9 --set spells.hearthbond.base.bond=1 --set spells.hearthbond.gold.bond=3
+## Simulation: 3000 games, 4 players, mix `expert`, overrides `spells.hearthbond.base.bond=1 spells.hearthbond.gold.bond=3`
+Completed 3000, stuck/crashed 0, bot actions refused 0, invariant violations 0. 17 games/s.
+| beastfriend | 1550 | 56.3% | 28.9% | 3.9 pp | expert 56.3% |
+| keeper bramblewump:mighty | 356 | 41.0% |
+| keeper lanterntoad:mighty | 363 | 47.9% |
+| keeper mosshorn:mighty | 328 | 39.9% |
+| keeper puddlewisp:mighty | 354 | 40.7% |
+| keeper quillsquid:mighty | 306 | 39.5% |
+| keeper thunderlark:mighty | 306 | 48.0% |
+starfall 35.9% · hearthbond 31.1% · greenthumb 30.8% · moonlatch 29.9% · lowlight 27.4% · starlure 25.6% · kindlewink 25.2% · shroud 24.7% · glimmerward 23.8% · dawnflare 23.3% · brightspur 23.2% · steadfast 23.0% · sparkwell 21.7% · tanglevine 21.7% · flitterbang 20.5% · thunderclap 18.9%
+| H12 | Halfway leader wins; leader after challenge 1 wins | 44.7%; 31.5% | 45–60%; 30–40% | part (1/2) |
+| H14 | Ambition achieved: Ambition bot / other bots (min–max); worst holder deviation | not seated / 27–73.5%; 6.2 pp (shadow) | 35–65% / 20–55%; ±4 pp | part (1/3) |
+| H22 | Keeper win rate; Keeper's Pride + creature Glow per game | 38.2%; 2.96 | ≤ baseline + 5 pp; ≤ 6 | part (1/2) |
+DONE

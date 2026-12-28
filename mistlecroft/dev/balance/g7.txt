@@ -1,0 +1,49 @@
+## --games 2500 --mix all8 --set LENGTH.standard=5
+Completed 2500, stuck/crashed 0, bot actions refused 0, invariant violations 0. 35 games/s.
+Player actions per game 217 (54 per player), system actions 0.0, steps 57. Timer budget per game: **28.4 min** if every timer runs out; animations 4.7 min of that. Players who use 60% of each timer: **18.9 min**. Decisions per player-minute at 60%: 2.9.
+### Hypotheses H1–H24 (RULES.md §15)
+| H10 | Heart falls in toll 1 / 2 / 3 / survives | 5.0% / 40.6% / 37.7% / 14.5% | ≤ 5% / 30–50% / 35–55% / 5–20% | pass |
+| H11 | sd(finale Glow) / sd(pre-finale Glow); Last Light holder wins | 3.6 / 6.1 = 0.60; 39.1% | ≤ 0.70; ≤ 40% | pass |
+| H12 | Halfway leader wins; leader after challenge 1 wins | 45.3%; 32.4% | 45–60%; 30–40% | pass |
+| H14 | Ambition achieved: Ambition bot / other bots (min–max); worst holder deviation | 35–73.2% / 30–58.0%; -4.6 pp (collector) | 35–65% / 20–55%; ±4 pp | part (2/5) |
+| H16 | Last after challenge 1 reaches top 2; extra finale Glow per Underdog die (1 / 2 dice) | 40.3%; 1.59 / 1.29 | ≥ 25%; 1.2–2.0 | pass |
+| H22 | Keeper win rate; Keeper's Pride + creature Glow per game | 40.1%; 2.85 | ≤ baseline + 5 pp; ≤ 6 | part (1/2) |
+| H23 | Mean Dusk at the finale per villain | choir 2.9, crown 6.7, gloam 11.0, moth 5.2, warden 3.5 | 4–9 each | part (2/5) |
+| H24 | Decisions per player-minute (at 60% of timers); timer minutes if all run out; Tweak windows nobody used | 2.9; 28.4; 27.4% | ≥ 2.0; 24–32; < 50% empty | pass |
+## --games 2500 --mix all8 --set LENGTH.standard=6
+Completed 2500, stuck/crashed 0, bot actions refused 0, invariant violations 0. 34 games/s.
+Player actions per game 253 (63 per player), system actions 0.0, steps 67. Timer budget per game: **33.1 min** if every timer runs out; animations 5.4 min of that. Players who use 60% of each timer: **22.0 min**. Decisions per player-minute at 60%: 2.9.
+### Hypotheses H1–H24 (RULES.md §15)
+| H10 | Heart falls in toll 1 / 2 / 3 / survives | 4.7% / 37.4% / 38.0% / 16.0% | ≤ 5% / 30–50% / 35–55% / 5–20% | pass |
+| H11 | sd(finale Glow) / sd(pre-finale Glow); Last Light holder wins | 3.8 / 6.9 = 0.54; 37.5% | ≤ 0.70; ≤ 40% | pass |
+| H12 | Halfway leader wins; leader after challenge 1 wins | 42.4%; 32.6% | 45–60%; 30–40% | part (1/2) |
+| H14 | Ambition achieved: Ambition bot / other bots (min–max); worst holder deviation | 6–80.5% / 11–68.5%; -9.3 pp (shadow) | 35–65% / 20–55%; ±4 pp | miss |
+| H16 | Last after challenge 1 reaches top 2; extra finale Glow per Underdog die (1 / 2 dice) | 39.8%; 1.76 / 1.39 | ≥ 25%; 1.2–2.0 | pass |
+| H22 | Keeper win rate; Keeper's Pride + creature Glow per game | 41.6%; 3.16 | ≤ baseline + 5 pp; ≤ 6 | part (1/2) |
+| H23 | Mean Dusk at the finale per villain | choir 3.5, crown 7.5, gloam 11.4, moth 6.4, warden 4.2 | 4–9 each | part (3/5) |
+| H24 | Decisions per player-minute (at 60% of timers); timer minutes if all run out; Tweak windows nobody used | 2.9; 33.1; 26.9% | ≥ 2.0; 24–32; < 50% empty | part (2/3) |
+## --games 2500 --mix all8 --set LENGTH.standard=7
+Completed 2500, stuck/crashed 0, bot actions refused 0, invariant violations 0. 48 games/s.
+Player actions per game 288 (72 per player), system actions 0.0, steps 77. Timer budget per game: **37.8 min** if every timer runs out; animations 6.2 min of that. Players who use 60% of each timer: **25.2 min**. Decisions per player-minute at 60%: 2.9.
+### Hypotheses H1–H24 (RULES.md §15)
+| H10 | Heart falls in toll 1 / 2 / 3 / survives | 4.5% / 34.8% / 40.1% / 17.2% | ≤ 5% / 30–50% / 35–55% / 5–20% | pass |
+| H11 | sd(finale Glow) / sd(pre-finale Glow); Last Light holder wins | 3.8 / 7.6 = 0.49; 36.3% | ≤ 0.70; ≤ 40% | pass |
+| H12 | Halfway leader wins; leader after challenge 1 wins | 47.1%; 33.1% | 45–60%; 30–40% | pass |
+| H14 | Ambition achieved: Ambition bot / other bots (min–max); worst holder deviation | 0–100.0% / 3–77.1%; -10.8 pp (shadow) | 35–65% / 20–55%; ±4 pp | miss |
+| H16 | Last after challenge 1 reaches top 2; extra finale Glow per Underdog die (1 / 2 dice) | 39.0%; 1.73 / 1.28 | ≥ 25%; 1.2–2.0 | pass |
+| H22 | Keeper win rate; Keeper's Pride + creature Glow per game | 44.3%; 3.46 | ≤ baseline + 5 pp; ≤ 6 | part (1/2) |
+| H23 | Mean Dusk at the finale per villain | choir 4.0, crown 8.0, gloam 11.3, moth 7.2, warden 5.1 | 4–9 each | part (4/5) |
+| H24 | Decisions per player-minute (at 60% of timers); timer minutes if all run out; Tweak windows nobody used | 2.9; 37.8; 25.9% | ≥ 2.0; 24–32; < 50% empty | part (2/3) |
+## --games 2500 --mix all8 --set LENGTH.standard=8
+Completed 2500, stuck/crashed 0, bot actions refused 0, invariant violations 0. 58 games/s.
+Player actions per game 323 (81 per player), system actions 0.0, steps 87. Timer budget per game: **42.5 min** if every timer runs out; animations 7.0 min of that. Players who use 60% of each timer: **28.3 min**. Decisions per player-minute at 60%: 2.9.
+### Hypotheses H1–H24 (RULES.md §15)
+| H10 | Heart falls in toll 1 / 2 / 3 / survives | 4.3% / 33.3% / 42.0% / 17.1% | ≤ 5% / 30–50% / 35–55% / 5–20% | pass |
+| H11 | sd(finale Glow) / sd(pre-finale Glow); Last Light holder wins | 3.8 / 8.4 = 0.45; 34.1% | ≤ 0.70; ≤ 40% | pass |
+| H12 | Halfway leader wins; leader after challenge 1 wins | 45.1%; 32.8% | 45–60%; 30–40% | pass |
+| H14 | Ambition achieved: Ambition bot / other bots (min–max); worst holder deviation | 0–100.0% / 0–83.5%; -13.1 pp (shadow) | 35–65% / 20–55%; ±4 pp | miss |
+| H16 | Last after challenge 1 reaches top 2; extra finale Glow per Underdog die (1 / 2 dice) | 40.6%; 1.74 / 1.31 | ≥ 25%; 1.2–2.0 | pass |
+| H22 | Keeper win rate; Keeper's Pride + creature Glow per game | 44.3%; 3.69 | ≤ baseline + 5 pp; ≤ 6 | part (1/2) |
+| H23 | Mean Dusk at the finale per villain | choir 4.5, crown 8.5, gloam 11.2, moth 8.1, warden 6.0 | 4–9 each | part (4/5) |
+| H24 | Decisions per player-minute (at 60% of timers); timer minutes if all run out; Tweak windows nobody used | 2.9; 42.5; 25.6% | ≥ 2.0; 24–32; < 50% empty | part (2/3) |
+DONE

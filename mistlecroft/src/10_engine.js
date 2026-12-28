@@ -21,8 +21,8 @@
      game:    lock{step, ...}  (every secret choice: house, draft, challenge choice, peek, react, doors, loot, shush, hunger, finale commit, Tug nudges)
               ready{step}      (briefing, term reveal, talk, workshop done)
               tweak{step, rerolls, casts, hush, sparks}
-              test{step, ing}  (Sulking Beast) · whisper{emoji}
-              workshop ops: brew study feed cast gift trade accept decline cancel drink discard, or ws{ops:[...], ready}
+              whisper{emoji}   (the Beast's Test travels inside the lock: choice.test)
+              workshop ops: brew gild feed cast discard, or ws{ops:[...], ready}
      system:  timeout{step} · bot{for, action:{kind,payload}}
    ===================================================================== */
 (function () {
@@ -44,37 +44,45 @@
     PASS_NOOK_BOND: 3, PASS_TROPHY: 3, PASS_LOFT_DUSK: 2, PASS_LOFT_GLOW: 1,
     FEED_BOND: 1, FAV_BOND: 2, GILD_COST: 3, GILD_COST_CHEAP: 2, SHUSH_WHISPERS: 3,
     // timers (ms, before the pace multiplier)
-    T_RITE: 30000, T_DRAFT: 45000, T_TERM: 25000, T_BRIEF: 12000, T_CHOOSE: 30000, T_TWEAK: 7000, T_REACT: 8000, T_TALK: 45000, T_SHOW: 10000,
-    T_DOORS: 20000, T_LOOT: 20000, T_WORKSHOP: 30000, T_SHUSH: 10000, T_HUNGER: 8000, T_FIN_CHOOSE: 25000, T_FIN_TWEAK: 7000,
+    T_RITE: 30000, T_DRAFT: 60000, T_TERM: 30000, T_BRIEF: 25000, T_CHOOSE: 30000, T_TWEAK: 12000, T_REACT: 8000, T_TALK: 45000, T_SHOW: 10000,
+    T_DOORS: 30000, T_LOOT: 25000, T_WORKSHOP: 45000, T_SHUSH: 15000, T_HUNGER: 12000, T_FIN_CHOOSE: 40000, T_FIN_TWEAK: 12000,
     REVEAL_DELAY: 600, A_RITE: 3000, A_REVEAL: 3000, A_ROLL: 6000, A_SCORE: 4000, A_DOORS: 4000, A_OMEN: 3000, A_STRIKE: 5000, A_TERM: 4000,
     PACE: { relaxed: 1.5, normal: 1, brisk: 0.75 },
-    LENGTH: { short: 3, standard: 5, long: 6 },
+    LENGTH: { short: 3, standard: 5, long: 7 }, LENGTH_MAX: 7,
     // challenges (§6)
-    DUEL_VOLLEYS: 3, DUEL_T: 20000, DUEL_HIT: 3, DUEL_PARRY: 3,
+    DUEL_VOLLEYS: 3, DUEL_T: 30000, DUEL_HIT: 3, DUEL_PARRY: 3,
     SPIRE_LAPS: 3, SPIRE_T: 30000, SPIRE_GLIDE: 2, SPIRE_GLIDE_BONUS: 2, SPIRE_DIVE: 3, SPIRE_DIVE_ONE: -3, SPIRE_SLIP: 1, SPIRE_FASTEST_SPARK: 1,
     PANTRY_T: 15000, SNORE_WAKE: 12, PANTRY_MAX_ROUNDS: 8, PANTRY_HUSH_COST: 1, PANTRY_STAY_DEFAULT_MAX: 6,
-    WAGER_DICE: 3, WAGER_T: 20000, WAGER_SCORES: [10, 6, 3],
-    MARKET_T: 40000, MARKET_BUDGET: 10, MARKET_LOTS_MIN: 2, MARKET_LOTS_MAX: 4, MARKET_GLOW_DIV: 2,
-    MIRRORS_T: 20000, MIRRORS_ROUNDS: 3, MIRRORS_MIN: 3, MIRRORS_MAX: 5, MIRROR3_SPARK_FROM: 5,
-    BEAST_T: 25000, BEAST_ROUNDS: 3, BEAST_SCORES: [9, 7, 5], BEAST_BOND: 2, BEAST_TESTS: 1,
-    TUG_T: 20000, TUG_NUDGE_ROUNDS: 2, TUG_EXTRA_NUDGES: 2, TUG_CENTRE_PER: 7, TUG_RANGE: 6, TUG_MAX: 10, TUG_PER_STEP: 2,
-    CAULDRON_T: 15000, CAULDRON_ROUNDS: 4, CAULDRON_TARGET: 20, CAULDRON_START: 6, CAULDRON_ADD_MAX: 1, CAULDRON_PERFECT_SPARKS: 1, CAULDRON_STIR_DEFAULT_MAX: 14,
-    WARD_T: 20000, WARD_WAVES: 2, WARD_LIGHT: 6, WARD_MAX: 4, WARD_BASE: 2, WARD_HOLD: 4, WARD_CRAVEN: 3, WARD_VALIANT: 2, WARD_SPARK_LIGHT: 2, WARD_DEFAULT: 2,
-    RUNE_T: 15000, RUNE_ROUNDS: 4, RUNE_LOSER_SPARK: 1,
+    WAGER_DICE: 3, WAGER_T: 25000, WAGER_SCORES: [10, 6, 3],
+    MARKET_T: 50000, MARKET_BUDGET: 10, MARKET_LOTS_MIN: 2, MARKET_LOTS_MAX: 4, MARKET_GLOW_DIV: 2,
+    MIRRORS_T: 25000, MIRRORS_ROUNDS: 3, MIRRORS_MIN: 3, MIRRORS_MAX: 5, MIRROR3_SPARK_FROM: 5,
+    BEAST_T: 30000, BEAST_ROUNDS: 3, BEAST_SCORES: [9, 7, 5], BEAST_BOND: 2, BEAST_TESTS: 1, BEAST_TWO_FROM: 5,
+    TUG_T: 25000, TUG_NUDGE_ROUNDS: 2, TUG_EXTRA_NUDGES: 2, TUG_CENTRE_PER: 7, TUG_RANGE: 6, TUG_MAX: 10, TUG_PER_STEP: 2,
+    CAULDRON_T: 20000, CAULDRON_ROUNDS: 4, CAULDRON_TARGET: 20, CAULDRON_START: 6, CAULDRON_ADD_MAX: 1, CAULDRON_PERFECT_SPARKS: 1, CAULDRON_STIR_DEFAULT_MAX: 14,
+    WARD_T: 25000, WARD_WAVES: 2, WARD_LIGHT: 6, WARD_MAX: 4, WARD_BASE: { 2: 4, 3: 3, 4: 2, 5: 0, 6: -2 }, WARD_HOLD: 4, WARD_CRAVEN: 1, WARD_VALIANT: 2, WARD_SPARK_LIGHT: 2, WARD_DEFAULT: 2,
+    RUNE_T: 20000, RUNE_ROUNDS: 4, RUNE_LOSER_SPARK: 1,
     RUNE_PATTERNS: { pair: 3, twoPair: 7, run3: 6, three: 9, run4: 12, four: 15 },
     // creature (§9): thresholds on the TOTAL Bond of all players
-    GROWTH: { 2: [3, 6, 10], 3: [3, 7, 12], 4: [4, 9, 15], 5: [5, 11, 18], 6: [6, 13, 21] }, KEEPER_PRIDE: [0, 2, 4, 6],
+    GROWTH: { 2: [3, 6, 10], 3: [3, 7, 12], 4: [4, 9, 15], 5: [5, 11, 18], 6: [6, 13, 21] }, KEEPER_PRIDE: [0, 1, 2, 3],
     // dusk & finale (§10)
-    DUSK_START: 0, DUSK_PER_CHALLENGE: 1, DUSK_MAX: 15, HEART_PER_DIE: 5, RESOLVE_BASE: 4, GOLD_RESOLVE_MAX: 3,
+    DUSK_START: 0, DUSK_PER_CHALLENGE: 2, DUSK_MAX: 15, HEART_PER_DIE: 6, RESOLVE_BASE: 4, GOLD_RESOLVE_MAX: 3,
     UNDERDOG_STEP: 6, UNDERDOG_MAX: 2, LAST_LIGHT: 4, SHARD: 2, VALOR_DIV: 8, UNSPENT_WIN: 1, UNSPENT_LOSE: 1, TOLLS: 3,
     // villains & modifiers (§10.3, §11)
-    WARDEN_HEART_PER_DIE: 4.5, WARDEN_PASSAGES: 3, WARDEN_CROWD: 3, CROWN_DUSK: 1, CROWN_ASH: 1, GLOAM_DUSK: 1, MOTH_MIN: 2,
-    LONGNIGHT_TOLLS: 4, LONGNIGHT_RESOLVE: 1, LONGNIGHT_HEART_PER_DIE: 5.5, HARVEST_GREEN: 6, HARVEST_SATCHEL: 8,
+    WARDEN_HEART_PER_DIE: 5.5, WARDEN_PASSAGES: 3, WARDEN_CROWD: 3, CROWN_DUSK: 1, CROWN_ASH: 1, GLOAM_DUSK: 1, MOTH_MIN: 2,
+    LONGNIGHT_TOLLS: 4, LONGNIGHT_RESOLVE: 1, LONGNIGHT_HEART_PER_DIE: 6.5, HARVEST_GREEN: 6, HARVEST_SATCHEL: 8,
     EXAM_GILD_SPARKS: 1, THINWALL_USES: 3, THINWALL_OFFER: 2, RIVAL_BOUNTY: 2, RIVAL_DEFIANCE: 2, HATCH_LOWER: 2, HATCH_FAV_BOND: 3,
     // ambitions (§12)
-    AMB: { alchemist: 3, spellwright: 2, beastfriend: 6, champion: 2, steady: 3, shadowMiss: 1, gambler: 2, lightbringer: 2, collector: 5, daredevil: 3, bountyhunter: 2, nightowl: 30, dawnbringer: 3, dawnflareMax: 1 },
+    AMB: { alchemist: 2, spellwright: 2, beastfriend: 7, champion: 2, steady: 4, shadowMiss: 1, gambler: 1, lightbringer: 1, collector: 5, daredevil: 3, bountyhunter: 2, nightowl: 33, dawnbringer: 2, dawnflareMax: 1 },
+    AMB_LENGTH: {   // the same table for terms that are not 5 challenges long (by number of challenges)
+      1: { alchemist: 1, spellwright: 1, beastfriend: 3, champion: 1, steady: 1, collector: 3, daredevil: 1, bountyhunter: 1, shadowMiss: 0 },
+      2: { alchemist: 1, spellwright: 1, beastfriend: 4, champion: 1, steady: 2, collector: 4, daredevil: 2, bountyhunter: 1, shadowMiss: 0 },
+      3: { alchemist: 1, spellwright: 1, beastfriend: 5, champion: 1, steady: 2, collector: 4, daredevil: 2, bountyhunter: 1, shadowMiss: 0 },
+      4: { beastfriend: 6, steady: 3 },
+      6: { beastfriend: 8, daredevil: 4 },
+      7: { alchemist: 3, spellwright: 3, beastfriend: 9, champion: 3, steady: 5, shadowMiss: 3, daredevil: 4, bountyhunter: 3, dawnbringer: 3 }
+    },
     // creature numbers
-    TOAD_FULLMOON: 14, TOAD_SURGE_PLUS: 2, LARK_FINALE: 3, LARK_HEX_PLUS: 2, TOAD_RESOLVE: 1, TOAD_YOUNG_BONUS: 1, BRAMBLE_GROWN_HEX: 2, MOSS_ALONE_SPARK: 1,
+    TOAD_FULLMOON: 14, TOAD_SURGE_PLUS: 2, LARK_FINALE: 3, LARK_HEX_PLUS: 2, TOAD_RESOLVE: 0, TOAD_YOUNG_BONUS: 1, BRAMBLE_GROWN_HEX: 2, MOSS_ALONE_SPARK: 1,
     // the deck
     DECK_COPIES: { common: 2, uncommon: 1, rare: 1 },
     LOG_MAX: 4000
@@ -126,7 +134,7 @@
     },
     creatures: {
       bramblewump: { name: 'Bramblewump', fav: 'emberroot', text: 'A sulky, thorn-furred beast that sneezes sparks.', young: 'QUICK, once per challenge: reroll one of your dice.', grown: 'QUICK, once per challenge: one rival −2 to a roll total (a hex).', mighty: 'Gain 1 Spark at each challenge\'s start. Finale: your first Eclipse in each toll is rerolled free.' },
-      lanterntoad: { name: 'Lanterntoad', fav: 'starsalt', text: 'A pudding-round toad with a glowing throat.', young: 'QUICK, once per challenge: +1 to one roll total.', grown: 'Gain 1 Glow at each Workshop\'s start.', mighty: 'Each of your Surges adds +2. Finale: +1 Resolve, and your Full Moons count 14.' },
+      lanterntoad: { name: 'Lanterntoad', fav: 'starsalt', text: 'A pudding-round toad with a glowing throat.', young: 'QUICK, once per challenge: +1 to one roll total.', grown: 'Gain 1 Glow at each Workshop\'s start.', mighty: 'Each of your Surges adds +2. Finale: your Full Moons count 14.' },
       puddlewisp: { name: 'Puddlewisp', fav: 'dewcap', text: 'A giggling fountain spirit.', young: 'Gain 1 random ingredient at each Workshop\'s start.', grown: 'At a shared door you pick first, ignoring Priority order.', mighty: 'When brewing, one ingredient of a recipe may be any type. Finale: once, after a roll, reroll all your Moon dice free.' },
       thunderlark: { name: 'Thunderlark', fav: 'stormseed', text: 'A storm-feathered songbird.', young: 'Gain 1 Spark the first time you Surge in each challenge.', grown: 'QUICK, once per challenge: a free Starfall (base side).', mighty: 'Your hexes are 2 stronger. Finale: +3 damage in each toll you commit 1 or more dice.' },
       mosshorn: { name: 'Mosshorn', fav: 'moonmoss', text: 'A tiny stag with a garden on its antlers.', young: 'Gain 1 Spark whenever you are alone at a door or take a Passage.', grown: 'Gilding costs you 2 ingredients of any types.', mighty: 'PREPARED, once per challenge: a free Shroud (base side). Finale: your Eclipses count 0 but never halve your toll.' },
@@ -143,7 +151,7 @@
       harvest: { name: 'Harvest Moon', text: 'The Greenhouse shows 6 ingredients, and your satchel holds 8.' },
       exam: { name: 'Exam Week', text: 'Gilding costs 2 ingredients of any types, and every gild also gives 1 Spark.' },
       comet: { name: 'Comet Season', text: 'Wand-die Surges have no chain limit, and each Wand bonus die adds +1.' },
-      longnight: { name: 'The Long Night', text: 'The finale has 4 tolls, everyone gets +1 Resolve, and the Heart is 5.5 per die.' },
+      longnight: { name: 'The Long Night', text: 'The finale has 4 tolls, everyone gets +1 Resolve, and the Heart is 6.5 per Resolve die.' },
       open: { name: 'Open Corridors', text: 'Every Corridor shows one extra door.' },
       founders: { name: 'Founders\' Day', text: 'House crest powers can be used twice.' },
       thinwalls: { name: 'Thin Walls', text: 'Everyone has 3 Passage uses, and each Corridor shows you 2 Passages to choose from.' },
@@ -152,20 +160,20 @@
       hatchling: { name: 'Restless Hatchling', text: 'Every stage threshold is 2 lower, and the favourite gives +3 Bond.' }
     },
     ambitions: {
-      alchemist: { name: 'Alchemist', text: 'Brew 3 potions over the game.' },
+      alchemist: { name: 'Alchemist', text: 'Brew 2 potions over the game.' },
       spellwright: { name: 'Spellwright', text: 'End with 2 or more gold spells.' },
-      beastfriend: { name: 'Beastfriend', text: 'End with 6 or more Bond.' },
+      beastfriend: { name: 'Beastfriend', text: 'End with 7 or more Bond.' },
       champion: { name: 'Champion', text: 'Place 1st (ties count) in 2 or more challenges.' },
-      steady: { name: 'Steady Hand', text: 'Place in the top half in 3 or more challenges.' },
+      steady: { name: 'Steady Hand', text: 'Place in the top half in 4 or more challenges.' },
       comeback: { name: 'Comeback', text: 'Place last in a challenge and 1st in a later one.' },
       shadow: { name: 'Shadow-walker', text: 'Be alone at your door or take a Passage in 4 of the 5 Corridors.' },
-      gambler: { name: 'Gambler', text: 'Place 1st (ties count) in a challenge in which you spent 2 or more Sparks.' },
-      lightbringer: { name: 'Lightbringer', text: 'Deal the most damage (ties count) in 2 tolls of the finale.' },
+      gambler: { name: 'Gambler', text: 'Place 1st (ties count) in a challenge in which you spent a Spark.' },
+      lightbringer: { name: 'Lightbringer', text: 'Deal the most damage (ties count) in a toll of the finale.' },
       collector: { name: 'Collector', text: 'End any Workshop holding 5 different ingredient types.' },
       daredevil: { name: 'Daredevil', text: 'Surge 3 or more times (Wand Surges, bonus dice included, and finale Full Moons count).' },
       bountyhunter: { name: 'Bounty Hunter', text: 'Claim 2 or more Bounties.' },
-      nightowl: { name: 'Night Owl', text: 'Deal 30 or more damage in a single toll.' },
-      dawnbringer: { name: 'Dawnbringer', text: 'Lower Dusk by 3 or more yourself (Dawnflare counts at most 1).' }
+      nightowl: { name: 'Night Owl', text: 'Deal 33 or more damage in a single toll.' },
+      dawnbringer: { name: 'Dawnbringer', text: 'Lower Dusk by 2 or more yourself (Dawnflare counts at most 1).' }
     },
     doors: {
       library: { name: 'Library', lone: 'The shelf: take 2 of the spells shown.', shared: 'In Priority order, each takes 1; anyone left without gains 1 Spark.' },
@@ -217,7 +225,7 @@
     whispers: ['👍', '👎', '😂', '😱', '🤫', '🔥', '❤️', '🤔', '👀', '🙏', '😈', '✨'],
     forfeits: ['Speak only in questions until your next roll.', 'Compliment the player to your left in rhyme.', 'Narrate your next choice like a sports commentator.', 'Do your best wise-old-wizard voice until the next reveal.', 'Hum the school song (make one up) for five seconds.', 'Strike a heroic pose and hold it through the next reveal.', 'Thank the dice out loud, very politely.', 'Give the player to your right a grand new title.', 'Describe your lantern\'s glow in exactly three words.', 'Pretend your wand is a spoon for the next round.', 'Bow to the Bell Tower (any direction will do).', 'Announce your next lock-in with a dramatic “So be it!”.'],
     startOptions: [
-      { id: 'length', label: 'Term length', choices: [{ v: 'short', l: 'Short', s: '3 challenges · ~30 min' }, { v: 'standard', l: 'Standard', s: '5 challenges · ~45 min' }, { v: 'long', l: 'Long', s: '6 challenges · ~55 min' }], def: 'standard' },
+      { id: 'length', label: 'Term length', choices: [{ v: 'short', l: 'Short', s: '3 challenges · ~20 min' }, { v: 'standard', l: 'Standard', s: '5 challenges · ~30 min' }, { v: 'long', l: 'Long', s: '7 challenges · ~40 min' }], def: 'standard' },
       { id: 'pace', label: 'Choice timers', choices: [{ v: 'relaxed', l: 'Relaxed', s: '+50%' }, { v: 'normal', l: 'Normal' }, { v: 'brisk', l: 'Brisk', s: '−25%' }], def: 'normal' },
       { id: 'forfeits', label: 'Fizzle forfeits', choices: [{ v: false, l: 'Off' }, { v: true, l: 'On', s: 'silly dares' }], def: false }
     ],
@@ -375,12 +383,12 @@
     if (has(K.PACE, o.pace)) r.pace = o.pace;
     r.forfeits = !!o.forfeits;
     const c = o.challenges != null ? Math.floor(Number(o.challenges)) : null;
-    if (c != null && c >= 1 && c <= 6) r.challenges = c;
+    if (c != null && c >= 1 && c <= K.LENGTH_MAX) r.challenges = c;
     if (o.k && typeof o.k === 'object') r.k = o.k;
     if (o.villain && has(CONTENT.villains, o.villain)) r.villain = o.villain;
     if (o.creature && has(CONTENT.creatures, o.creature)) r.creature = o.creature;
     if (o.modifier && (o.modifier === 'none' || has(CONTENT.modifiers, o.modifier))) r.modifier = o.modifier;
-    if (Array.isArray(o.timetable) && o.timetable.length && o.timetable.length <= 6 && o.timetable.every(x => has(CONTENT.challenges, x))) r.timetable = o.timetable.slice();
+    if (Array.isArray(o.timetable) && o.timetable.length && o.timetable.length <= K.LENGTH_MAX && o.timetable.every(x => has(CONTENT.challenges, x))) r.timetable = o.timetable.slice();
     if (Array.isArray(o.houses)) r.houses = o.houses.slice(0, 6).map(x => has(CONTENT.houses, x) ? x : null);
     const rs = o.replaySeed != null ? o.replaySeed : (S && S.options && S.options.replaySeed);
     if (rs != null && isFinite(Number(rs))) r.replaySeed = Math.floor(Number(rs));
@@ -433,7 +441,7 @@
     g.villain = opts.villain || RS.pick(Object.keys(CONTENT.villains).filter(v => !(N === 2 && v === 'choir')));
     g.creature = opts.creature || RS.pick(Object.keys(CONTENT.creatures));
     g.modifier = opts.modifier === 'none' ? null : (opts.modifier || RS.pick(Object.keys(CONTENT.modifiers)));
-    g.timetable = opts.timetable ? opts.timetable.slice(0, 6) : makeTimetable(RS, g.nch);
+    g.timetable = opts.timetable ? opts.timetable.slice(0, k.LENGTH_MAX) : makeTimetable(RS, g.nch);
     g.nch = g.timetable.length;
     g.dusk = k.DUSK_START;
     g.deck = RS.shuffle(buildDeck(k));
@@ -527,7 +535,7 @@
     const real = g.dusk - before;
     if (pid && real < 0) { if (why === 'dawnflare') g.P[pid].st.flareDown += -real; else g.P[pid].st.duskDown += -real; }
     if (real && g.fin && !g.fin.over) { g.fin.heart += real * g.N; g.fin.heartMax += real * g.N; }
-    if (real || why) ev(S, 'dusk', { d: real, dusk: g.dusk, p: pid || null, why: why || null });
+    if (real || why) ev(S, 'dusk', { d: real, dusk: g.dusk, p: why === 'loft' ? null : pid || null, why: why === 'loft' ? 'passage' : why || null });
     return real;
   }
   function brightestOf(g) {
@@ -633,8 +641,9 @@
 
   /* ------------------------------------------------------------------ challenge framework */
   const WAIT = 'wait';
+  const wardBase = g => { const b = kOf(g).WARD_BASE; return typeof b === 'object' ? (b[g.N] || 0) : b; };
   const CH = {};                    // challenge modules (below)
-  const FORMS = ['flare', 'ward', 'trick'];
+  const PRIVATE_DICE = { wager: true };   // challenges whose personal dice stay secret until the Reveal
   /* animation timeline: each resolving action records when (server time) its reveal / roll / score / doors / strike
      should play on every phone, starting REVEAL_DELAY after the action so all phones animate together */
   function addLead(g, ms, kind) {
@@ -711,6 +720,8 @@
       return WAIT;
     },
     reveal(S, g, ch, R, C) {
+      releaseHeld(S, g, ch);
+      for (const pid of priority(g)) if (ch.rd.under[pid]) { g.P[pid].crest--; ev(S, 'crest', { p: pid, power: 'undertow' }); }
       processPrepared(S, g, ch, R);
       ch.rd.revealed = true;
       const show = {};
@@ -743,11 +754,12 @@
     talk(S, g, ch, R) { openStep(S, 'talk', g.order, kOf(g).T_TALK, takeLead(g)); return WAIT; }
   };
 
-  /* RULES §4: the Tweak window is skipped when no player has a Spark, a QUICK potion or an uncast QUICK spell (or a free QUICK power) */
+  /* RULES §4: the Tweak window is skipped when nobody could use it: no Spark with something to spend it on, no potion
+     (any potion, so that a skipped window never tells the table which potions you hold), no uncast QUICK spell or power */
   function canTweak(S, g, ch, pid) {
-    const P = g.P[pid], pp = ch.pp[pid];
-    if (P.sparks > 0) return true;
-    if (P.pots.some(x => CONTENT.potions[x.id].timing === 'Q')) return true;
+    const P = g.P[pid], pp = ch.pp[pid], C = CH[ch.id];
+    if (P.sparks > 0 && (ownRefs(g, ch, pid).some(r => r.spark) || (C.canHush && C.canHush(g, ch, pid)) || (C.sparkLight && C.sparkLight(g, ch, pid)))) return true;
+    if (P.pots.length) return true;
     if (pp.cast < pp.limit && !pp.noQuick && P.book.some(s => CONTENT.spells[s.id].timing === 'Q')) return true;
     if ((CREATURE_POWERS[g.creature] || []).some(c => c.timing === 'Q' && keeperAt(g, pid, c.stage) && !pp.used[c.power])) return true;
     if (P.house === 'emberwick' && P.crest > 0) return true;
@@ -827,14 +839,14 @@
   /* ---- PREPARED effects resolve at the Reveal, in Priority order (protections first, then hexes) */
   function spendCast(S, g, pid, e, c, ctx) {
     const P = g.P[pid];
-    if (e.kind === 'spell') { const s = P.book.find(x => x.uid === e.uid); if (s && !s.shown) s.shown = true; if (ctx && ctx.pp) ctx.pp.cast++; }
+    if (e.kind === 'spell') { const s = P.book.find(x => x.uid === e.uid); if (s && !s.shown) { if (ctx && ctx.held) ctx.held.show.push([pid, s.uid]); else s.shown = true; } if (ctx && ctx.pp) ctx.pp.cast++; }
     else if (e.kind === 'potion') { const i = P.pots.findIndex(x => x.uid === e.uid); if (i >= 0) P.pots.splice(i, 1); }
     else if (e.kind === 'creature') { if (ctx && ctx.pp) ctx.pp.used[e.id] = true; }
-    else if (e.kind === 'crest') { P.crest--; }
+    else if (e.kind === 'crest') { P.crest--; if (ctx && ctx.held) ctx.held.crest[pid] = (ctx.held.crest[pid] || 0) + 1; }
   }
-  function castEvent(S, g, pid, e, c, extra) {
+  function castEvent(S, g, pid, e, c, extra, vis) {
     const d = Object.assign({ p: pid, kind: e.kind, id: e.id, gold: !!e.gold, fx: e.fx, target: c.target || null, targets: c.targets || null }, extra || {});
-    return ev(S, 'cast', d);
+    return ev(S, 'cast', d, vis);
   }
   function processPrepared(S, g, ch, R) {
     const rd = ch.rd, order = priority(g), hexes = [];
@@ -865,21 +877,25 @@
     for (const { pid, e, c } of hexes) applyHexP(S, g, ch, pid, c.target, e);
     rd.peff = resolved;
   }
-  function guarded(g, ch, target) { return !!((ch.pp[target] && ch.pp[target].glim) || (ch.rd && ch.rd.shroud[target])); }
-  function hexFails(S, g, ch, caster, target, label) {
-    if (!guarded(g, ch, target)) return false;
-    const glim = ch.pp[target].glim;
-    if (glim) addSparks(g, target, 1);
-    ev(S, 'hex-fail', { p: caster, target, label, rebound: glim === 2 });
-    return glim === 2 ? 'rebound' : true;
+  /* the Wager's private QUICK effects become public at the Reveal */
+  function releaseHeld(S, g, ch) {
+    const h = ch.rd.held; if (!h) return;
+    for (const [pid, uid0] of h.show) { const s = g.P[pid].book.find(x => x.uid === uid0); if (s) s.shown = true; }
+    for (const [, d] of h.casts) ev(S, 'cast', d);
+    ch.rd.held = null;
   }
+  function guarded(g, ch, target) { return !!((ch.pp[target] && ch.pp[target].glim) || (ch.rd && ch.rd.shroud[target])); }
   /* RULES §4 hex cap: a protected target makes the hex fail (cap unused; gold Glimmerward rebounds it); otherwise the
      first hex on a player per challenge (per toll in the finale) lands, later ones fizzle and refund the caster 1 Spark */
-  function landHex(S, g, cap, caster, target, label, prot) {
+  function landHex(S, g, cap, caster, target, label, protFn) {
+    const prot = protFn ? protFn(target) : 0;
     if (prot) {
       if (prot === 1 || prot === 2) addSparks(g, target, 1);
       ev(S, 'hex-fail', { p: caster, target, label, rebound: prot === 2 });
-      if (prot !== 2 || cap[caster]) return null;
+      if (prot !== 2) return null;
+      const back = protFn(caster);                       // a rebound is a hex on its caster: their own protection stops it, and so does the cap
+      if (back) { if (back !== 3) addSparks(g, caster, 1); ev(S, 'hex-fail', { p: target, target: caster, label, rebound: false }); return null; }
+      if (cap[caster]) return null;
       cap[caster] = true; return caster;
     }
     if (cap[target]) { addSparks(g, caster, kOf(g).HEX_REFUND); ev(S, 'hex-fizzle', { p: caster, target, label }); return null; }
@@ -887,7 +903,7 @@
   }
   const protOf = (g, ch, t) => (ch.pp[t] && ch.pp[t].glim) || (ch.rd && ch.rd.shroud[t] ? 3 : 0);
   function applyHexP(S, g, ch, caster, target, e) {
-    const victim = landHex(S, g, ch.hexed, caster, target, e.id, protOf(g, ch, target));
+    const victim = landHex(S, g, ch.hexed, caster, target, e.id, q => protOf(g, ch, q));
     if (!victim) return;
     ch.pp[victim].noQuick = true;
     shush(S, g, victim, 2 * (g.ci + 1), caster);
@@ -943,7 +959,7 @@
     if (C.allowQ) { const r = C.allowQ(g, ch, pid, e, refs); if (r != null) return r; }
     const own = refs.length > 0;
     switch (e.fx) {
-      case 'reroll': case 'set': case 'steadfast': case 'swap': return own;
+      case 'reroll': case 'set': case 'steadfast': return own;
       case 'kindle': return refs.some(r => r.sides === 6);
       case 'starfall': return !!ch.rd.rolls[pid];
       case 'bonus': case 'hex': case 'hexAll': return true;
@@ -978,26 +994,10 @@
         });
         break;
       }
-      case 'swap': {
-        const list = Array.isArray(c0.swaps) ? c0.swaps : [];
-        if (!list.length || list.length > e.n) bad('Choose up to ' + e.n + ' swaps.');
-        r.swaps = list.map(s => {
-          const ref = String(s && s.ref), target = rivalParam(g, pid, s && s.target);
-          if (!byRef[ref]) bad('Swap one of your own dice.');
-          if (C.swapRefsOnly && (ref[0] !== 'u' || String(s && s.their)[0] !== 'u')) bad('Swap one of your runes with one of theirs.');
-          const theirs = ownRefs(g, ch, target);
-          const their = C.randomSwap ? null : String(s && s.their);
-          if (!C.randomSwap && !theirs.some(t => t.ref === their && t.sides === byRef[ref].sides)) bad('That rival has no such die.');
-          if (C.randomSwap && !theirs.length) bad('That rival has no dice.');
-          return { ref, target, their };
-        });
-        break;
-      }
       case 'hex': r.target = rivalParam(g, pid, c0.target); if (C.hexParams) Object.assign(r, C.hexParams(g, ch, pid, e, c0, r.target)); break;
       case 'bonus': if (C.bonusParams) Object.assign(r, C.bonusParams(g, ch, pid, e, c0)); break;
       case 'hexAll': case 'starfall': case 'steadfast': break;
     }
-    if (e.id === 'tanglevine' || e.id === 'thornwater' || e.id === 'chex') { /* target already set */ }
     return r;
   }
 
@@ -1009,17 +1009,20 @@
   }
   function resolveTweaks(S, g, ch, R, C) {
     const rd = ch.rd, order = priority(g), effs = [];
+    const held = PRIVATE_DICE[ch.id] && !rd.revealed ? (rd.held = rd.held || { show: [], crest: {}, casts: [] }) : null;
     for (const pid of order) {
       const t = rd.tw[pid]; if (!t) continue;
-      const P = g.P[pid], k = kOf(g);
+      const k = kOf(g);
       const cost = t.rerolls.length + (t.hush ? k.PANTRY_HUSH_COST : 0) + (t.sparks || 0);
       if (cost) { addSparks(g, pid, -cost); ch.pp[pid].spent += cost; }
-      if (t.rerolls.length) ev(S, 'spark-reroll', { p: pid, n: t.rerolls.length, refs: t.rerolls.slice() });
+      if (t.rerolls.length) ev(S, 'spark-reroll', Object.assign({ p: pid, n: t.rerolls.length }, held ? {} : { refs: t.rerolls.slice() }));
       for (const c of t.casts) {
         const e = effectOf(g, pid, c); if (!e) continue;
-        spendCast(S, g, pid, e, c, { pp: ch.pp[pid] });
+        const own = held && !e.hex;   // private dice: your own QUICK effects stay secret until the Reveal
+        spendCast(S, g, pid, e, c, { pp: ch.pp[pid], held: own ? held : null });
         effs.push({ pid, e, c });
-        castEvent(S, g, pid, e, c, { when: 'tweak' });
+        castEvent(S, g, pid, e, c, { when: 'tweak' }, own ? [pid] : null);
+        if (own) held.casts.push([pid, { p: pid, kind: e.kind, id: e.id, gold: !!e.gold, fx: e.fx, target: null, targets: null, when: 'tweak', late: true }]);
       }
     }
     // 1. rerolls: Sparks first, then spells, potions and creature powers (a die at most once per source)
@@ -1031,31 +1034,21 @@
     }
     // 2. set faces (Moonlatch, Kindle)
     for (const x of effs) if (x.e.fx === 'set' || x.e.fx === 'kindle') for (const s of x.c.sets) refSet(g, ch, x.pid, s.ref, s.face);
-    // 3. swaps
-    for (const x of effs) if (x.e.fx === 'swap') for (const s of x.c.swaps) {
-      const theirRefs = ownRefs(g, ch, s.target);
-      const their = C.randomSwap ? (theirRefs.length ? theirRefs[R.int(theirRefs.length)].ref : null) : s.their;
-      if (!their) continue;
-      const a = refGet(g, ch, x.pid, s.ref), b = refGet(g, ch, s.target, their);
-      if (a == null || b == null) continue;
-      refSet(g, ch, x.pid, s.ref, b); refSet(g, ch, s.target, their, a);
-      ev(S, 'swap', { p: x.pid, target: s.target, gave: a, got: b }, C.randomSwap ? [x.pid, s.target] : null);
-    }
-    // 4. Starfall, Steadfast, Tanglevine-gold surge block, then Surges
+    // 3. Starfall, Steadfast, Tanglevine-gold surge block, then Surges
     for (const x of effs) if (x.e.fx === 'starfall') { if (C.starfall) C.starfall(S, g, ch, x.pid, x.e.n, R); else { const r = rd.rolls[x.pid]; if (r) for (let i = 0; i < x.e.n; i++) r.extra.push(R.d(r.sides)); } }
     for (const x of effs) if (x.e.fx === 'steadfast') { if (C.steadfast) C.steadfast(S, g, ch, x.pid, x.e); else { const r = rd.rolls[x.pid]; if (r) r.sf = { faces: x.e.faces, to: x.e.to }; } }
-    const landed = [];   // hexes are decided now (Priority order, protections, hex cap) and applied at step 6
+    const landed = [];   // hexes are decided now (Priority order, protections, hex cap) and applied at step 5
     for (const x of effs) {
       if (x.e.fx !== 'hex' && x.e.fx !== 'hexAll') continue;
-      const targets = x.e.fx === 'hexAll' ? rivals(g, x.pid) : [x.c.target];
-      for (const t of targets) { const v = landHex(S, g, ch.hexed, x.pid, t, x.e.id, protOf(g, ch, t)); if (v) landed.push({ x, victim: v }); }
+      const targets = x.e.fx === 'hexAll' ? rivals(g, x.pid).filter(t => !C.hexable || C.hexable(g, ch, t)) : [x.c.target];
+      for (const t of targets) { const v = landHex(S, g, ch.hexed, x.pid, t, x.e.id, q => protOf(g, ch, q)); if (v) landed.push({ x, victim: v }); }
     }
     for (const l of landed) if (l.x.e.noSurge && rd.rolls[l.victim]) rd.rolls[l.victim].blockSurge = true;
     if (C.surges) C.surges(S, g, ch, R);
     else for (const pid of order) { const r = rd.rolls[pid]; if (r) { surgeRoll(g, pid, r, R); afterRoll(S, g, pid, r, R, ch.id); } }
-    // 5. bonuses to your own totals
+    // 4. bonuses to your own totals
     for (const x of effs) if (x.e.fx === 'bonus') bonusTo(S, g, ch, x.pid, x.e.n, x.c, C);
-    // 6. hexes in Priority order of the casters
+    // 5. hexes in Priority order of the casters
     for (const { x, victim } of landed) {
       const n = x.e.n + hexPlus(g, x.pid);
       hexTo(S, g, ch, x.pid, victim, n, x.c, C);
@@ -1110,7 +1103,7 @@
       const top = me.pos <= half;
       if (!top && !allTie) { row.spark = addSparks(g, pid, k.CONSOLE_SPARK); }
       if (me.end === N && !allTie) { row.ings = k.CONSOLE_INGS; task(g, pid, { t: 'ings', n: k.CONSOLE_INGS, src: 'consolation' }); }
-      if (me.pos === 1 && pp.spent >= k.AMB.gambler) P.st.gambler++;
+      if (me.pos === 1 && pp.spent >= ambK(g).gambler) P.st.gambler++;
       if (ch.brightest.some(b => pl[b].pos > me.pos)) { row.bounty = addGlow(g, pid, bounty, 'bounty'); P.st.bounties++; }
       if (ch.brightest.includes(pid) && me.pos === 1) row.defiance = addSparks(g, pid, defiance);
       if (pp.lowlight && !top && !C.glowOf) { row.lowlight = addGlow(g, pid, pp.lowlight.glow, 'spells'); if (pp.lowlight.sparks) addSparks(g, pid, pp.lowlight.sparks); }
@@ -1309,9 +1302,11 @@
     starfall(S, g, ch, pid, n, R) { let t = 0; for (let i = 0; i < n; i++) t += R.d(6); ch.pp[pid].adj += t; },
     bonus(S, g, ch, pid, n) { ch.pp[pid].adj += n; },
     hex(S, g, ch, c, t, n) { ch.pp[t].adj -= n; },
+    surges() {},   // no Surges; fizzles are counted once the dice are public
     peekInfo: (g, ch, x) => ({ dice: ch.rd.rolls[x].dice.slice(), sf: ch.rd.rolls[x].sf }),
-    resolve(S, g, ch) {
+    resolve(S, g, ch, R) {
       const k = kOf(g), rd = ch.rd; let actual = 0;
+      for (const p of g.order) afterRoll(S, g, p, rd.rolls[p], R, 'wager');
       for (const p of g.order) actual += CH.wager.stars(rd.rolls[p]);
       const sc = {};
       for (const p of g.order) { const off = Math.abs(rd.ch[p].guess - actual); sc[p] = off < k.WAGER_SCORES.length ? k.WAGER_SCORES[off] : 0; ch.data.score[p] = sc[p]; }
@@ -1428,6 +1423,7 @@
       else { if (ch.round >= k.BEAST_ROUNDS) bad('In the last round you must guess.'); r.sniff = true; }
       if (c.test != null && c.test !== '') {
         const ing = String(c.test);
+        if (ch.round >= k.BEAST_ROUNDS) bad('Round ' + k.BEAST_ROUNDS + ' is for guessing only: a Test would come too late.');
         if (ch.data.tested[pid] >= k.BEAST_TESTS) bad('You have used your Test.');
         if (!g.P[pid].ings.includes(ing)) bad('You do not have that ingredient to Test.');
         r.test = ing;
@@ -1463,7 +1459,7 @@
         const c = rd.ch[p]; if (!c) continue;
         if (c.guess) { d.guess[p] = c.guess; d.gRound[p] = ch.round; d.out[p] = true; continue; }
         const t = rollTotal(rd.rolls[p]);
-        const n = t <= 3 ? 1 : 2;
+        const n = t < kOf(g).BEAST_TWO_FROM ? 1 : 2;
         if (t >= 6) addSparks(g, p, 1);
         const learned = [];
         for (let i = 0; i < n; i++) {
@@ -1556,12 +1552,12 @@
         }
         for (const x of effs) {
           if (!x.c.moves) continue;
-          let failed = false;
+          const blocked = {};
           for (const m of x.c.moves) {
-            if (m.owner !== x.pid && guarded(g, ch, m.owner)) { failed = m.owner; continue; }
+            if (m.owner !== x.pid && guarded(g, ch, m.owner)) { blocked[m.owner] = (blocked[m.owner] || 0) + 1; continue; }
             clampDie(m.owner, m.die, m.dir); moves.push({ p: x.pid, owner: m.owner, die: m.die, dir: m.dir, spell: x.e.id });
           }
-          if (failed) hexFails(S, g, ch, x.pid, failed, x.e.id);
+          for (const t in blocked) ev(S, 'nudge-blocked', { p: x.pid, target: t, n: blocked[t] });   // RULES §6.8: these nudges are not hexes, so no Spark for the Glimmerward
         }
         d.sky = sum(g.order.map(p => sum(d.dice[p])));
         ev(S, 'tug-nudge', { round: ch.round - 1, moves, dice: JSON.parse(JSON.stringify(d.dice)), sky: d.sky });
@@ -1597,6 +1593,7 @@
       bad('Stir, Add or Settle?');
     },
     dflt: (g, ch, pid) => ({ act: ch.data.heat[pid] <= kOf(g).CAULDRON_STIR_DEFAULT_MAX ? 'stir' : 'settle' }),
+    hexable: (g, ch, t) => CH.cauldron.acted(ch, t),   // RULES §6.9: heat can only be added to a rival who Stirred or Added
     acted: (ch, p) => !!(ch.rd.ch[p] && (ch.rd.ch[p].act === 'stir' || ch.rd.ch[p].act === 'add')),
     roll(S, g, ch, R) {
       const d = ch.data, rd = ch.rd; let any = false;
@@ -1647,7 +1644,7 @@
     }
   };
 
-  /* 6.10 The Warding: Strength (N−1)d6 + WARD_BASE, hold +4, Craven −3, Valiant +2 */
+  /* 6.10 The Warding: Strength (N−1)d6 + WARD_BASE[N], hold +4, Craven −1, Valiant +2 */
   CH.warding = {
     timer: 'WARD_T', ownAdj: true,
     init(S, g, ch) { const k = kOf(g); ch.data = { light: {}, pts: zeroMap(g), total: zeroMap(g), waves: [] }; for (const p of g.order) ch.data.light[p] = k.WARD_LIGHT; ev(S, 'warding', { villain: g.villain, light: k.WARD_LIGHT }); },
@@ -1660,8 +1657,8 @@
       const rd = ch.rd, d = ch.data, k = kOf(g); rd.commit = {};
       for (const p of g.order) { const c = Math.min(rd.ch[p].light, d.light[p]); d.light[p] -= c; rd.commit[p] = c; }
       rd.strength = []; for (let i = 0; i < Math.max(1, g.N - 1); i++) rd.strength.push(R.d(6));
-      rd.strengthBase = k.WARD_BASE;
-      ev(S, 'ward-roll', { wave: ch.round, commit: Object.assign({}, rd.commit), strength: rd.strength.slice(), base: k.WARD_BASE, total: sum(rd.strength) + k.WARD_BASE });
+      rd.strengthBase = wardBase(g);
+      ev(S, 'ward-roll', { wave: ch.round, commit: Object.assign({}, rd.commit), strength: rd.strength.slice(), base: rd.strengthBase, total: sum(rd.strength) + rd.strengthBase });
     },
     refs: () => [],
     sparkLight: () => true,
@@ -1841,7 +1838,7 @@
         const s = st.sub[pid];
         rd.ch[pid] = s.choice; rd.casts[pid] = s.casts;
         if (s.alt) rd.alt[pid] = s.alt;
-        if (s.undertow) { rd.under[pid] = true; g.P[pid].crest--; ev(S, 'crest', { p: pid, power: 'undertow' }); }
+        if (s.undertow) { rd.under[pid] = true; }   // spent and announced at the Reveal
       }
       if (CH[ch.id].afterChoose) CH[ch.id].afterChoose(S, g, ch, R);
       chAdvance(S, R);
@@ -1863,7 +1860,7 @@
       if (S.phase === 'finale') { for (const pid of st.who) { const s = st.sub[pid]; if (s.dice != null && s.dice !== g.fin.rd.commit[pid]) { g.fin.rd.commit[pid] = s.dice; g.fin.rd.changed = (g.fin.rd.changed || []).concat([pid]); } } return finAdvance(S, R); }
       const ch = g.ch, changed = [];
       for (const pid of st.who) { const s = st.sub[pid]; if (s.choice) { ch.rd.ch[pid] = s.choice; changed.push(pid); } if (s.alt) ch.rd.alt[pid] = s.alt; }
-      if (changed.length) ev(S, 'peek-change', { who: changed }, changed);
+      for (const pid of changed) ev(S, 'peek-change', { who: [pid] }, [pid]);
       chAdvance(S, R);
     }
   };
@@ -1924,7 +1921,8 @@
     close(S, R, st) {
       const g = S.g, eaten = [];
       for (const pid of st.who) { const P = g.P[pid]; const i = P.pots.findIndex(x => x.uid === st.sub[pid].potion); if (i >= 0) { const pot = P.pots.splice(i, 1)[0]; eaten.push({ p: pid, id: pot.id }); } }
-      ev(S, 'moth-eats', { who: eaten.map(x => x.p), ids: eaten.map(x => x.id) });
+      ev(S, 'moth-eats', { who: eaten.map(x => x.p), n: eaten.length });
+      for (const x of eaten) ev(S, 'moth-ate', { p: x.p, id: x.id }, [x.p]);
       changeDusk(S, g, eaten.length, null, 'moth');
       corridorEnd(S, R);
     }
@@ -1976,19 +1974,27 @@
     dflt(S, pid, R) { return botLoot(S, S.g, pid, POL.default, R); },
     safe(S, pid) { return { picks: (S.g.loot[pid] || []).map(() => null), drop: [] }; },
     close(S, R, st) {
-      const g = S.g, order = priority(g);
+      const g = S.g, order = priority(g), drops = {};
+      for (const pid of st.who) drops[pid] = st.sub[pid].drop.slice();
+      const makeRoom = pid => {   // a new spell needs a free slot, or one of the spells its owner offered to drop
+        const P = g.P[pid];
+        if (P.book.length < bookCap(g)) return true;
+        while (drops[pid] && drops[pid].length) {
+          const u = drops[pid].shift(), i = P.book.findIndex(s => s.uid === u);
+          if (i >= 0) { returnSpell(g, R, P.book[i].id); P.book.splice(i, 1); ev(S, 'drop-spell', { p: pid }); return true; }
+        }
+        return false;
+      };
       for (const pid of order) {
         if (!st.who.includes(pid)) continue;
         const P = g.P[pid], sub = st.sub[pid], tasks = g.loot[pid] || [];
-        for (const u of sub.drop) { const i = P.book.findIndex(s => s.uid === u); if (i >= 0) { returnSpell(g, R, P.book[i].id); P.book.splice(i, 1); ev(S, 'drop-spell', { p: pid }); } }
-        let room = Math.max(bookCap(g) - P.book.length, sub.drop.length);
         tasks.forEach((t, i) => {
           const a = sub.picks[i];
           if (t.t === 'take') {
             const got = [];
-            t.from.forEach((id, j) => { if (a && a.includes(j) && room > 0) { addSpell(g, pid, id, t.gold); got.push(id); room--; } else returnSpell(g, R, id); });
-            ev(S, 'take-spells', { p: pid, n: got.length, src: t.src || null }); if (got.length) ev(S, 'gain-spells', { p: pid, ids: got, gold: !!t.gold }, [pid]);
-          } else if (t.t === 'ings') { const l = Array.isArray(a) && a.length === t.n ? a : randIngs(R, t.n); addIngs(g, pid, l); ev(S, 'gain-ings', { p: pid, n: l.length, src: t.src || null }); ev(S, 'gain-ings-private', { p: pid, ings: l.slice() }, [pid]); }
+            t.from.forEach((id, j) => { if (a && a.includes(j) && makeRoom(pid)) { addSpell(g, pid, id, t.gold); got.push(id); } else returnSpell(g, R, id); });
+            ev(S, 'take-spells', { p: pid, n: got.length, src: pubSrc(t.src) }); if (got.length) ev(S, 'gain-spells', { p: pid, ids: got, gold: !!t.gold }, [pid]);
+          } else if (t.t === 'ings') { const l = Array.isArray(a) && a.length === t.n ? a : randIngs(R, t.n); addIngs(g, pid, l); ev(S, 'gain-ings', { p: pid, n: l.length, src: pubSrc(t.src) }); ev(S, 'gain-ings-private', { p: pid, ings: l.slice() }, [pid]); }
           else if (t.t === 'gild') { for (const u of (a || [])) { const s0 = P.book.find(x => x.uid === u); if (s0 && !s0.gold) gildSpell(S, g, pid, s0, t.src || 'gift'); } }
         });
       }
@@ -1999,19 +2005,18 @@
         if (pw) ord = [pw].concat(ord.filter(p => p !== pw));
         const res = {};
         for (const pid of ord) {
-          const P = g.P[pid], ti = rk.group.indexOf(pid), sub = st.sub[pid];
+          const sub = st.sub[pid];
           const tIdx = (g.loot[pid] || []).findIndex(t => t.t === 'rank' && t.door === door);
           const pref = sub && tIdx >= 0 ? sub.picks[tIdx] || [] : [];
-          let got = -1;
-          for (const j of pref) if (!taken[j]) { if (door === 'library' && P.book.length >= bookCap(g)) break; got = j; break; }
-          if (got < 0 && taken.every(x => x)) {
+          let got = pref.find(j => !taken[j]);
+          if (got == null) { const i = taken.indexOf(false); got = i >= 0 ? i : -1; }   // "each takes 1": your ranking ran out, so the first one left
+          if (got >= 0 && door === 'library' && !makeRoom(pid)) got = -1;               // a full book with nothing offered to drop: declined
+          if (got < 0) {   // anyone left without one gains 1 Spark
             addSparks(g, pid, door === 'library' ? kOf(g).LIB_SHARED_MISS_SPARK : kOf(g).GREEN_SHARED_MISS_SPARK);
             res[pid] = null; continue;
           }
-          if (got < 0) { res[pid] = null; continue; }
           taken[got] = true; res[pid] = got;
           if (door === 'library') { addSpell(g, pid, items[got], false); ev(S, 'gain-spells', { p: pid, ids: [items[got]] }, [pid]); } else { addIngs(g, pid, [items[got]]); ev(S, 'gain-ings-private', { p: pid, ings: [items[got]] }, [pid]); }
-          void ti;
         }
         if (door === 'library') items.forEach((id, j) => { if (!taken[j]) returnSpell(g, R, id); });
         ev(S, 'shared-picks', { door, got: Object.fromEntries(Object.keys(res).map(p => [p, res[p] == null ? null : (door === 'greenhouse' ? items[res[p]] : true)])) });
@@ -2023,11 +2028,13 @@
   };
   /* gilding (RULES v2 §5, §7): the Workshop Gild costs 3 ingredients of different types (2 of any type for the Mosshorn
      Grown Keeper or in Exam Week); doors, passages and lots gild for free. Exam Week: every gild also gives 1 Spark. */
+  const PASSAGE_SRC = { stacks: 1, cellar: 1, classroom: 1 };   // which Passage you took is yours to tell (RULES §5)
+  const pubSrc = src => !src ? null : PASSAGE_SRC[src] ? 'passage' : src;
   const gildCheap = (g, pid) => g.modifier === 'exam' || (keeperAt(g, pid, 2) && g.creature === 'mosshorn');
   function gildSpell(S, g, pid, s, src) {
     s.gold = true; g.P[pid].st.gilded++;
     if (g.modifier === 'exam') addSparks(g, pid, kOf(g).EXAM_GILD_SPARKS);
-    ev(S, 'gild', { p: pid, id: s.shown ? s.id : null, src: src || null, gold: g.P[pid].book.filter(x => x.gold).length });
+    ev(S, 'gild', { p: pid, id: s.shown ? s.id : null, src: pubSrc(src), gold: g.P[pid].book.filter(x => x.gold).length });
   }
 
   /* ------------------------------------------------------------------ lots */
@@ -2137,8 +2144,9 @@
   function grantSharedOne(S, g, pid, door, R) {   // Tailwind: one other door's shared reward, drawn fresh
     const k = kOf(g);
     switch (door) {
-      case 'library': task(g, pid, { t: 'take', from: drawN(g, R, 1), n: 1, src: 'tailwind' }); break;
-      case 'greenhouse': case 'apothecary': addIngs(g, pid, randIngs(R, 1)); break;
+      case 'library': task(g, pid, { t: 'take', from: drawN(g, R, k.SHELF[g.N] || 3), n: 1, src: 'tailwind' }); break;   // "each takes 1" from a shelf
+      case 'greenhouse': task(g, pid, { t: 'ings', n: 1, src: 'tailwind' }); break;
+      case 'apothecary': addIngs(g, pid, randIngs(R, 1)); break;
       case 'study': addSparks(g, pid, k.STUDY_SHARED_SPARKS); break;
       case 'well': addSparks(g, pid, k.WELL_SHARED); break;
       case 'trophy': addGlow(g, pid, k.TROPHY_SHARED, 'doors'); break;
@@ -2235,7 +2243,7 @@
         if (root) { P.crest--; ev(S, 'crest', { p: pid, power: 'rootcraft' }); }
         const made = addPotion(g, pid, id); P.st.brewed++;
         let first = false; if (!g.firstBrew[id]) { g.firstBrew[id] = { p: pid, cor: g.ci + 1 }; first = true; }
-        ev(S, 'brew', { p: pid, first: first ? id : null }); ev(S, 'brew-private', { p: pid, id, uid: made.uid }, [pid]);
+        ev(S, 'brew', { p: pid }); ev(S, 'brew-private', { p: pid, id, uid: made.uid, first }, [pid]);   // potion names are hidden: "first of the term" is told to the brewer and in the Chronicle
         return;
       }
       case 'gild': {
@@ -2305,11 +2313,11 @@
   function enforceCaps(S, g, R) {
     for (const pid of g.order) {
       const P = g.P[pid];
-      while (P.ings.length > satchelCap(g)) { let wi = 0, wv = 1e9; P.ings.forEach((x, i) => { const v = ingValue(g, pid, x); if (v < wv) { wv = v; wi = i; } }); P.ings.splice(wi, 1); ev(S, 'cap-discard', { p: pid, what: 'ingredient' }); }
-      while (P.pots.length > potionCap(g)) { P.pots.splice(0, 1); ev(S, 'cap-discard', { p: pid, what: 'potion' }); }
+      while (P.ings.length > satchelCap(g)) { let wi = 0, wv = 1e9; const dup = P.ings.some(x => countOf(P.ings, x) > 1); P.ings.forEach((x, i) => { if (dup && countOf(P.ings, x) < 2) return; const v = ingValue(g, pid, x); if (v < wv) { wv = v; wi = i; } }); P.ings.splice(wi, 1); ev(S, 'cap-discard', { p: pid, what: 'ingredient' }); }
+      while (P.pots.length > potionCap(g)) { let wi = 0; P.pots.forEach((x, i) => { if ((POTION_V[x.id] || 3) < (POTION_V[P.pots[wi].id] || 3)) wi = i; }); P.pots.splice(wi, 1); ev(S, 'cap-discard', { p: pid, what: 'potion' }); }
       while (P.book.length > bookCap(g)) { let wi = 0, wv = 1e9; P.book.forEach((s, i) => { const v = (s.gold ? 3 : 0) + (CONTENT.spells[s.id].rarity === 'rare' ? 2 : 0); if (v < wv) { wv = v; wi = i; } }); returnSpell(g, R, P.book[wi].id); P.book.splice(wi, 1); ev(S, 'cap-discard', { p: pid, what: 'spell' }); }
       clampSparks(g, pid);
-      if (new Set(P.ings).size >= kOf(g).AMB.collector) P.st.collector = true;
+      if (new Set(P.ings).size >= ambK(g).collector) P.st.collector = true;
     }
   }
   function workshopEnd(S, R) {
@@ -2425,7 +2433,7 @@
       rd.stage = 'reveal';
       const watchers = [], info = {};
       for (const pid of g.order) {
-        const t = watchTargets(g, pid, rd.casts[pid]); if (!t.length) continue;
+        const t = [].concat(...rd.casts[pid].filter(c => (effectOf(g, pid, c) || {}).fx === 'watch').map(c => c.targets || [])); if (!t.length) continue;   // RULES §8: Owlsight sees ONE rival's commitment
         watchers.push(pid); info[pid] = {}; for (const x of t) info[pid][x] = { dice: rd.commit[x] };
       }
       if (watchers.length) { rd.info = info; openStep(S, 'peek', watchers, k.T_REACT, 0, { info }); return; }
@@ -2443,7 +2451,7 @@
   function finCanTweak(g, pid) {
     const P = g.P[pid], fin = g.fin;
     if (P.sparks > 0 && fin.rd.rolls[pid]) return true;
-    if (P.pots.some(x => CONTENT.potions[x.id].timing === 'Q')) return true;
+    if (P.pots.length) return true;
     if (!fin.rd.requiem.includes(pid) && P.book.some(s => CONTENT.spells[s.id].timing === 'Q' && (fin.used[pid][s.uid] || 0) < (keeperAt(g, pid, 3) && g.creature === 'quillsquid' ? 2 : 1))) return true;
     if (keeperAt(g, pid, 3) && g.creature === 'puddlewisp' && !fin.puddle[pid] && fin.rd.rolls[pid]) return true;
     return false;
@@ -2455,7 +2463,7 @@
       if (e.fx === 'glow') addGlow(g, pid, e.n, 'potions');
       castEvent(S, g, pid, e, c, { when: 'commit' });
     }
-    for (const { pid, e, c } of all) if (e.fx === 'hush') { const v = landHex(S, g, rd.hexed, pid, c.target, e.id, 0); if (v) { rd.hushed[v] = true; ev(S, 'hex', { p: pid, target: v, n: 0, id: e.id }); } }
+    for (const { pid, e, c } of all) if (e.fx === 'hush') { const v = landHex(S, g, rd.hexed, pid, c.target, e.id, null); if (v) { rd.hushed[v] = true; ev(S, 'hex', { p: pid, target: v, n: 0, id: e.id }); } }
     for (const pid of g.order) rd.commit[pid] = Math.min(rd.commit[pid], fin.res[pid]);
     const cm = g.order.map(p => rd.commit[p]);
     if (g.villain === 'moth' && Math.min(...cm) !== Math.max(...cm)) {
@@ -2465,7 +2473,7 @@
     if (g.villain === 'gloam') { const mx = Math.max(...cm); if (mx >= 1) rd.hunted = g.order.filter(p => rd.commit[p] === mx); }
     rd.revealed = true;
     rd.revealAt = (g.now || 0) + K.REVEAL_DELAY + (g.lead_ms || 0);
-    ev(S, 'commit', { n: fin.toll, commit: Object.assign({}, rd.commit), swarm: rd.swarm.slice(), hunted: rd.hunted.slice(), casts: Object.fromEntries(g.order.map(p => [p, rd.casts[p].map(c => { const e = effectOf(g, p, c) || {}; return { src: c.src, id: e.id || null }; })])) });
+    ev(S, 'commit', { n: fin.toll, commit: Object.assign({}, rd.commit), swarm: rd.swarm.slice(), hunted: rd.hunted.slice(), casts: Object.fromEntries(g.order.map(p => [p, all.filter(x => x.pid === p).map(x => ({ src: x.c.src, id: x.e.id }))])) });
     addLead(g, k.A_REVEAL, 'reveal');
   }
   function finSpend(S, g, pid, e) {
@@ -2507,7 +2515,7 @@
     for (const x of effs) {
       if (x.e.fx !== 'hex' && x.e.fx !== 'hexAll') continue;
       const targets = x.e.fx === 'hexAll' ? rivals(g, x.pid) : [x.c.target];
-      for (const t of targets) { const v = landHex(S, g, rd.hexed, x.pid, t, x.e.id, 0); if (v) landed.push({ x, victim: v }); }
+      for (const t of targets) { const v = landHex(S, g, rd.hexed, x.pid, t, x.e.id, null); if (v) landed.push({ x, victim: v }); }
     }
     for (const l of landed) if (l.x.e.noSurge && rd.rolls[l.victim]) rd.rolls[l.victim].blockSurge = true;
     const dmg = {}, raw = {};
@@ -2574,9 +2582,17 @@
   }
 
   /* ------------------------------------------------------------------ the Reckoning */
+  /* the Ambition numbers for this term's length, and the card text with those numbers in it */
+  function ambK(g) { const k = kOf(g), x = k.AMB_LENGTH[g.nch]; return x ? Object.assign({}, k.AMB, x) : k.AMB; }
+  function ambText(g, id) {
+    const base = CONTENT.ambitions[id].text, a = K.AMB, b = ambK(g);
+    if (id === 'shadow') return base.replace(/\d+ of the \d+ Corridors/, Math.max(1, g.nch - b.shadowMiss) + ' of the ' + g.nch + ' Corridors');
+    if (a[id] == null || a[id] === b[id]) return base;
+    return base.replace(new RegExp('(^|[^0-9])' + a[id] + '(?![0-9])'), (m, p) => p + b[id]).replace(/\b1 potions\b/, '1 potion').replace(/\b1 or more gold spells/, 'a gold spell').replace(/in 1 or more challenges/, 'in a challenge').replace(/\b1 or more Bounties/, 'a Bounty');
+  }
   function ambitionMet(g, pid, id) { const pr = ambitionProgress(g, pid, id); return pr.have >= pr.need; }
   function ambitionProgress(g, pid, id) {
-    const P = g.P[pid], st = P.st, A = kOf(g).AMB;
+    const P = g.P[pid], st = P.st, A = ambK(g);
     switch (id) {
       case 'alchemist': return { have: st.brewed, need: A.alchemist };
       case 'spellwright': return { have: P.book.filter(s => s.gold).length, need: A.spellwright };
@@ -2701,6 +2717,7 @@
   const STALE = { stale: true };
   const LOBBY_KINDS = ['join', 'leave', 'rename', 'avatar', 'kick', 'start', 'rematch', 'tap', 'pause', 'pace'];
   const SYSTEM_ONLY = ['bot', 'timeout'];
+  const UNTIMED = { brief: 1, term: 1, talk: 1 };   // steps with nothing to choose, only a Ready light
   function closeStep(S, R, timedOut) {
     const st = S.step, H = STEP[st.type];
     st.auto = {};
@@ -2710,7 +2727,9 @@
         if (H.safe) { try { S.step = st; d = H.validate(S, pid, Object.assign({}, d), R); } catch (e) { d = H.safe(S, pid, R); } }
         st.sub[pid] = d;
       }
-      st.done[pid] = true; st.auto[pid] = true; if (timedOut && S.g && S.g.P[pid]) S.g.P[pid].missed++;
+      st.done[pid] = true; st.auto[pid] = true;
+      // RULES §4 Ghost: only a missed CHOICE counts. Reading a brief to the end, or crafting without tapping Ready, does not.
+      if (timedOut && S.g && S.g.P[pid] && !UNTIMED[st.type] && !(H.multi && S.g.cor && S.g.cor.acts[pid])) S.g.P[pid].missed++;
     }
     S.step = null;
     S.prevStep = { id: st.id, type: st.type, auto: Object.keys(st.auto) };
@@ -2795,7 +2814,8 @@
     if (a.kind === 'bot') {
       const p = a.payload || {}, inner = p.action || {};
       if (!p.for || !S.players.some(x => x.id === p.for) || !inner.kind || SYSTEM_ONLY.includes(inner.kind) || LOBBY_KINDS.includes(inner.kind)) throw STALE;
-      try { dispatch(S, { seq: a.seq, player: p.for, kind: inner.kind, payload: inner.payload || {}, entropy: a.entropy, at: a.at }, R); }
+      const GP = S.g && S.g.P[p.for], missed = GP ? GP.missed : 0;
+      try { dispatch(S, { seq: a.seq, player: p.for, kind: inner.kind, payload: inner.payload || {}, entropy: a.entropy, at: a.at }, R); if (GP) GP.missed = Math.max(GP.missed, missed); }   // only the player's own move ends the Ghost
       catch (e) { if (e instanceof RuleError) throw STALE; throw e; }
       return;
     }
@@ -2820,7 +2840,6 @@
 
   /* ------------------------------------------------------------------ view (redacted state for one phone) */
   const SECRET_DATA = { beast: ['craving', 'guess', 'known', 'knows'], tug: ['target'] };
-  const PRIVATE_DICE = { wager: true };
   function pubSpells(P, all) { return P.book.map(s => all || s.shown ? { uid: s.uid, id: s.id, gold: s.gold, shown: s.shown } : { uid: s.uid, id: null, gold: s.gold, shown: false }); }
   function view(S, pid) {
     if (!S) return null;
@@ -2845,9 +2864,9 @@
       Object.assign(pv, {
         glow: P.glow, sparks: P.sparks, bond: P.bond, ings: P.ings.length, pots: P.pots.length,
         spells: { n: P.book.length, gold: P.book.filter(s => s.gold).length, list: pubSpells(P, over || pv.id === pid) },
-        passes: P.passes, house: P.house, crest: P.crest, ash: P.ash, shushed: shushed(g, pv.id), whispersLeft: shushed(g, pv.id) ? Math.max(0, k.SHUSH_WHISPERS - P.whispers) : null,
+        passes: P.passes, house: P.house, crest: P.crest + (pv.id !== pid && g.ch && g.ch.rd && g.ch.rd.held ? g.ch.rd.held.crest[pv.id] || 0 : 0), ash: P.ash, shushed: shushed(g, pv.id), whispersLeft: shushed(g, pv.id) ? Math.max(0, k.SHUSH_WHISPERS - P.whispers) : null,
         gloamward: gloamed(g, pv.id), keeper: g.keeper === pv.id, brightest: (g.ch ? g.ch.brightest : live).includes(pv.id), missed: P.missed,
-        locked: !!(st && st.who.includes(pv.id) && st.done[pv.id]), waiting: !!(st && st.who.includes(pv.id) && !st.done[pv.id]),
+        locked: !!(st && st.who.includes(pv.id) && st.done[pv.id] && (st.type !== 'peek' || pv.id === pid)), waiting: !!(st && st.who.includes(pv.id) && !st.done[pv.id] && (st.type !== 'peek' || pv.id === pid)),
         resolve: g.fin ? g.fin.res[pv.id] : null, finDmg: g.fin ? g.fin.dmg[pv.id] : null, firsts: P.st.firsts
       });
       if (over) { pv.ambition = P.amb; pv.ings = P.ings.slice(); pv.potions = P.pots.map(x => x.id); pv.by = Object.assign({}, P.glowBy); }
@@ -2857,14 +2876,16 @@
       v.you = {
         id: pid, glow: P.glow, sparks: P.sparks, bond: P.bond, ings: P.ings.slice(), potions: P.pots.map(x => ({ uid: x.uid, id: x.id })),
         spells: P.book.map(s => ({ uid: s.uid, id: s.id, gold: s.gold, shown: s.shown })), passes: P.passes, house: P.house, crest: P.crest, ash: P.ash,
-        ambition: P.amb ? Object.assign({ id: P.amb }, ambitionProgress(g, pid, P.amb)) : null,
+        ambition: P.amb ? Object.assign({ id: P.amb, text: ambText(g, P.amb) }, ambitionProgress(g, pid, P.amb)) : null, ambOfferText: P.ambOffer.map(a => ambText(g, a)),
         houseOffer: P.houseOffer.slice(), draftOffer: P.draftOffer.map(s => ({ uid: s.uid, id: s.id })), ambOffer: P.ambOffer.slice(),
         intel: clone(P.intel), shushed: shushed(g, pid), gloamward: gloamed(g, pid), by: Object.assign({}, P.glowBy), stats: clone(P.st),
         gild: gildCheap(g, pid) ? { n: k.GILD_COST_CHEAP, different: false } : { n: k.GILD_COST, different: true },
         caps: { sparks: k.SPARK_CAP, satchel: satchelCap(g), potions: potionCap(g), book: bookCap(g) }
       };
     }
-    v.step = st ? { id: st.id, type: st.type, opensAt: st.opensAt, deadline: st.deadline, who: st.who.slice(), done: st.who.filter(p => st.done[p]), mine: st.sub[pid] && st.type !== 'workshop' ? clone(st.sub[pid]) : null, waiting: pending(S, pid), info: st.info && st.info[pid] ? clone(st.info[pid]) : null, options: st.options || null, ctx: st.ctx || null } : null;
+    const anon = !!st && st.type === 'peek' && !over;   // RULES §4: the others only learn that "someone is taking a second look"
+    const seen = anon ? st.who.filter(p => p === pid) : st ? st.who : [];
+    v.step = st ? { id: st.id, type: st.type, anon, opensAt: st.opensAt, deadline: st.deadline, who: seen.slice(), done: seen.filter(p => st.done[p]), mine: st.sub[pid] && st.type !== 'workshop' ? clone(st.sub[pid]) : null, waiting: pending(S, pid), info: st.info && st.info[pid] ? clone(st.info[pid]) : null, options: st.options || null, ctx: st.ctx || null } : null;
     v.prevStep = S.prevStep || null;
     if (g.ch) v.ch = chView(S, g, pid, over);
     if (g.cor) v.cor = corView(S, g, pid);
@@ -2907,8 +2928,11 @@
     const ch = g.ch, rd = ch.rd || newRd(0), C = CH[ch.id], sec = SECRET_DATA[ch.id] || [];
     const data = {};
     for (const key in ch.data) if (!sec.includes(key)) data[key] = clone(ch.data[key]);
-    if (ch.id === 'beast') { data.mine = { not: ch.data.known[pid] ? ch.data.known[pid].slice() : [], craving: ch.data.knows[pid] ? ch.data.craving : null, guess: ch.data.guess[pid] || null, tested: ch.data.tested[pid] === ch.round }; data.out = Object.assign({}, ch.data.out); }
-    if (ch.id === 'tug') data.mine = { band: ch.data.band[pid] || null };
+    if (ch.id === 'beast') {   // the brief is on screen before the deal, so every field needs a default
+      const d = ch.data, at = (o, dflt) => (o && o[pid] != null ? o[pid] : dflt);
+      data.mine = { not: at(d.known, []).slice(), craving: at(d.knows, false) ? d.craving : null, guess: at(d.guess, null), tested: at(d.tested, 0) > 0 }; data.out = Object.assign({}, d.out);
+    }
+    if (ch.id === 'tug') data.mine = { target: ch.data.target && ch.data.target[pid] != null ? ch.data.target[pid] : null };
     const revealed = rd.revealed;
     const choices = {};
     for (const p in rd.ch) { if (p === pid) choices[p] = clone(rd.ch[p]); else if (revealed) choices[p] = C.publicChoice ? C.publicChoice(g, ch, p, rd.ch[p]) : clone(rd.ch[p]); }
@@ -2923,7 +2947,7 @@
     };
     if (ch.id === 'duel' && rd.mod) { out.vals = {}; for (const p of g.order) if (rd.rolls[p]) out.vals[p] = duelVals(ch, p); }
     if (ch.id === 'wager') { out.shown = {}; for (const p in ch.data.shown) out.shown[p] = { die: ch.data.shown[p], face: rd.rolls[p] ? rd.rolls[p].dice[ch.data.shown[p]] : null }; }
-    if (ch.id === 'beast') out.testsLeft = kOf(g).BEAST_TESTS - (ch.data.tested[pid] || 0);
+    if (ch.id === 'beast') out.testsLeft = kOf(g).BEAST_TESTS - (ch.data.tested && ch.data.tested[pid] || 0);
     out.hexed = Object.keys(ch.hexed || {});
     if (ch.id === 'wager' && !revealed) out.rolls = rolls;
     return out;
@@ -2946,7 +2970,7 @@
         n: rd.n, stage: rd.stage, revealed, revealAt: rd.revealAt || null, requiem: rd.requiem.slice(), hunted: rd.hunted.slice(), swarm: rd.swarm.slice(),
         commit: revealed ? Object.assign({}, rd.commit) : (rd.commit[pid] != null ? { [pid]: rd.commit[pid] } : {}),
         rolls: Object.fromEntries(Object.keys(rd.rolls).map(p => [p, { dice: rd.rolls[p].dice.slice(), extra: rd.rolls[p].extra.slice(), chains: rd.rolls[p].chains.map(c => c.slice()), eclipse: eclipseFaces(g, p) }])),
-        mine: { tweak: clone(rd.tw[pid] || null), casts: clone(rd.casts[pid] || []), hushed: !!rd.hushed[pid], eclipse: eclipseFaces(g, pid) }
+        mine: { tweak: clone(rd.tw[pid] || null), casts: clone(rd.casts[pid] || []), hushed: !!rd.hushed[pid], eclipse: g.P[pid] ? eclipseFaces(g, pid) : [1] }
       };
     }
     return out;
@@ -3029,7 +3053,7 @@
         const cand = CH.beast.candidates(ch, pid);
         const f = [{ key: 'guess', type: 'one', options: ING.map(x => ({ v: x, label: nm('ingredients', x), ruledOut: !cand.includes(x) })) }];
         if (ch.round < k.BEAST_ROUNDS) f.push({ key: 'sniff', type: 'flag', label: 'Sniff' });
-        if (ch.data.tested[pid] < k.BEAST_TESTS) f.push({ key: 'test', type: 'one', optional: true, label: 'Test (discard 1 ingredient; answered at the Reveal)', options: Array.from(new Set(P.ings)) });
+        if (ch.data.tested[pid] < k.BEAST_TESTS && ch.round < k.BEAST_ROUNDS) f.push({ key: 'test', type: 'one', optional: true, label: 'Test (discard 1 ingredient; answered at the Reveal)', options: Array.from(new Set(P.ings)) });
         return f;
       }
       case 'tug': return ch.round === 1 ? [{ key: 'target', type: 'number', min: d.C - k.TUG_RANGE, max: d.C + k.TUG_RANGE, centre: d.C }]
@@ -3050,12 +3074,12 @@
     const dflt = () => { try { return STEP[st.type].multi ? {} : STEP[st.type].dflt(S, pid, R0); } catch (e) { return null; } };
     switch (st.type) {
       case 'rite': return Object.assign(base, { kind: 'lock', title: 'The Lantern Rite', fields: [{ key: 'house', type: 'one', options: P.houseOffer.map(h => ({ v: h, label: nm('houses', h), text: CONTENT.houses[h].text })) }], default: dflt() });
-      case 'draft': return Object.assign(base, { kind: 'lock', title: 'Choose your spells and your Ambition', fields: [{ key: 'spells', type: 'many', min: k.START_KEEP, max: k.START_KEEP, options: P.draftOffer.map(s => ({ v: s.uid, id: s.id, label: nm('spells', s.id), timing: CONTENT.spells[s.id].timing, text: CONTENT.spells[s.id].text })) }, { key: 'ambition', type: 'one', options: P.ambOffer.map(a => ({ v: a, label: nm('ambitions', a), text: CONTENT.ambitions[a].text })) }], default: dflt() });
+      case 'draft': return Object.assign(base, { kind: 'lock', title: 'Choose your spells and your Ambition', fields: [{ key: 'spells', type: 'many', min: k.START_KEEP, max: k.START_KEEP, options: P.draftOffer.map(s => ({ v: s.uid, id: s.id, label: nm('spells', s.id), timing: CONTENT.spells[s.id].timing, text: CONTENT.spells[s.id].text })) }, { key: 'ambition', type: 'one', options: P.ambOffer.map(a => ({ v: a, label: nm('ambitions', a), text: ambText(g, a) })) }], default: dflt() });
       case 'term': case 'brief': case 'talk': return Object.assign(base, { kind: 'ready', title: st.type === 'talk' ? 'Table talk' : st.type === 'brief' ? CONTENT.challenges[g.timetable[g.ci]].name : 'The term ahead' });
       case 'choose': {
         const ch = g.ch, C = CH[ch.id];
         const noCasts = C.noCasts && C.noCasts(g, ch);
-        return Object.assign(base, { kind: 'lock', challenge: ch.id, round: ch.round, sub: st.sub2 || null, fields: choiceFields(S, g, ch, pid), casts: noCasts ? [] : castable(S, g, pid, 'P'), undertow: P.house === 'tidewell' && P.crest > 0, payload: '{step, choice:{...fields}, casts:[{src,uid|power,...params}], alt?, undertow?}', default: dflt() });
+        return Object.assign(base, { kind: 'lock', challenge: ch.id, round: ch.round, sub: st.sub2 || null, fields: choiceFields(S, g, ch, pid), casts: noCasts ? [] : castable(S, g, pid, 'P'), undertow: P.house === 'tidewell' && P.crest > 0 && !!C.undertow && !(C.undertow === 'target' && g.N === 2), payload: '{step, choice:{...fields}, casts:[{src,uid|power,...params}], undertow?}', default: dflt() });
       }
       case 'peek': return Object.assign(base, { kind: 'lock', info: st.info[pid], fields: S.phase === 'finale' ? [{ key: 'dice', type: 'number', min: 0, max: g.fin.res[pid] }] : choiceFields(S, g, g.ch, pid), payload: S.phase === 'finale' ? '{step, dice?}' : '{step, choice?}' });
       case 'react': {
@@ -3080,7 +3104,7 @@
       case 'loot': return Object.assign(base, { kind: 'lock', tasks: clone(g.loot[pid] || []), book: P.book.map(s => ({ uid: s.uid, id: s.id, gold: s.gold })), bookCap: bookCap(g), payload: '{step, picks:[per task], drop:[spell uid]}', default: dflt() });
       case 'doors': {
         const cor = g.cor;
-        return Object.assign(base, { kind: 'lock', doors: cor.doors.map(d => ({ v: d, label: nm('doors', d), lone: CONTENT.doors[d].lone, shared: CONTENT.doors[d].shared, dark: cor.dark === d })), passages: P.passes > 0 ? cor.passages[pid].map((x, i) => ({ v: i, id: x, label: nm('passages', x), text: CONTENT.passages[x].text })) : [], passes: P.passes, tailwind: P.house === 'stormcrest' && P.crest > 0, shelf: cor.shelf.slice(), green: cor.green.slice(), apo: cor.apo, payload: '{step, door, pass?, painted?, crown?, tailwind?}', default: { door: 'library' } });
+        return Object.assign(base, { kind: 'lock', doors: cor.doors.map(d => ({ v: d, label: nm('doors', d), lone: CONTENT.doors[d].lone, shared: CONTENT.doors[d].shared, dark: cor.dark === d })), passages: P.passes > 0 ? cor.passages[pid].map((x, i) => ({ v: i, id: x, label: nm('passages', x), text: CONTENT.passages[x].text })) : [], passes: P.passes, tailwind: P.house === 'stormcrest' && P.crest > 0, shelf: cor.shelf.slice(), green: cor.green.slice(), apo: cor.apo, payload: '{step, door, pass?, crown?, tailwind?}', default: { door: 'library' } });
       }
       case 'workshop': {
         const cor = g.cor;
@@ -3147,6 +3171,7 @@
       case 'cast': { const nmx = e.kind === 'spell' ? C.spells[e.id].name : e.kind === 'potion' ? C.potions[e.id].name : e.kind === 'crest' ? 'Kindle' : (CREATURE_POWERS[S.g && S.g.creature] || []).concat([]).find(x => x.power === e.id) ? CREATURE_POWERS[S.g.creature].find(x => x.power === e.id).name : e.id; return n(e.p) + (e.kind === 'potion' ? ' drank ' : ' cast ') + nmx + (e.gold ? ' (gold)' : '') + (e.target ? ' on ' + n(e.target) : e.targets ? ' on ' + names(e.targets) : '') + '.'; }
       case 'hex': return n(e.p) + ' hexed ' + n(e.target) + ' (−' + e.n + ').';
       case 'hex-fail': return n(e.target) + ' shrugged off a hex from ' + n(e.p) + (e.rebound ? ', and it rebounded!' : '.');
+      case 'nudge-blocked': return n(e.target) + '\u2019s dice shrugged off ' + e.n + ' nudge' + (e.n > 1 ? 's' : '') + ' from ' + n(e.p) + '.';
       case 'shush': return n(e.p) + ' is Shushed' + (e.by ? ' by ' + n(e.by) : '') + '.';
       case 'shush-blocked': return n(e.p) + ' cannot be Shushed.';
       case 'surge': return n(e.p) + ' SURGED ×' + e.n + '!';
@@ -3213,15 +3238,16 @@
       case 'shared-picks': return 'Shared picks at the ' + C.doors[e.door].name + '.';
       case 'lose-ing': return n(e.to) + ' made off with your ' + C.ingredients[e.ing].name + '.';
       case 'drop-spell': return n(e.p) + ' returned a spell to the library.';
-      case 'brew': return n(e.p) + ' brewed a potion' + (e.first ? ' — the first ' + C.potions[e.first].name + ' of the term!' : '.');
-      case 'brew-private': return 'You brewed ' + C.potions[e.id].name + '.';
+      case 'brew': return n(e.p) + ' brewed a potion.';
+      case 'brew-private': return 'You brewed ' + C.potions[e.id].name + (e.first ? ' — the first of the term! It will carry your name in the Chronicle.' : '.');
       case 'feed': return n(e.p) + ' fed the creature (' + e.n + ').';
       case 'drink': return n(e.p) + ' drank ' + C.potions[e.id].name + '.';
       case 'discard': return n(e.p) + ' discarded ' + e.n + ' item' + (e.n === 1 ? '' : 's') + '.';
       case 'cap-discard': return n(e.p) + ' had to discard a' + (e.what === 'ingredient' ? 'n ' : ' ') + e.what + '.';
       case 'ws-ready': return n(e.p) + ' is ready.';
       case 'workshop-end': return 'The Workshop closes.';
-      case 'moth-eats': return 'The Moth Queen drinks ' + e.ids.length + ' potion' + (e.ids.length === 1 ? '' : 's') + (e.who.length ? ' (' + names(e.who) + ')' : '') + '.';
+      case 'moth-eats': return 'The Moth Queen drinks ' + e.n + ' potion' + (e.n === 1 ? '' : 's') + (e.who.length ? ' (' + names(e.who) + ')' : '') + '.';
+      case 'moth-ate': return 'The Moth Queen drank your ' + C.potions[e.id].name + '.';
       case 'crest': return n(e.p) + ' used ' + C.houses[{ undertow: 'tidewell', tailwind: 'stormcrest', rootcraft: 'fernhollow', kindle: 'emberwick' }[e.power]].powerName + '.';
       case 'swap': return n(e.p) + ' swapped a die with ' + n(e.target) + '.';
       case 'finale': return 'THE LONG BELL. The Heart: ' + e.heart + ' (' + e.perDie + ' × ' + e.totalResolve + ' Resolve + Dusk). Resolve: ' + Object.keys(e.resolve).map(p => n(p) + ' ' + e.resolve[p]).join(', ') + '.';
@@ -3252,7 +3278,7 @@
     aggressor: { name: 'aggressor', risk: .6, spend: .6, hex: 1, trade: false, hoard: .2, amb: .3, engine: .2, noise: .1, finale: 'smart', leader: true, pcast: .4 },
     ambition: { name: 'ambition', risk: .5, spend: .5, hex: .3, trade: true, hoard: .3, amb: 1, engine: .5, noise: .1, finale: 'smart', pcast: .4 },
     engine: { name: 'engine', risk: .4, spend: .4, hex: .2, trade: true, hoard: .4, amb: .4, engine: 1, noise: .1, finale: 'smart', pcast: .35 },
-    expert: { name: 'expert', risk: .5, spend: .55, hex: .5, trade: true, hoard: .4, amb: .7, engine: .6, noise: .04, finale: 'expert', expert: true, pcast: .45 }
+    expert: { name: 'expert', risk: .5, spend: .55, hex: .5, trade: true, hoard: .4, amb: .7, engine: .6, noise: .04, finale: 'nash', expert: true, pcast: .45 }
   };
   const SPELL_V = { flitterbang: 5, brightspur: 5, tanglevine: 4, glimmerward: 2.5, kindlewink: 3, sparkwell: 4, greenthumb: 3, hearthbond: 3, lowlight: 4, steadfast: 3.5, dawnflare: 3.5, starlure: 4.5, shroud: 3, starfall: 5, moonlatch: 6.5, thunderclap: 4.5 };
   const POTION_V = { steadyhand: 3.5, brightflask: 4, glowdrop: 4, owlsight: 2.5, mirrorshade: 3.5, hushwater: 3, thornwater: 3.5 };
@@ -3399,8 +3425,242 @@
     }
   };
 
+  /* ------------------------------------------------------------------ the Expert (RULES §15, bot 8)
+     Looks ahead with small Monte Carlo rollouts and solves the simultaneous games (Duel, Mirrors, Warding, Runes, doors,
+     the tolls) by fictitious play, so that its choices are close to an equilibrium. It reads only what its own seat may
+     know: rivals' hidden items, spells and Ambitions are never looked at (tools/test.js proves it). */
+  const xWand = R => { let t = R.d(6); if (t === 6) { const a = R.d(6); t += a; if (a === 6) t += R.d(6); } return t; };
+  function xAward(g, sc, pid) {   // Glow for the placement `sc` gives, ties shared
+    const A = kOf(g).AWARDS[g.N] || kOf(g).AWARDS[4]; let up = 0, tie = 0;
+    for (const p of g.order) if (p !== pid) { if (sc[p] > sc[pid]) up++; else if (sc[p] === sc[pid]) tie++; }
+    let t = 0; for (let i = up; i <= up + tie; i++) t += A[i] || 0;
+    return t / (tie + 1) + (up + 1 > g.N / 2 ? .5 : 0);   // the consolation Spark is worth about half a Glow
+  }
+  /* the last solution of each kind is kept: every Expert at the table faces the same public game, so it is solved once */
+  const xMemo = {};
+  function xOnce(kind, key, fn) { const m = xMemo[kind]; if (m && m.key === key) return m.v; const v = fn(makeRng(hashStr(key), 3, 1, 4)); xMemo[kind] = { key, v }; return v; }
+  const xBest = (vals, R, noise) => { let b = 0, bv = -1e9; vals.forEach((v, i) => { const x = v + R.next() * (noise || 0); if (x > bv) { bv = x; b = i; } }); return b; };
+  const xDraw = (w, R) => { let x = R.next() * sum(w); for (let i = 0; i < w.length; i++) { x -= w[i]; if (x < 0) return i; } return w.length - 1; };
+
+  /* the Duel: fictitious play on the public dice. Returns, per player, the frequency of every (target, strike) pair. */
+  const duelSolve = (g, ch) => xOnce('duel', [g.seed, ch.round, JSON.stringify(g.order.map(p => duelVals(ch, p)))].join('|'), () => duelSolve_(g, ch, 60));
+  function duelSolve_(g, ch, iters) {
+    const ids = g.order, V = {}, act = {}; let n = 0;
+    for (const p of ids) { V[p] = duelVals(ch, p); act[p] = []; for (const t of ids) if (t !== p) for (const s of [0, 1]) act[p].push({ t, s, w: 1 }); }
+    n = 2 * (ids.length - 1);
+    for (let it = 0; it < (iters || 60); it++) for (const p of ids) {
+      const low = {}; for (const t of ids) if (t !== p) { low[t] = [0, 0]; for (const a of act[t]) low[t][a.s] += a.w / n; }   // how often t strikes with die 0 / 1
+      const def = [0, 0]; for (const r of ids) if (r !== p) for (const a of act[r]) if (a.t === p) for (const s of [0, 1]) if (V[r][a.s] <= V[p][1 - s]) def[s] += a.w / n;
+      let best = null, bv = -1;
+      for (const a of act[p]) { const u = low[a.t][0] * (V[p][a.s] > V[a.t][1] ? 1 : 0) + low[a.t][1] * (V[p][a.s] > V[a.t][0] ? 1 : 0) + def[a.s] - a.w * 1e-6; if (u > bv) { bv = u; best = a; } }
+      best.x = (best.x || 0) + 1;
+      if (p === ids[ids.length - 1]) { for (const q of ids) for (const a of act[q]) if (a.x) { a.w += a.x; a.x = 0; } n++; }
+    }
+    return act;
+  }
+  /* Hall of Mirrors: the symmetric equilibrium of one round, per (N, M), from a fixed-seed table of expected scores */
+  const xMirrorCache = {};
+  function mirrorMix(N, M) {
+    const key = N + '/' + M; if (xMirrorCache[key]) return xMirrorCache[key];
+    const R = makeRng(N, M, 77, 5), E = [], S = 1500;
+    for (let m = 1; m <= M; m++) { E[m] = []; for (let k = 0; k < N; k++) { let t = 0; for (let i = 0; i < S; i++) { let me = 0; for (let j = 0; j < m; j++) me += xWand(R); let lose = false, tie = false; for (let q = 0; q < k; q++) { let o = 0; for (let j = 0; j < m; j++) o += xWand(R); if (o > me) lose = true; else if (o === me) tie = true; } t += lose ? 0 : tie ? Math.ceil(me / 2) : me; } E[m][k] = t / S + (m <= 2 ? 1 : 0); } }
+    let w = Array(M).fill(1 / M);
+    const binom = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
+    for (let it = 0; it < 400; it++) { const u = w.map((pm, i) => { let v = 0; for (let k = 0; k < N; k++) v += binom(N - 1, k) * Math.pow(pm, k) * Math.pow(1 - pm, N - 1 - k) * E[i + 1][k]; return v; }); const mean = sum(u.map((x, i) => x * w[i])); w = w.map((p, i) => p * Math.exp(.03 * (u[i] - mean))); const s = sum(w); w = w.map(x => x / s); }
+    return (xMirrorCache[key] = w);
+  }
+  /* Rune Weaving: the value of a loom with cards still to come, assuming the better of two random runes each round */
+  let xRuneCache = {}, xRuneKey = '';
+  function runeWorth(k, mine, left) {
+    const pk = JSON.stringify(k.RUNE_PATTERNS); if (pk !== xRuneKey) { xRuneCache = {}; xRuneKey = pk; }
+    if (left <= 0) return runePattern(mine, k).v + sum(mine);
+    const key = mine.slice().sort().join('') + '/' + left; if (xRuneCache[key] != null) return xRuneCache[key];
+    const v = [0]; for (let f = 1; f <= 6; f++) v[f] = runeWorth(k, mine.concat([f]), left - 1);
+    let t = 0; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) t += Math.max(v[a], v[b]);
+    return (xRuneCache[key] = t / 36);
+  }
+  /* The Warding: one wave as a game between all seats (commit 0-4), solved by sampled fictitious play */
+  /* The Beast: policy 0 guesses at once; policy n (1–5) sniffs, then guesses in round 2 if at most n ingredients are left. Fictitious play on placement awards. */
+  const beastSolve = g => xOnce('beast', [g.N, g.kkey, kOf(g).BEAST_TWO_FROM, kOf(g).BEAST_TESTS].join('|'), R => {
+    const k = kOf(g), S = k.BEAST_SCORES, two = (7 - k.BEAST_TWO_FROM) / 6, f = Array(6).fill(1), u = Array(6).fill(0);
+    const play = a => {
+      let n = 5, t = k.BEAST_TESTS; if (a === 0) return R.next() < 1 / n ? S[0] : 0;
+      const sniff = () => { if (t > 0) { t--; n = R.next() < 1 / n ? 1 : Math.max(1, n - 1); } n = Math.max(1, n - (R.next() < two ? 2 : 1)); };
+      sniff(); if (n <= a) return R.next() < 1 / n ? S[1] : 0; sniff(); return R.next() < 1 / n ? S[2] : 0;
+    };
+    const place = (mine, o) => { let hi = 0, eq = 1; for (const x of o) { if (x > mine) hi++; else if (x === mine) eq++; } let v = 0; for (let i = hi; i < hi + eq; i++) v += k.AWARDS[g.N][i] || 0; return v / eq; };
+    for (let it = 0; it < 150; it++) { for (let a = 0; a < 6; a++) u[a] = 0; for (let m = 0; m < 60; m++) { const o = []; for (let j = 1; j < g.N; j++) o.push(play(xDraw(f, R))); for (let a = 0; a < 6; a++) u[a] += place(play(a), o); } f[u.indexOf(Math.max(...u))] += 1 + it * .05; }
+    return f.map(x => Math.max(0, x - 1));
+  });
+  const wardSolve = (g, ch) => xOnce('ward', [g.N, g.kkey, wardBase(g), kOf(g).WARD_CRAVEN, kOf(g).WARD_VALIANT, kOf(g).WARD_HOLD, ch.round, g.seed, JSON.stringify([ch.data.light, ch.data.pts, ch.data.total])].join('|'), R => wardSolve_(g, ch, R));
+  function wardSolve_(g, ch, R) {
+    const k = kOf(g), d = ch.data, ids = g.order, last = ch.round >= k.WARD_WAVES, left = {}, base = {};
+    for (const p of ids) { left[p] = Math.min(k.WARD_MAX, d.light[p]); base[p] = d.pts[p]; }
+    const LV = [-.8, 1, 2.3, 3.4, 4.3, 5.2, 6.1], lightV = l => (last ? l : l > 6 ? l : LV[l]);   // what Light kept for the next wave is worth
+    const freq = {}, avg = {}; for (const p of ids) { freq[p] = Array(left[p] + 1).fill(0); freq[p][Math.min(2, left[p])] = 1; freq[p][Math.min(3, left[p])] += 1; avg[p] = null; }
+    const M = 20, sc = {};
+    for (let it = 0; it < 40; it++) for (const p of ids) {
+      const u = Array(left[p] + 1).fill(0);
+      for (let s = 0; s < M; s++) {
+        const cm = {}; for (const q of ids) if (q !== p) cm[q] = xDraw(freq[q], R);
+        let str = wardBase(g); for (let i = 0; i < Math.max(1, g.N - 1); i++) str += R.d(6);
+        for (let c = 0; c <= left[p]; c++) {
+          cm[p] = c; let w = 0, mx = 0, mn = 99; for (const q of ids) { w += cm[q]; mx = Math.max(mx, cm[q]); mn = Math.min(mn, cm[q]); }
+          const hold = w >= str;
+          for (const q of ids) sc[q] = Math.max(last ? 0 : -9, base[q] + (hold ? (cm[q] >= 1 ? k.WARD_HOLD : 0) : cm[q] === mn ? -k.WARD_CRAVEN : 0) + (cm[q] === mx && mx >= 1 ? k.WARD_VALIANT : 0) + lightV(d.light[q] - cm[q])) + (last ? (d.total[q] + cm[q]) * .01 : 0);
+          u[c] += last ? xAward(g, sc, p) : xSoftRank(g, sc, p);
+        }
+      }
+      freq[p][xBest(u, R, 1e-3)]++;
+    }
+    return freq;
+  }
+  function xSoftRank(g, sc, pid) { const A = kOf(g).AWARDS[g.N]; let up = 0; for (const p of g.order) if (p !== pid) up += 1 / (1 + Math.exp((sc[pid] - sc[p]) / 2)); const i = Math.floor(up), f = up - i; return A[i] * (1 - f) + (A[i + 1] == null ? A[i] : A[i + 1]) * f; }
+
+  /* The Long Bell: every seat's commitment this toll, solved together by sampled fictitious play. The pay-off is a soft
+     "who is ahead at the end" (own share of exp(Glow/3)), so leaders protect and trailing players gamble. */
+  const xDmg = {};
+  function dmgTable(faces, plate, sparks, n) {   // 256 sampled tolls of n Moon dice: Eclipses halve, sparks reroll the worst dice
+    const key = faces.join('') + (plate ? 'p' : '') + sparks + '/' + n; if (xDmg[key]) return xDmg[key];
+    const R = makeRng(n + 1, sparks + 7, faces.length * 13 + (plate ? 5 : 0), 99), out = [];
+    for (let s = 0; s < 256; s++) {
+      const d = []; for (let i = 0; i < n; i++) d.push(R.d(12)); d.sort((a, b) => a - b);
+      for (let i = 0; i < Math.min(sparks, n); i++) if (faces.includes(d[i]) || d[i] <= 4) d[i] = R.d(12);
+      let t = 0, half = false; for (const f of d) { if (faces.includes(f)) { half = true; continue; } if (plate && f >= 2 && f <= 4) continue; t += f; if (f === 12) { let c = R.d(12); t += c === 1 ? 0 : c; if (c === 12) { c = R.d(12); t += c === 1 ? 0 : c; } } }
+      out.push(half ? Math.floor(t / 2) : t);
+    }
+    return (xDmg[key] = out);
+  }
+  function finSolve(S, g) {
+    const fin = g.fin, k = kOf(g), ids = g.order, T = fin.tolls - fin.toll + 1, key = [g.seed, S.room && S.room.seed, fin.toll, fin.heart, ids.map(p => fin.res[p] + '.' + g.P[p].glow + '.' + g.P[p].sparks).join()].join('|');
+    return xOnce('fin', key, R => finSolve_(g, T, R));
+  }
+  function finSolve_(g, T, R) {
+    const fin = g.fin, k = kOf(g), ids = g.order, N = ids.length, D = ids.map(p => fin.res[p]), G = ids.map(p => g.P[p].glow + (g.keeper === p ? k.KEEPER_PRIDE[g.cstage] : 0));
+    const opts = D.map(d => { const o = []; for (let n = 0; n <= d; n++) if (d <= 5 || n <= 1 || n === d || n % 2 === d % 2 || n === Math.round(d / 2)) o.push(n); return o; });
+    const faces = ids.map(p => eclipseFaces(g, p)), plate = g.villain === 'warden', sp = ids.map(p => Math.min(3, g.P[p].sparks));
+    const hit = (i, n, late) => { if (!n) return 0; const t = dmgTable(faces[i], plate, late ? Math.min(1, sp[i]) : sp[i], n); return t[R.int(256)]; };
+    const freq = opts.map(o => o.map(() => 1)), dm = Array(N), glow = Array(N), left = Array(N), val = Array(N);
+    const end = (heart, first, n0) => {   // plays out the rest of the finale; `first` holds this toll's damage
+      const tot = ids.map(p => fin.dmg[p] || 0); for (let i = 0; i < N; i++) { glow[i] = G[i]; left[i] = D[i] - n0[i]; dm[i] = first[i]; }
+      for (let t = T; t >= 1; t--) {
+        if (t < T) for (let i = 0; i < N; i++) { const n = t === 1 ? left[i] : [0, Math.ceil(left[i] / 2), left[i]][R.int(3)]; left[i] -= n; dm[i] = hit(i, n, true); }
+        let h = heart, mx = 0; for (let i = 0; i < N; i++) { h -= dm[i]; tot[i] += dm[i]; mx = Math.max(mx, dm[i]); }
+        const tops = dm.filter(x => x === mx).length;
+        if (h <= 0) { for (let i = 0; i < N; i++) { if (dm[i] === mx && mx > 0) glow[i] += Math.floor(k.LAST_LIGHT / tops + .5); glow[i] += Math.floor(tot[i] / k.VALOR_DIV) + left[i] * k.UNSPENT_WIN; } return; }
+        for (let i = 0; i < N; i++) if (dm[i] === mx && mx > 0) glow[i] += Math.floor(k.SHARD / tops + .5);
+        heart = h;
+      }
+      for (let i = 0; i < N; i++) glow[i] += Math.floor(tot[i] / k.VALOR_DIV) - left[i] * k.UNSPENT_LOSE;
+    };
+    const share = i => { let mx = -1e9; for (const x of glow) mx = Math.max(mx, x); let t = 0; for (const x of glow) t += Math.exp((x - mx) / 3); return Math.exp((glow[i] - mx) / 3) / t; };
+    const n0 = Array(N), first = Array(N), IT = 28, M = 10;
+    for (let it = 0; it < IT; it++) for (let i = 0; i < N; i++) {
+      const u = opts[i].map(() => 0);
+      for (let s = 0; s < M; s++) {
+        for (let j = 0; j < N; j++) if (j !== i) { n0[j] = opts[j][xDraw(freq[j], R)]; first[j] = hit(j, n0[j]); }
+        const f0 = first.slice();
+        for (let a = 0; a < opts[i].length; a++) { n0[i] = opts[i][a]; for (let j = 0; j < N; j++) first[j] = f0[j]; first[i] = hit(i, n0[i]); end(fin.heart, first, n0); u[a] += share(i); }
+      }
+      freq[i][xBest(u, R, 1e-4)] += 1 + it / 10;
+    }
+    const sol = {}; ids.forEach((p, i) => { const w = freq[i].map(x => Math.max(0, x - 1)); const t = sum(w) || 1; sol[p] = { opts: opts[i], w: w.map(x => (x / t < .04 ? 0 : x / t)) }; });
+    return sol;
+  }
+
+  const XP = {
+    duel(S, g, ch, pid, pol, R) {
+      const act = duelSolve(g, ch)[pid].map(a => Object.assign({}, a, { w: Math.max(0, a.w - 1) }));
+      if (pol.split) { const v = duelVals(ch, pid), hi = v[0] >= v[1] ? 0 : 1, s = pol.split === 'high' ? hi : pol.split === 'low' ? 1 - hi : R.int(2); const l = act.filter(a => a.s === s); const a = l[xDraw(l.map(x => x.w + .01), R)]; return { target: a.t, strike: a.s }; }
+      const a = act[xDraw(act.map(x => x.w), R)]; return { target: a.t, strike: a.s };
+    },
+    spire(S, g, ch, pid, pol, R) {
+      const k = kOf(g), d = ch.data, M = ['glide', 'dive', 'slip'], u = [0, 0, 0], riv = rivals(g, pid), left = k.SPIRE_LAPS - ch.round;
+      const move = m => { if (m === 'glide') return xWand(R) + xWand(R) + k.SPIRE_GLIDE_BONUS; let t = 0; if (m === 'dive') { for (let i = 0; i < k.SPIRE_DIVE; i++) { const x = xWand(R); t += x === 1 ? k.SPIRE_DIVE_ONE : x; } return Math.max(0, t); } return xWand(R); };
+      const lap = (sc, mv) => { let best = 0; const x = {}; for (const p of g.order) { x[p] = move(mv[p]); if (mv[p] !== 'slip') best = Math.max(best, x[p]); } for (const p of g.order) sc[p] += x[p] + (mv[p] === 'slip' ? Math.floor(best / 2) : 0); };
+      const mix = [.42, .25, .33];
+      for (let s = 0; s < 70; s++) { const rv = {}; for (const p of riv) rv[p] = M[xDraw(mix, R)]; for (let a = 0; a < 3; a++) { const sc = Object.assign({}, d.dist); lap(sc, Object.assign({ [pid]: M[a] }, rv)); for (let l = 0; l < left; l++) { const mv = {}; for (const p of g.order) mv[p] = M[xDraw(mix, R)]; lap(sc, mv); } u[a] += xAward(g, sc, pid) / 70; } }
+      return { move: M[softPick(R, u, .12)] };
+    },
+    pantry(S, g, ch, pid, pol, R) {
+      const d = ch.data, k = kOf(g), W = k.SNORE_WAKE; let stay = -1e9, slip = 0; const n = 50;
+      const run = (first, thr) => { let t = 0; for (let s = 0; s < n; s++) { let sn = d.snore, r = ch.round; const bag = {}, bank = {}, ins = {}, th = {}; for (const p of g.order) { bag[p] = d.bag[p]; bank[p] = d.bank[p]; ins[p] = d.inside[p]; th[p] = p === pid ? thr : 5 + R.int(4); }
+        for (;; r++) { for (const p of g.order) if (ins[p] && (p === pid && r === ch.round ? first === 'slip' : sn > th[p])) { ins[p] = false; bank[p] += bag[p] + r * .01; bag[p] = 0; } if (!g.order.some(p => ins[p]) || r > k.PANTRY_MAX_ROUNDS) break; let x = R.d(6); if (sn + x >= W && g.order.some(p => ins[p] && g.P[p].sparks > 0 && bag[p] >= 3)) x = R.d(6); sn += x; if (sn >= W) { for (const p of g.order) if (ins[p]) { bag[p] = 0; ins[p] = false; } break; } for (const p of g.order) if (ins[p]) bag[p] += xWand(R); }
+        for (const p of g.order) if (ins[p]) bank[p] += bag[p]; t += xAward(g, bank, pid); } return t / n; };
+      slip = run('slip', 0) + .4; for (const th of [d.snore, 6, 7, 8]) stay = Math.max(stay, run('stay', th));
+      return { act: stay + (R.next() - .5) * .3 > slip ? 'stay' : 'slip' };
+    },
+    wager(S, g, ch, pid) {   // Stars are 5s and 6s; the shown die tells something about the other two if it was the lowest
+      const mine = CH.wager.stars(ch.rd.rolls[pid]); let e = mine;
+      for (const p of rivals(g, pid)) { const i = ch.data.shown[p], f = i == null ? null : ch.rd.rolls[p].dice[i]; if (f == null) { e += 1; continue; } e += (f >= 5 ? 1 : 0) + (f >= 5 ? 2 * (.35 * 1 / 3 + .65 * (f === 5 ? .7 : .6)) : 2 * (.25 / 3 + .75 * 2 / (7 - f))); }
+      return { guess: clampN(Math.round(e), 0, 3 * g.N) };
+    },
+    market(S, g, ch, pid, pol, R) {
+      const d = ch.data, k = kOf(g), L = d.lots.length, B = k.MARKET_BUDGET, my = d.lots.map(l => lotValue(g, pid, l, pol)), pub = d.lots.map(l => LOT_V[l] || 2), n = 60;
+      const bidOf = v => { const o = v.map(() => 0), agg = .3 + 1.3 * R.next(); let left = B; const ord = v.map((_, i) => i).sort((a, b) => v[b] * (.6 + .8 * R.next()) - v[a]); for (const i of ord) { const b = clampN(Math.round(v[i] * agg + (R.next() - .5) * 1.5), 0, left); if (b > 2 * v[i]) continue; o[i] = b; left -= b; } return o; };
+      const field = []; for (let s = 0; s < n; s++) field.push(rivals(g, pid).map(() => bidOf(pub)));
+      const cand = [d.lots.map(() => 0)]; for (let i = 0; i < 28; i++) cand.push(bidOf(my));
+      const u = cand.map(b => { let t = 0; for (const f of field) { let kept = B; for (let i = 0; i < L; i++) { if (!b[i]) continue; let mx = 0, tie = 1; for (const r of f) { if (r[i] > mx) { mx = r[i]; tie = 1; } else if (r[i] === mx) tie++; } if (b[i] > mx) { t += my[i]; kept -= b[i]; } else if (b[i] === mx && R.next() < 1 / (tie + 1)) { t += my[i]; kept -= b[i]; } } t += Math.ceil(kept / k.MARKET_GLOW_DIV); } return t / n; });
+      return { bids: cand[softPick(R, u, .12)] };
+    },
+    mirrors(S, g, ch, pid, pol, R) {
+      const M = ch.data.M, w = mirrorMix(g.N, M), k = kOf(g), u = Array(M).fill(0), n = 60, left = k.MIRRORS_ROUNDS - ch.round;
+      const play = (sc, at) => { const by = {}; for (const p of g.order) (by[at[p]] = by[at[p]] || []).push(p); for (const m in by) { let mx = -1, tie = 0; const t = by[m].map(() => { let x = 0; for (let i = 0; i < +m; i++) x += xWand(R); if (x > mx) { mx = x; tie = 1; } else if (x === mx) tie++; return x; }); by[m].forEach((p, i) => { if (by[m].length === 1) sc[p] += t[i]; else if (t[i] === mx) sc[p] += tie > 1 ? Math.ceil(mx / 2) : mx; }); } };
+      for (let s = 0; s < n; s++) { const at = {}, later = []; for (const p of rivals(g, pid)) at[p] = 1 + xDraw(w, R); for (let l = 0; l < left; l++) { const o = {}; for (const p of g.order) o[p] = 1 + xDraw(w, R); later.push(o); } for (let m = 1; m <= M; m++) { const sc = Object.assign({}, ch.data.score); play(sc, Object.assign({ [pid]: m }, at)); for (const o of later) play(sc, o); u[m - 1] += (xAward(g, sc, pid) + (m <= 2 ? .45 : 0)) / n; } }
+      return { mirror: 1 + softPick(R, u, .15) };
+    },
+    beast(S, g, ch, pid, pol, R) {
+      const k = kOf(g), c = CH.beast.candidates(ch, pid), P = g.P[pid], n = c.length, f = beastSolve(g);
+      const testable = Array.from(new Set(P.ings)).filter(x => c.includes(x)), can = ch.data.tested[pid] < k.BEAST_TESTS && testable.length > 0;
+      const go = ch.round >= k.BEAST_ROUNDS || n === 1 ? 1 : ch.round === 1 ? f[0] : sum(f.slice(Math.min(5, n))) / Math.max(1e-9, sum(f.slice(1)));
+      if (R.next() < go) return { guess: R.pick(c) };
+      return can ? { sniff: true, test: R.pick(testable) } : { sniff: true };
+    },
+    cauldron(S, g, ch, pid, pol, R) {
+      const k = kOf(g), d = ch.data, T = k.CAULDRON_TARGET, P = g.P[pid], n = 60, heatOf = x => CONTENT.ingredients[x].heat;
+      const canAdd = d.adds[pid] < k.CAULDRON_ADD_MAX, acts = [{ act: 'settle' }, { act: 'stir' }]; if (canAdd) for (const x of new Set(P.ings)) if (d.heat[pid] + heatOf(x) <= T) acts.push({ act: 'add', ing: x });
+      const val = (a, thr) => { let t = 0; for (let s = 0; s < n; s++) { const h = {}, st = {}, ac = {}, th = {}, adds = {}; for (const p of g.order) { h[p] = d.heat[p]; st[p] = d.state[p]; ac[p] = d.acts[p]; th[p] = p === pid ? thr : 14 + R.int(4); adds[p] = d.adds[p] < k.CAULDRON_ADD_MAX && p !== pid && g.P[p].ings.length > 0 ? 1 : 0; } let mine = canAdd && a.act !== 'add' ? P.ings.map(heatOf) : [];
+        for (let r = ch.round; r <= k.CAULDRON_ROUNDS; r++) for (const p of g.order) { if (st[p] !== 'in') continue; const first = p === pid && r === ch.round;
+          if (first ? a.act === 'settle' : false) { st[p] = 'settled'; continue; }
+          if (first && a.act === 'add') { h[p] += heatOf(a.ing); ac[p]++; continue; }
+          if (!first) { const gap = T - h[p]; if (p === pid && mine.includes(gap)) { h[p] = T; ac[p]++; mine = []; continue; } if (adds[p] && gap <= 6 && gap > 0 && R.next() < .3) { h[p] += gap - (R.next() < .5 ? 0 : 1); adds[p] = 0; ac[p]++; continue; } if (h[p] > th[p]) { st[p] = 'settled'; continue; } }
+          h[p] += R.d(6); ac[p]++; if (h[p] > T) st[p] = 'boiled'; }
+        const sc = {}; for (const p of g.order) sc[p] = st[p] === 'boiled' ? 0 : h[p] - ac[p] * .01; t += xAward(g, sc, pid) + (sc[pid] > T - .5 ? .5 : 0); } return t / n; };
+      const u = acts.map(a => (a.act === 'settle' ? val(a, 0) : Math.max(val(a, 14), val(a, 15), val(a, 16))) - (a.act === 'add' ? .35 : 0));
+      return acts[softPick(R, u, .1)];
+    },
+    warding(S, g, ch, pid, pol, R) {
+      if (pol.ward != null) return { light: Math.min(pol.ward, ch.data.light[pid]) };
+      const f = wardSolve(g, ch)[pid].map((x, i) => Math.max(0, x - (i === 2 || i === 3 ? 1 : 0))), t = sum(f), w = f.map(x => (x / t < .05 ? 0 : x)); return { light: xDraw(w, R) };
+    },
+    rune(S, g, ch, pid, pol, R) {
+      const o = ch.rd.offer, freq = xOnce('rune', [g.seed, ch.round, o.join(''), JSON.stringify(ch.data.runes)].join('|'), R1 => runeSolve(g, ch, R1));
+      const w = freq[pid].map(x => x - 1), t = sum(w); return { rune: xDraw(w.map(x => (x / t < .05 ? 0 : x)), R) };
+    }
+  };
+  function runeSolve(g, ch, R) {
+      const k = kOf(g), o = ch.rd.offer, left = k.RUNE_ROUNDS - ch.round, G = {}, freq = {};
+      for (const p of g.order) { const mine = ch.data.runes[p], none = runeWorth(k, mine, left); G[p] = o.map(f => runeWorth(k, mine.concat([f]), left) - none); freq[p] = o.map(() => 1); }
+      const chance = (p, i) => { let dist = [1]; for (const q of g.order) if (q !== p) { const x = freq[q][i] / sum(freq[q]), nd = Array(dist.length + 1).fill(0); dist.forEach((v, j) => { nd[j] += v * (1 - x); nd[j + 1] += v * x; }); dist = nd; } return dist.reduce((t, v, j) => t + v / (j + 1), 0); };
+      let u; for (let it = 0; it < 45; it++) for (const p of g.order) { u = o.map((_, i) => { const c = chance(p, i); return c * G[p][i] + (1 - c) * .6; }); freq[p][xBest(u, R, .02)]++; }
+      return freq;
+  }
+  /* PREPARED spells and Mirrorshade that pay on the final placement: how likely am I to end where they pay? */
+  const xLastRound = (g, ch, choice) => { const k = kOf(g); switch (ch.id) { case 'duel': return ch.round >= k.DUEL_VOLLEYS; case 'spire': return ch.round >= k.SPIRE_LAPS; case 'mirrors': return ch.round >= k.MIRRORS_ROUNDS; case 'warding': return ch.round >= k.WARD_WAVES; case 'rune': return ch.round >= k.RUNE_ROUNDS; case 'tug': return ch.round >= 1 + k.TUG_NUDGE_ROUNDS; case 'beast': return ch.round >= k.BEAST_ROUNDS || !!(choice && choice.guess); case 'pantry': return !!(choice && choice.act === 'slip') || ch.data.snore >= 5; case 'cauldron': return ch.round >= k.CAULDRON_ROUNDS || !!(choice && choice.act === 'settle'); } return true; };
+  function xStanding(g, ch) {   // the public running score of the challenge, or null
+    const d = ch.data, k = kOf(g), o = {};
+    for (const p of g.order) switch (ch.id) { case 'spire': o[p] = d.dist[p]; break; case 'duel': case 'mirrors': o[p] = d.score[p]; break; case 'pantry': o[p] = d.bank[p] + d.bag[p]; break; case 'cauldron': o[p] = d.state[p] === 'boiled' ? 0 : d.heat[p]; break; case 'warding': o[p] = d.pts[p] + d.light[p]; break; case 'rune': o[p] = runeWorth(k, d.runes[p], k.RUNE_ROUNDS - ch.round + 1); break; default: return null; }
+    return o;
+  }
+  const xSpread = { spire: 5, duel: 4, mirrors: 7, pantry: 5, cauldron: 2.5, warding: 3.5, rune: 6 };
+  function xPlaceP(g, ch, pid, R) {   // [P(1st), P(bottom half), {rival: expected award}] from the standing plus noise
+    const st = xStanding(g, ch); let first = 0, low = 0; const aw = {}; for (const p of g.order) aw[p] = 0; const n = 60, sd = xSpread[ch.id] || 3;
+    for (let s = 0; s < n; s++) { const sc = {}; for (const p of g.order) sc[p] = (st ? st[p] : 0) + (R.next() + R.next() + R.next() - 1.5) * 2 * sd; let up = 0; for (const p of g.order) if (p !== pid && sc[p] > sc[pid]) up++; if (!up) first++; if (up + 1 > g.N / 2) low++; for (const p of g.order) if (p === pid || sc[p] > sc[pid]) aw[p] += xAward(g, sc, p) / n; else aw[p] += xAward(g, sc, pid) / n; }
+    return { first: first / n, low: low / n, aw };
+  }
+
   /* PREPARED attachments for a challenge Choose step (and Glowdrop, drunk at any Choose step) */
-  function botPrepared(S, g, ch, pid, pol, R) {
+  function botPrepared(S, g, ch, pid, pol, R, choice) {
     const casts = [], pp = ch.pp[pid], P = g.P[pid], C = CH[ch.id];
     if (C.noCasts && C.noCasts(g, ch)) return { casts };
     let opts;
@@ -3408,7 +3668,16 @@
     if (pol.random) { if (opts.length && R.next() < .25) { const c = R.pick(opts); const x = fillParams(S, g, pid, c, pol, R, ch); if (x) casts.push(x); } return { casts }; }
     const bluff = ['duel', 'wager', 'market', 'mirrors'].includes(ch.id);
     const lead = leaderOf(g, pid), myRank = g.order.filter(p => g.P[p].glow > P.glow).length;
+    const last = xLastRound(g, ch, choice), wait = pol.expert && !pol.early && !last;   // the Expert keeps placement effects for the last round, when the standings are known
+    const pp0 = pol.expert && !wait && !C.glowOf ? xPlaceP(g, ch, pid, R) : null;
+    let shadeT = null;
     const val = c => {
+      if (wait && ['lowlight', 'starlure', 'mirrorshade'].includes(c.fx)) return 0;
+      if (pp0) switch (c.fx) {
+        case 'lowlight': return (c.gold ? 4 : 3) * pp0.low * 1.25;
+        case 'starlure': return (3 * pp0.first + (c.gold ? 1 * (1 - pp0.first) : 0)) * 1.25;
+        case 'mirrorshade': { let b = 0; for (const p of rivals(g, pid)) if (pp0.aw[p] - pp0.aw[pid] > b) { b = pp0.aw[p] - pp0.aw[pid]; shadeT = p; } return b; }
+      }
       switch (c.fx) {
         case 'glow': return 9;
         case 'lowlight': return C.glowOf ? 0 : myRank >= g.N / 2 ? 2 : 1.2;
@@ -3425,10 +3694,12 @@
     for (const c of opts.slice().sort((a, b) => val(b) - val(a))) {
       const v = val(c);
       if (v <= 0) continue;
-      if (c.src === 'spell') { if (spells >= pp.limit - pp.cast) continue; if (v < 1 || R.next() > pol.pcast + (v - 1.4) * .3) continue; spells++; }
-      else if (c.src === 'potion') { if (c.fx !== 'glow' && (v < 1.2 || R.next() > .35 + v * .1 - pol.hoard * .3)) continue; }
+      const sure = pp0 && ['lowlight', 'starlure', 'mirrorshade'].includes(c.fx) ? v >= (g.ci >= g.nch - 1 ? .8 : 1.7) : null;   // the Expert casts these on their expected value, not on a coin
+      if (c.src === 'spell') { if (spells >= pp.limit - pp.cast) continue; if (sure === false || sure == null && (v < 1 || R.next() > pol.pcast + (v - 1.4) * .3)) continue; spells++; }
+      else if (c.src === 'potion') { if (sure === false || sure == null && c.fx !== 'glow' && (v < 1.2 || R.next() > .35 + v * .1 - pol.hoard * .3)) continue; }
       else if (c.src === 'creature') { if (v < 1) continue; }
       const x = fillParams(S, g, pid, c, pol, R, ch, lead);
+      if (x && c.fx === 'mirrorshade' && shadeT) x.target = shadeT;
       if (x) casts.push(x);
       if (casts.length >= 3) break;
     }
@@ -3614,8 +3885,18 @@
     return 0;
   }
   const PASS_V = { stacks: 3, cellar: 2.6, classroom: 3, balcony: 2.8, lab: 3, nook: 2, crawl: 3, loft: 2.4 };
+  /* a quantal-response model of where rivals go, from public information only: door values if alone / shared, and Passages */
+  function doorOdds(g, pid) {
+    const cor = g.cor, k = kOf(g), ds = cor.doors, L = {}, H = {};
+    const lone = { library: 3.6, greenhouse: 2.6, study: 2.8, well: k.WELL_LONE * .6 + k.WELL_LONE_GLOW, trophy: k.TROPHY_LONE, menagerie: k.MENAG_LONE_BOND * .7, apothecary: 3.2, bellrope: k.BELL_LONE_GLOW + .5 }, shared = { library: 1.7, greenhouse: .8, study: .6, well: .6, trophy: 1, menagerie: .7, apothecary: 1.5, bellrope: 1.1 };
+    for (const d of ds) { L[d] = lone[d] || 2; H[d] = shared[d] || .7; if (d === cor.dark) { H[d] = L[d] - .4; L[d] = 2 * L[d] - .4; } if (d === 'crown') { L[d] = H[d] = Math.max(...ds.filter(x => x !== 'crown').map(x => lone[x] || 2)) - 1.6; } }
+    let q = {}; for (const d of ds) q[d] = 1 / (ds.length + 1); let ps = 1 / (ds.length + 1);
+    const others = rivals(g, pid), n = others.length, can = others.filter(p => g.P[p].passes > 0).length / Math.max(1, n);
+    for (let it = 0; it < 12; it++) { const w = {}, wp = can * Math.exp(2.6); let t = wp; for (const d of ds) { const a = Math.pow(1 - q[d], n); w[d] = Math.exp(a * L[d] + (1 - a) * H[d]); t += w[d]; } for (const d of ds) q[d] = .5 * q[d] + .5 * w[d] / t; ps = .5 * ps + .5 * wp / t; }
+    const o = {}; for (const d of ds) o[d] = Math.pow(1 - q[d], n); return o;
+  }
   function botDoors(S, g, pid, pol, R) {
-    const cor = g.cor, P = g.P[pid], N = g.N, D = cor.doors.length;
+    const cor = g.cor, P = g.P[pid], N = g.N, D = cor.doors.length, odds = pol.expert ? doorOdds(g, pid) : null;
     const pass = cor.passages[pid];
     const fin = (door, extra) => { const p = Object.assign({ door }, extra || {}); if (P.house === 'stormcrest' && P.crest > 0 && (cor.last || R.next() < .25)) { const o = cor.doors.filter(d => d !== 'crown' && d !== door); if (o.length) p.tailwind = o.sort((a, b) => doorValue(g, pid, b, pol, false) - doorValue(g, pid, a, pol, false))[0]; } return { kind: 'lock', payload: p }; };
     if (pol.random) {
@@ -3625,10 +3906,10 @@
       if (d === 'crown') return fin('crown', { crown: R.pick(cor.doors.filter(z => z !== 'crown')) });
       return fin(d);
     }
-    const A = kOf(g).AMB, shadow = P.amb === 'shadow' && P.st.shared <= A.shadowMiss;
+    const A = ambK(g), shadow = P.amb === 'shadow' && P.st.shared <= A.shadowMiss;
     let best = null, bv = -1e9;
     for (const d of cor.doors) {
-      const pAlone = d === 'library' ? .3 : Math.pow(1 - 1 / D, N - 1);
+      const pAlone = odds ? odds[d] : d === 'library' ? .3 : Math.pow(1 - 1 / D, N - 1);
       let lone = doorValue(g, pid, d, pol, true), shared = doorValue(g, pid, d, pol, false);
       if (d === cor.dark) { lone = lone * 2 - .4; shared = doorValue(g, pid, d, pol, true) - .4; }
       if (d === 'crown') shared = lone;
@@ -3702,6 +3983,8 @@
       while (ings.length > satchelCap(g)) ops.push({ op: 'discard', items: ['ing:' + ings.pop()] });
       return { kind: 'ws', payload: { ops, ready: true } };
     }
+    const kept = [];   // a Collector still building the set spends only duplicates (unless it can no longer finish)
+    if (P.amb === 'collector' && !P.st.collector && !(cor.last && new Set(ings).size < ambK(g).collector) && R.next() < .3 + pol.amb) for (const x of new Set(ings)) { kept.push(x); removeOne(ings, x); }
     let gilded = 0;   // gild first: casting Hearthbond can change the Keeper, and with it the Mosshorn's cheaper gild
     const gildWant = plain.length && (pol.hoard >= .4 || pol.engine >= .6 || P.amb === 'spellwright' || P.book.filter(s => s.gold).length < 1);
     if (gildWant) { const gs = gildSet(); if (gs && R.next() < .55 + .4 * Math.max(pol.hoard, pol.engine)) { for (const x of gs) removeOne(ings, x); ops.push({ op: 'gild', spell: plain[0].uid, ings: gs }); gilded++; } }
@@ -3731,7 +4014,7 @@
     const needed = new Set(); for (const id in CONTENT.potions) { const t = ings.slice(); const miss = CONTENT.potions[id].recipe.filter(x => !removeOne(t, x)); if (miss.length <= 1) for (const x of CONTENT.potions[id].recipe) needed.add(x); }
     const feed = [];
     for (const x of ings.slice()) { if ((x === fav && (feedMode || R.next() < .4)) || (feedMode && !needed.has(x) && R.next() < .6)) { if (P.amb === 'collector' && countOf(ings, x) === 1 && !cor.last) continue; feed.push(x); removeOne(ings, x); } }
-    while (ings.length > satchelCap(g)) { const x = ings.slice().sort((a, b) => ingValue(g, pid, a) - ingValue(g, pid, b))[0]; removeOne(ings, x); feed.push(x); }
+    while (ings.length && ings.length + kept.length > satchelCap(g)) { const x = ings.slice().sort((a, b) => ingValue(g, pid, a) - ingValue(g, pid, b))[0]; removeOne(ings, x); feed.push(x); }
     if (feed.length) ops.push({ op: 'feed', ings: feed });
     return { kind: 'ws', payload: { ops, ready: true } };
   }
@@ -3744,9 +4027,11 @@
     let n;
     const others = sum(rivals(g, pid).map(p => fin.res[p])), exp = (others + D) / T * 6.2;
     switch (pol.finale) {
+      case 'nash': { const x = finSolve(S, g)[pid]; n = x.opts[xDraw(x.w, R)]; break; }
       case 'random': n = R.int(D + 1); break;
       case 'allin': n = D; break;
       case 'spread': n = Math.ceil(D / T); break;
+      case 'burst': n = fin.toll === 1 ? Math.round(D * .6) : D; break;
       case 'late': n = T === 1 || exp * 1.3 >= fin.heart ? D : Math.min(D, R.int(2)); break;
       case 'expert': {
         if (T === 1) { n = D; break; }
@@ -3830,8 +4115,8 @@
       }
       case 'choose': {
         const ch = g.ch, C = CH[ch.id];
-        const choice = CHB[ch.id](S, g, ch, pid, pol, R);
-        const prep = botPrepared(S, g, ch, pid, pol, R);
+        const choice = ((pol.expert && XP[ch.id]) || CHB[ch.id])(S, g, ch, pid, pol, R);
+        const prep = botPrepared(S, g, ch, pid, pol, R, choice);
         const payload = { choice, casts: prep.casts };
         if (P.house === 'tidewell' && P.crest > 0 && C.undertow && !(C.undertow === 'target' && g.N === 2) && !pol.random && R.next() < .25) payload.undertow = true;
         try { STEP.choose.validate(S, pid, payload); } catch (e) { payload.casts = []; delete payload.undertow; try { STEP.choose.validate(S, pid, payload); } catch (e2) { payload.choice = C.dflt(g, ch, pid, R); } }
@@ -3859,13 +4144,15 @@
     return { kind: 'lock', payload: Object.assign(p, { step: st.id }) };
   }
   const POLX = {};
+  /* test variants for the simulator: a fixed Duel split, a fixed Warding commitment, placement spells cast without waiting */
+  const VARIANT = { duelhigh: { split: 'high' }, duellow: { split: 'low' }, duelany: { split: 'any' }, ward0: { ward: 0 }, ward2: { ward: 2 }, ward3: { ward: 3 }, early: { early: true } };
   function policyOf(name) {
     name = String(name || 'default');
     if (POL[name]) return POL[name];
     if (POLX[name]) return POLX[name];
     const [base, fin] = name.split('/');
     const p = Object.assign({}, POL[base] || POL.default);
-    if (fin) p.finale = fin;
+    if (fin && VARIANT[fin]) Object.assign(p, VARIANT[fin]); else if (fin) p.finale = fin;
     p.name = base === 'default' ? 'default' : name;
     return (POLX[name] = p);
   }
@@ -3886,7 +4173,7 @@
   const API = {
     CONTENT, K, lobby, apply, view, legal, deadline, timeout, bot, log,
     POLICIES: Object.keys(POL),
-    _: { LOT_V, POTION_V, SPELL_V, policyOf, applyMut, cloneState, makeRng, rngFor, hashStr, kOf, priority, brightestOf, placeAll, runePattern, ambitionProgress, ambitionMet, CH, STEP, POL, STALE, RuleError, choicesFor, castable, eventText, validateTweak, ownRefs }
+    _: { LOT_V, POTION_V, SPELL_V, policyOf, applyMut, cloneState, makeRng, rngFor, hashStr, kOf, priority, brightestOf, placeAll, runePattern, ambitionProgress, ambitionMet, ambText, ambK, CH, STEP, POL, STALE, RuleError, choicesFor, castable, eventText, validateTweak, ownRefs, duelSolve, wardSolve, finSolve, mirrorMix }
   };
   if (typeof Engine !== 'undefined' && Engine && typeof Engine === 'object') Object.assign(Engine, API);
   if (typeof module !== 'undefined' && module.exports) module.exports = API;

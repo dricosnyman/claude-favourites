@@ -1,0 +1,26 @@
+## --games 2500 --mix expert/ward0,expert,expert,expert --timetable warding
+| warding | 2500 | 4.4 | 2.2 | 13.6% | 52.4% | 1.38 | expert 61.3% |
+| warding | 4.24 | 4.42 |
+| H6 | Warding hold rate per wave; waves where all commit the same; Light committed 0/1/2/3/4 | 21.4%; 0.0%; 28.0% / 15.3% / 19.4% / 18.4% / 19.0% | 45–65%; (cut if > 60%) | part (1/2) |
+## --games 2500 --mix expert/ward0,expert,expert,expert --timetable warding --set WARD_HOLD=5
+| warding | 2500 | 4.8 | 2.5 | 15.2% | 53.9% | 1.37 | expert 57.2% |
+| warding | 4.22 | 4.45 |
+| H6 | Warding hold rate per wave; waves where all commit the same; Light committed 0/1/2/3/4 | 22.2%; 0.0%; 27.9% / 13.8% / 22.0% / 15.8% / 20.5% | 45–65%; (cut if > 60%) | part (1/2) |
+## --games 2500 --mix expert/ward0,expert,expert,expert --timetable warding --set WARD_HOLD=6
+| warding | 2500 | 5.2 | 3.0 | 15.6% | 53.2% | 1.36 | expert 54.1% |
+| warding | 4.20 | 4.43 |
+| H6 | Warding hold rate per wave; waves where all commit the same; Light committed 0/1/2/3/4 | 23.2%; 0.0%; 28.0% / 12.6% / 24.1% / 13.6% / 21.7% | 45–65%; (cut if > 60%) | part (1/2) |
+## --games 2500 --mix expert/ward0,expert,expert,expert --timetable warding --set WARD_VALIANT=3
+| warding | 2500 | 7.6 | 4.3 | 88.2% | 76.5% | 1.29 | expert 100.0% |
+| warding | 5.32 | 1.46 |
+| H6 | Warding hold rate per wave; waves where all commit the same; Light committed 0/1/2/3/4 | 38.6%; 0.0%; 30.6% / 5.6% / 26.3% / 0.0% / 37.5% | 45–65%; (cut if > 60%) | part (1/2) |
+## --games 2500 --mix expert --timetable warding --set WARD_HOLD=5
+| warding | 2500 | 7.0 | 1.8 | 31.4% | 56.1% | 1.33 | expert 100.0% |
+| H6 | Warding hold rate per wave; waves where all commit the same; Light committed 0/1/2/3/4 | 49.0%; 0.0%; 5.9% / 19.7% / 23.3% / 24.6% / 26.6% | 45–65%; (cut if > 60%) | pass |
+## --games 2500 --mix expert --timetable warding --set WARD_HOLD=6
+| warding | 2500 | 8.1 | 1.7 | 37.0% | 59.8% | 1.43 | expert 100.0% |
+| H6 | Warding hold rate per wave; waves where all commit the same; Light committed 0/1/2/3/4 | 49.8%; 0.0%; 5.3% / 18.3% / 26.9% / 21.4% / 28.1% | 45–65%; (cut if > 60%) | pass |
+## --games 2500 --mix expert --timetable warding --set WARD_VALIANT=3
+| warding | 2500 | 10.2 | 0.0 | 100.0% | 100.0% | 0.13 | expert 100.0% |
+| H6 | Warding hold rate per wave; waves where all commit the same; Light committed 0/1/2/3/4 | 61.7%; 100.0%; 0.0% / 0.0% / 50.0% / 0.0% / 50.0% | 45–65%; (cut if > 60%) | part (1/2) |
+DONE

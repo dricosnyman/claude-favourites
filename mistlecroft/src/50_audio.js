@@ -7,6 +7,8 @@
    Audio.play(name, {vol, pitch})  one-shot SFX. names:
         flip deal shake land whoosh cast chime success fail glow gong page whisper ooh aah
         tap toggle join leave error reveal surge fizzle tick heartbeat point seal drumroll
+        in the game: ignite beam hit parry miss count sting door bonk bubble brew plop gild crunch hatch kazoo
+        spark hex call (the creature: pass kind: 'quillsquid'…)
    Audio.music(on)                 start/stop the evening soundtrack (true/false)
    Audio.intensity(n)              0 ambient · 1 evening · 2 challenge · 3 finale (crossfades layers)
    Audio.duck(amount=.6, ms=1400)  dip the music under a big moment
@@ -98,7 +100,34 @@
     tick(t, o) { const d = out(.3 * o.vol); osc('sine', 1800 * o.pitch, t, .025, d, { v: .5 }); noise(t, .01, d, { bp: 3000, v: .3 }); },
     heartbeat(t, o) { const d = out(.7 * o.vol); [0, .22].forEach((dt, i) => { osc('sine', 62, t + dt, .18, d, { to: 44, v: i ? .6 : .9 }); noise(t + dt, .06, d, { lp: 180, v: .5 }); }); },
     seal(t, o) { const d = out(.6 * o.vol, .15); osc('sine', 160, t, .12, d, { to: 70, v: .9 }); noise(t, .04, d, { lp: 1200, v: .6 }); noise(t + .03, .25, d, { bp: 3500, q: .8, v: .12, a: .05 }); },
-    drumroll(t, o) { const d = out(.4 * o.vol, .2); const n = 26; for (let i = 0; i < n; i++) { const k = i / n; noise(t + i * .05, .04, d, { bp: 220 + k * 120, q: .9, v: .3 + k * .6 }); } }
+    drumroll(t, o) { const d = out(.4 * o.vol, .2); const n = 26; for (let i = 0; i < n; i++) { const k = i / n; noise(t + i * .05, .04, d, { bp: 220 + k * 120, q: .9, v: .3 + k * .6 }); } },
+    /* ---- the table (in-game) */
+    drum(t, o) { const d = out(.85 * o.vol, .35); osc('sine', 92 * o.pitch, t, .5, d, { to: 46 * o.pitch, v: 1 }); noise(t, .09, d, { lp: 420, v: .55 }); },
+    ignite(t, o) { const d = out(.42 * o.vol, .5); noise(t, .5, d, { bp: 700, q: .8, sweep: [[.18, 2600], [.5, 900]], v: .6, a: .05 }); osc('sine', 392 * o.pitch, t + .06, 1.3, d, { v: .5, a: .04, vib: [5, 3] }); bell(784 * o.pitch, t + .1, .3, d, 2.2); },
+    beam(t, o) { const d = out(.42 * o.vol, .45); osc('sawtooth', 300 * o.pitch, t, .26, (() => { const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(4200, t + .22); f.Q.value = 1.4; f.connect(d); return f; })(), { to: 1500 * o.pitch, v: .8, a: .02 }); noise(t, .28, d, { bp: 1500, q: 1.2, sweep: [[.24, 5200]], v: .5, a: .04 }); },
+    hit(t, o) { const d = out(.7 * o.vol, .35); osc('sine', 150, t, .22, d, { to: 60, v: 1 }); noise(t, .16, d, { bp: 1800, q: .7, sweep: [[.16, 500]], v: .8 }); [0, 7].forEach(s => bell(mtof(72 + s) * o.pitch, t + .02, .25, d, 1)); },
+    parry(t, o) { const d = out(.45 * o.vol, .7); [1, 1.19, 1.5].forEach((m, i) => bell(1180 * m * o.pitch, t + i * .012, .34, d, 1.5)); noise(t, .05, d, { hp: 4200, v: .5 }); osc('sine', 330, t, .3, d, { to: 420, v: .3 }); },
+    miss(t, o) { const d = out(.4 * o.vol, .4); noise(t, .6, d, { bp: 1400, q: 1.4, sweep: [[.5, 380]], v: .6, a: .08 }); },
+    count(t, o) { const d = out(.26 * o.vol, .2); bell(mtof(91) * o.pitch, t, .4, d, .5); },
+    sting(t, o) { const d = out(.5 * o.vol, .9); [38, 45, 50, 56].forEach((m, i) => osc(i % 2 ? 'triangle' : 'sawtooth', mtof(m) * o.pitch, t + i * .05, 2.2, (() => { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(260, t); f.frequency.linearRampToValueAtTime(1500, t + .9); f.frequency.linearRampToValueAtTime(240, t + 2.6); f.connect(d); return f; })(), { v: .26, a: .35, vib: [4, 2] })); noise(t, 2, d, { bp: 480, q: 3, sweep: [[1.8, 1400]], v: .16, a: .5 }); },
+    door(t, o) { const d = out(.55 * o.vol, .45); for (let i = 0; i < 7; i++) osc('sawtooth', (170 + i * 14 + R() * 24) * o.pitch, t + i * .07, .06, (() => { const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900 + i * 160; f.Q.value = 6; f.connect(d); return f; })(), { v: .5, a: .01 }); osc('sine', 88, t, .16, d, { to: 55, v: .9 }); noise(t + .1, .6, d, { bp: 900, q: .7, sweep: [[.6, 2600]], v: .2, a: .3 }); },
+    bonk(t, o) { const d = out(.6 * o.vol, .15); osc('sine', 330 * o.pitch, t, .16, d, { to: 160 * o.pitch, v: 1 }); osc('triangle', 720 * o.pitch, t, .07, d, { to: 420, v: .5 }); [0, .16, .32].forEach((x, i) => bell(1500 + i * 260, t + .18 + x, .12, d, .5)); },
+    bubble(t, o) { const d = out(.4 * o.vol, .2); for (let i = 0; i < 9; i++) { const f = 260 + R() * 520; osc('sine', f, t + i * .07 + R() * .03, .07, d, { to: f * 1.9, v: .5 }); } },
+    brew(t, o) { SFX.bubble(t, o); SFX.bubble(t + .45, o); const d = out(.4 * o.vol, .6); osc('sine', 130, t, 1.2, d, { to: 520, v: .3, a: .2 }); [0, 5, 9, 12].forEach((s, i) => bell(mtof(76 + s), t + 1.05 + i * .06, .32, d, 1.8)); },
+    plop(t, o) { const d = out(.5 * o.vol, .15); osc('sine', 420 * o.pitch, t, .1, d, { to: 900 * o.pitch, v: .8 }); noise(t + .02, .06, d, { bp: 900, v: .3 }); },
+    gild(t, o) { const d = out(.34 * o.vol, .7); for (let i = 0; i < 14; i++) bell(mtof(84 + [0, 2, 4, 7, 9, 12, 14][i % 7] + (i > 6 ? 5 : 0)), t + i * .055, .2, d, 1.1); noise(t, 1, d, { hp: 5200, v: .14, a: .4 }); },
+    crunch(t, o) { const d = out(.5 * o.vol, .1); for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) noise(t + i * .17 + k * .022, .02, d, { bp: 700 + R() * 1500, q: 2, v: .8 - k * .15 }); },
+    hatch(t, o) { const d = out(.6 * o.vol, .3); [0, .28, .5, .62, .7].forEach((x, i) => { noise(t + x, .05, d, { bp: 2200 + i * 300, q: 2.5, v: .7 }); osc('triangle', 900 - i * 60, t + x, .03, d, { v: .4 }); }); SFX.success(t + .85, { vol: o.vol, pitch: 1.12 }); },
+    kazoo(t, o) { const d = out(.3 * o.vol, .12); const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 1.6; f.connect(d); [[0, 392], [.2, 370], [.4, 349]].forEach(([x, fr]) => osc('sawtooth', fr, t + x, .17, f, { v: .8, a: .02, vib: [28, 14] })); osc('sawtooth', 330, t + .6, .8, f, { to: 120, glide: .8, v: .8, vib: [22, 16] }); },
+    spark(t, o) { const d = out(.32 * o.vol, .3); noise(t, .06, d, { hp: 4500, v: .6 }); osc('square', 1900 * o.pitch, t, .05, d, { to: 700, v: .12 }); bell(2100 * o.pitch, t + .02, .22, d, .5); },
+    hex(t, o) { const d = out(.45 * o.vol, .5); osc('sawtooth', 220, t, .7, (() => { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; f.connect(d); return f; })(), { to: 98, v: .5, vib: [11, 18] }); [0, 1, 6].forEach((s, i) => osc('sine', mtof(63 + s), t + i * .05, .8, d, { v: .25, vib: [7, 9] })); },
+    call(t, o) { /* the creature: o.kind = species */ const d = out(.45 * o.vol, .5), k = o.kind;
+      if (k === 'lanterntoad') [0, .24].forEach(x => osc('sawtooth', 120, t + x, .17, (() => { const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = 4; f.connect(d); return f; })(), { to: 175, v: 1, vib: [32, 30] }));
+      else if (k === 'puddlewisp') [0, .09, .17, .28, .36].forEach((x, i) => osc('sine', 900 + (i % 3) * 220, t + x, .09, d, { to: 1400 + i * 90, v: .5 }));
+      else if (k === 'thunderlark') { [0, .1, .2, .34].forEach((x, i) => osc('sine', 2100 + i * 240, t + x, .1, d, { to: 2900 - i * 120, v: .4 })); noise(t + .4, .7, d, { lp: 240, v: .6, a: .1 }); }
+      else if (k === 'mosshorn') osc('triangle', 330, t, .9, d, { to: 440, glide: .3, v: .6, a: .08, vib: [6, 7] });
+      else if (k === 'quillsquid') [0, .16, .3].forEach(x => { noise(t + x, .1, d, { bp: 700, q: 5, sweep: [[.1, 1600]], v: .7 }); osc('sine', 500, t + x, .1, d, { to: 260, v: .4 }); });
+      else { osc('sawtooth', 160, t, .5, (() => { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700; f.connect(d); return f; })(), { to: 105, v: .8, vib: [16, 14] }); noise(t + .55, .18, d, { hp: 2400, v: .6 }); } }
   };
   function crowd(t, o, formants, spread) {
     const d = out(.45 * o.vol, .6), n = 7;

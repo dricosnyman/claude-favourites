@@ -1,0 +1,25 @@
+## --games 1500 --mix expert --timetable beast --set BEAST_TWO_FROM=4
+Completed 1500, stuck/crashed 0, bot actions refused 0, invariant violations 0. 121 games/s.
+| beast | 1500 | 4.1 | 5.8 | 64.0% | 73.2% | 1.45 | expert 100.0% |
+| beastfriend | 750 | 7.9% | 27.5% | expert 7.9% |
+| H7 | Beast round-1 guesses; correct guesses; Test gain (points) | 0.0%; 64.2%; 1.62 | 10–40%; 35–60%; ≤ +2 |
+| H22 | Keeper win rate; Keeper's Pride + creature Glow per game | 54.6%; 3.00 | ≤ baseline + 5 pp; ≤ 6 |
+## --games 2500 --mix all8 --timetable beast --set BEAST_TWO_FROM=4
+Completed 2500, stuck/crashed 0, bot actions refused 0, invariant violations 0. 205 games/s.
+| beast | 2500 | 4.1 | 5.0 | 50.1% | 68.2% | 1.30 | expert 20.4% |
+| beastfriend | 1217 | 6.0% | 26.5% | ambition 8.7%, aggressor 6.6%, hoarder 4.3%, random 1.6%, greedy 3.9%, engine 9.1%, expert 4.4%, cautious 8.2% |
+| H7 | Beast round-1 guesses; correct guesses; Test gain (points) | 12.3%; 74.9%; 1.99 | 10–40%; 35–60%; ≤ +2 |
+| H22 | Keeper win rate; Keeper's Pride + creature Glow per game | 49.2%; 3.24 | ≤ baseline + 5 pp; ≤ 6 |
+## --games 1500 --mix expert --timetable beast --set BEAST_TWO_FROM=5
+Completed 1500, stuck/crashed 0, bot actions refused 0, invariant violations 0. 123 games/s.
+| beast | 1500 | 3.9 | 6.1 | 61.1% | 73.1% | 1.59 | expert 100.0% |
+| beastfriend | 750 | 6.5% | 26.8% | expert 6.5% |
+| H7 | Beast round-1 guesses; correct guesses; Test gain (points) | 0.0%; 60.3%; 1.47 | 10–40%; 35–60%; ≤ +2 |
+| H22 | Keeper win rate; Keeper's Pride + creature Glow per game | 52.5%; 2.88 | ≤ baseline + 5 pp; ≤ 6 |
+## --games 2500 --mix all8 --timetable beast --set BEAST_TWO_FROM=5
+Completed 2500, stuck/crashed 0, bot actions refused 0, invariant violations 0. 204 games/s.
+| beast | 2500 | 3.7 | 5.3 | 46.6% | 66.8% | 1.38 | expert 19.5% |
+| beastfriend | 1217 | 5.7% | 25.6% | ambition 7.6%, aggressor 6.6%, hoarder 4.3%, random 1.6%, greedy 3.9%, engine 9.1%, expert 5.0%, cautious 6.2% |
+| H7 | Beast round-1 guesses; correct guesses; Test gain (points) | 12.3%; 68.3%; 2.08 | 10–40%; 35–60%; ≤ +2 |
+| H22 | Keeper win rate; Keeper's Pride + creature Glow per game | 49.7%; 3.04 | ≤ baseline + 5 pp; ≤ 6 |
+DONE

@@ -1,0 +1,11 @@
+## 2 players
+Completed 4000, stuck/crashed 0, bot actions refused 0, invariant violations 0. 167 games/s.
+## 3 players
+Completed 4000, stuck/crashed 0, bot actions refused 0, invariant violations 0. 96 games/s.
+## 4 players
+Completed 4000, stuck/crashed 0, bot actions refused 0, invariant violations 0. 51 games/s.
+## 5 players
+Completed 4000, stuck/crashed 0, bot actions refused 0, invariant violations 0. 26 games/s.
+## 6 players
+Completed 4000, stuck/crashed 0, bot actions refused 0, invariant violations 0. 8 games/s.
+DONE

@@ -1,0 +1,23 @@
+const { S, sleep, table, info } = require('./lib.js'), fs = require('fs');
+const A = process.argv.slice(2), opt = (n, d) => { const i = A.indexOf('--' + n); return i >= 0 ? A[i + 1] : d; };
+(async () => {
+  const n = +opt('n', 4), dir = S + '/shots/best'; fs.mkdirSync(dir, { recursive: true });
+  const G = await table({ n, ui: [0], dsf: 2.625, start: { length: 'short', timetable: ['duel', 'market', 'tug'], challenges: 3, pace: 'normal', villain: opt('villain', 'bride'), creature: opt('creature') , forfeits: true }, delay: [900, 2200] });
+  const p = G.pages[0], shot = async nm => { await p.screenshot({ path: `${dir}/${nm}.png` }); console.log(nm); };
+  const until = async (f, ms = 240000) => { const t = Date.now(); while (Date.now() - t < ms) { const i = await info(p).catch(() => null); if (i && f(i)) return i; await sleep(50); } throw new Error('never ' + f); };
+  const hold = async on => { for (const q of G.pages) await q.evaluate(o => { __D.on = o; }, on); };
+  const step = t => i => !i.playing && i.type === t && !i.locked, beat = (b, r) => i => i.playing && i.beat === b;
+  await until(step('rite')); await hold(false); await sleep(1300); await p.locator('.rc').first().tap(); await sleep(900); await shot('01-rite'); await hold(true);
+  await until(beat('rite')); await sleep(2600); await shot('02-lanterns-lit');
+  await until(step('draft')); await hold(false); await sleep(900); await shot('03-draft'); await hold(true);
+  await until(beat('term')); await sleep(2900); await shot('04-villain');
+  await until(step('brief')); await hold(false); await sleep(2200); await shot('05-title-card'); await hold(true);
+  await until(beat('roll')); await sleep(900); await shot('06-duel-roll');
+  await until(step('choose')); await hold(false); await sleep(900); await p.locator('.due [data-at], .dl-r, .rvd').first().tap({ timeout: 1500 }).catch(() => {}); await sleep(900); await shot('07-duel-choose'); await hold(true);
+  await until(beat('reveal')); await sleep(3300); await shot('08-duel-beams'); await sleep(1500); await shot('09-duel-hit');
+  await until(beat('awards')); await sleep(5200); await shot('10-awards');
+  await until(step('doors')); await hold(false); await sleep(700); await p.locator('.door').last().tap(); await sleep(800); await shot('11-doors'); await hold(true);
+  await until(beat('doors')); await sleep(3000); await shot('12-doors-open');
+  await until(step('workshop')); await hold(false); await sleep(3500); await shot('13-workshop'); await hold(true);
+  console.log('errors', G.errors.length, G.errors.slice(0, 3).join('\n')); await G.b.close(); G.srv.close();
+})().catch(e => { console.error('FATAL', e); process.exit(1); });

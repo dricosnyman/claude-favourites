@@ -1,6 +1,17 @@
 # Mistlecroft: The Lantern Cup — Rulebook and Content Spec
 
-**Version 2.0.** Revised after CRITIQUE.md, under the lead's binding decisions. This is the source of truth for the engine, the UI and the simulations.
+**Version 2.1.** Version 2.0 (revised after CRITIQUE.md, under the lead's binding decisions) with numbers tuned by simulation. This is the source of truth for the engine, the UI and the simulations.
+
+## Changelog v2.0 → v2.1 (numbers only; no rule changed)
+Evidence for every line is in BALANCE.md. Where the older v2.0 list below names a different number, this list wins.
+- **Finale**: `HEART_PER_DIE` 5 → 6 (Rust Warden 4.5 → 5.5, Long Night 5.5 → 6.5), because the Heart fell in the first toll in a quarter of games.
+- **Dusk**: `DUSK_PER_CHALLENGE` 1 → 2, because most villains reached the finale with almost no Dusk.
+- **The Warding**: Craven −3 → −1, which turns "everyone gives the same" into a real decision. `WARD_BASE` is now set per player count: +4 / +3 / +2 / +0 / −2 for N = 2 / 3 / 4 / 5 / 6 (was +2 for all).
+- **Sulking Beast**: a Sniff finds 1 clue on 1–4 (was 1–3), 2 clues on 5, and 2 clues plus a Spark on 6.
+- **Creatures**: Keeper's Pride 2/4/6 → 1/2/3. The Mighty Lanterntoad no longer gives +1 Resolve.
+- **Ambitions**: Alchemist 3 → 2 potions, Beastfriend 6 → 7 Bond, Steady Hand 3 → 4 challenges, Gambler 2 → 1 Spark, Lightbringer 2 → 1 toll, Night Owl 30 → 33 damage, Dawnbringer 3 → 2 Dusk. Terms that are not 5 challenges long have their own numbers (§12).
+- **Timers**: most choice timers are longer (§4–§6, §10.2), so that nobody has to read a card in 12 seconds. The whole timer budget goes from 21 to 28 minutes. The step still ends as soon as everyone has locked.
+- **Term length**: Long is 7 challenges (was 6). The length estimates in §1 and §14 are corrected.
 
 ## Changelog v1.0 → v2.0 (the delta for the engine builder)
 **Structure**
@@ -65,17 +76,17 @@ You are first-year students at **Mistlecroft Academy**, which rises from a valle
 | Clock | What happens |
 |---|---|
 | 0:00–1:00 | Join with a code or link; pick a familiar and a hat. A 20-second cold open: the misty valley, the lanterns, the villain's silhouette. |
-| 1:00–3:30 | Lantern Rite (house), spell draft (keep 2 of 3), Ambition (keep 1 of 2), term reveal, and a 30-second practice roll that teaches Sparks. |
-| 3:30–7:30 | Challenge 1 (about 2:30), then Corridor 1 (about 1:15). |
-| 7:30–11:30 | Challenge 2 and Corridor 2. |
-| 11:30–15:30 | Challenge 3 and Corridor 3. Halfway: the Chronicle snapshots the standings. |
-| 15:30–19:30 | Challenge 4 and Corridor 4. |
-| 19:30–23:30 | Challenge 5 and the **Last Corridor**. |
-| 23:30–28:30 | The Long Bell: a 30-second intro, 3 tolls of about 1:20 each, then the Last Light. |
-| 28:30–31:00 | The Reckoning: finale awards, Keeper's Pride, Ambitions revealed one by one, the winner. |
-| 31:00–33:00 | The Chronicle, then "Play again" with the same room. |
+| 1:00–4:00 | Lantern Rite (house), spell draft (keep 2 of 3), Ambition (keep 1 of 2), term reveal, and a 30-second practice roll that teaches Sparks. |
+| 4:00–7:15 | Challenge 1 (about 2:00), then Corridor 1 (about 1:15). |
+| 7:15–10:30 | Challenge 2 and Corridor 2. |
+| 10:30–13:45 | Challenge 3 and Corridor 3. Halfway: the Chronicle snapshots the standings. |
+| 13:45–17:00 | Challenge 4 and Corridor 4. |
+| 17:00–20:15 | Challenge 5 and the **Last Corridor**. |
+| 20:15–24:00 | The Long Bell: 3 tolls of about 1:00 each, then the Last Light. |
+| 24:00–25:30 | The Reckoning: finale awards, Keeper's Pride, Ambitions revealed one by one, the winner. |
+| 25:30–28:00 | The Chronicle, then "Play again" with the same room. |
 
-With talk, laughter and first-game tutorial cards, a real 4-player evening runs 36–46 minutes. A 6th player adds about 4 minutes.
+This is a table that uses about 60% of each timer. If every timer ran out, the timed part would last 28 minutes instead of 19. With the lobby and the Chronicle, a standard 4-player evening runs **25–35 minutes**; a Long term of 7 challenges runs **32–45 minutes**. The number of players changes this by less than a minute, because everything is simultaneous.
 
 ---
 
@@ -142,12 +153,12 @@ Every challenge uses the same steps; multi-round challenges loop steps 2–6 for
 
 | Step | Timer | What happens | What each phone shows |
 |---|---|---|---|
-| **1. Briefing** | 12 s (ends when all tap Ready) | The challenge card: its two-sentence pitch and its scoring. A 15-second demo plays the first time a group meets the challenge. | Card art, the pitch, a glow on spells in your book that are useful here, and the villain's sigil over the Brightest. |
+| **1. Briefing** | 25 s (ends when all tap Ready) | The challenge card: its two-sentence pitch and its scoring. A 15-second demo plays the first time a group meets the challenge. | Card art, the pitch, a glow on spells in your book that are useful here, and the villain's sigil over the Brightest. |
 | **2. Choose** | `T_CHOOSE` 30 s (per-challenge overrides) | Make your secret choice. Optionally attach **one PREPARED spell** and any PREPARED potions, then lock. The step ends early when everyone has locked. | Your options as big cards, the spell and potion tray, a timer ring, and rivals' lock lights (who has locked, never what). |
 | **3. Second Look** | 8 s, only if someone is entitled | Everyone entitled by Kindlewink, Owlsight or the Quillsquid sees what they are entitled to, all at once, and may change their own choice. Watched players cannot change. | Watchers see the peeked choice; everyone else sees "someone is taking a second look…" |
 | **4. Reveal** | 3 s | Every choice, spell and potion flips at the same moment on every phone. *Undertow* (8 s), if declared, happens now. | The Circle: every avatar with its choice flipping face up. |
 | **5. Roll** | 6 s | Everyone who must roll rolls together; auto-roll at timeout. | Your dice big (shake or tap), rivals' dice small around the Circle. |
-| **6. Tweak** | `T_TWEAK` 7 s (ends when all tap Done) | Secretly submit Spark rerolls (1 Spark per die), **one QUICK spell** (if you cast no PREPARED spell this challenge) and any QUICK potions. Players can set an *auto-Spark* preset ("reroll my 1s"). The window is **skipped** when no player has a Spark, a potion or an uncast QUICK spell. | Your dice with a Spark button under each, plus your QUICK spells and potions. |
+| **6. Tweak** | `T_TWEAK` 12 s (ends when all tap Done) | Secretly submit Spark rerolls (1 Spark per die), **one QUICK spell** (if you cast no PREPARED spell this challenge) and any QUICK potions. Players can set an *auto-Spark* preset ("reroll my 1s"). The window is **skipped** when no player has a Spark, a potion or an uncast QUICK spell. | Your dice with a Spark button under each, plus your QUICK spells and potions. |
 | **7. Score** | 4 s | Resolve in the fixed order below, then score. At the end of the challenge, Glow flies into the lanterns. | The scoreboard animates, then the lanterns fill. |
 
 **One spell per challenge**, across all its rounds (PREPARED or QUICK). CORRIDOR spells are separate. Potions are unlimited, each single use. In multi-round challenges, a spell or potion affects only the round it is used in, unless its text says "this challenge" or depends on your final placement.
@@ -201,7 +212,7 @@ The top strip of every phone always shows the lanterns, Dusk (a creeping vignett
 
 After each challenge comes a Corridor (5 per game; the 5th is the **Last Corridor**). It is fully simultaneous, with a target length of 75 s.
 
-### Step A: Doors (20 s to choose, 4 s reveal)
+### Step A: Doors (30 s to choose, 4 s reveal)
 Doors are shown face up with their offers. The **Library** is always present, plus `DOORS_EXTRA` other door types, all different (N = 2: 1; N = 3–4: 2; N = 5–6: 3). Each phone also privately shows **one Passage**, dealt at random for that player each Corridor. Choose a door, or your Passage if you have a use left. On the reveal, everyone sees who went through which door; Passage-takers show only as "slipped away".
 - **Alone at a door**: take the *lone* reward.
 - **Sharing a door** ("bumped heads"): everyone there takes the *shared* reward. Item picks are made in Priority order (trailing players first).
@@ -229,7 +240,7 @@ If a new spell would exceed BOOK_CAP, discard a spell to make room or decline th
 7. *Trophy Crawlspace*: 3 Glow.
 8. *Bell Loft*: Dusk −2 and 1 Glow.
 
-### Step B: Workshop (`T_WORKSHOP` 30 s, ends when all tap Ready)
+### Step B: Workshop (`T_WORKSHOP` 45 s, ends when all tap Ready)
 **Four actions**, all simultaneous and instant:
 1. **Brew**: discard a recipe's ingredients and take the potion (POTION_CAP 3).
 2. **Gild**: discard **3 ingredients of different types** to turn one of your spells gold, permanently.
@@ -257,7 +268,7 @@ Unless stated otherwise, the challenge score becomes Glow through Standard Award
 **Rules.** 3 volleys. Each volley:
 1. **Roll**: each player rolls 2 Wand dice, visible to all. No Surges.
 2. **Tweak**: Spark rerolls (the results are public) and QUICK effects.
-3. **Choose** (20 s): a target rival, and which die is your **Strike** and which your **Guard**.
+3. **Choose** (30 s): a target rival, and which die is your **Strike** and which your **Guard**.
 4. **Reveal** all targets and splits.
 
 **Resolution.** For each attacker A aiming at B: if A's Strike > B's Guard, it is a **Hit** and A scores +3. Otherwise (equal or lower) it is a **Parry** and B scores +3. Your Guard defends against every attack aimed at you.
@@ -328,7 +339,7 @@ The raid also ends when nobody is inside, or after round 8, when everyone still 
 2. **Tweak**: private Spark rerolls and QUICK effects.
 3. **Show** (10 s): turn 1 of your 3 dice face up for everyone. The default is your lowest die.
 4. **Talk** (`T_TALK` 45 s): open table talk; lies are allowed. Shushed players use emoji Whispers only.
-5. **Choose** (20 s): guess G, the total Stars among all dice (0 to 3N).
+5. **Choose** (25 s): guess G, the total Stars among all dice (0 to 3N).
 6. **Reveal** all dice and guesses.
 
 **Score**: |G − actual| = 0 → 10; 1 → 6; 2 → 3; ≥ 3 → 0. **Tie-break**: none.
@@ -347,7 +358,7 @@ The raid also ends when nobody is inside, or after round 8, when everyone still 
 **Pitch.** A travelling night market lays out its Lots, and everyone secretly splits 10 Moonbeams between them. The highest bid on each Lot wins it, and every two Moonbeams you keep become a Glow.
 
 **Rules.** Lots = max(2, min(N − 1, 4)). Each player has 10 Moonbeams (this challenge only).
-- **Choose** (40 s): whole-Moonbeam bids on any Lots (total ≤ 10). A bid of 0 is no bid.
+- **Choose** (50 s): whole-Moonbeam bids on any Lots (total ≤ 10). A bid of 0 is no bid.
 - **Reveal.** Each Lot goes to its highest bidder, who pays the bid; losing bids are returned. Ties go to a roll-off (Wand die; Sparks may reroll; ties reroll). A Lot with no bids is discarded.
 
 **Scoring (no Standard Awards).** Glow = ⌈kept Moonbeams ÷ 2⌉ (0–5), plus the Lots you won. For **consolation, Bounty and Defiance**, players are ranked by kept Moonbeams.
@@ -365,7 +376,7 @@ The raid also ends when nobody is inside, or after round 8, when everyone still 
 ### 6.6 Hall of Mirrors — *Tactics*, about 2:30
 **Pitch.** Enchanted mirrors each promise a prize worth more dice the deeper you go, and everyone secretly steps up to one. Stand alone and you roll for the whole prize; share a mirror and only the best roller there scores.
 
-**Rules.** M = min(max(N, 3), 5) mirrors; mirror k rolls k Wand dice. Mirror 1 (*Honest*) also gives everyone there 1 Spark; mirror 2 (*Laughing*) gives everyone there 1 random ingredient. 3 rounds: choose (20 s), reveal, roll, tweak.
+**Rules.** M = min(max(N, 3), 5) mirrors; mirror k rolls k Wand dice. Mirror 1 (*Honest*) also gives everyone there 1 Spark; mirror 2 (*Laughing*) gives everyone there 1 random ingredient. 3 rounds: choose (25 s), reveal, roll, tweak.
 - **Alone**: score your total.
 - **Shared**: everyone there rolls its dice, and only the highest total scores. If the top totals tie, each tied player scores half their total, rounded up.
 
@@ -383,9 +394,9 @@ The raid also ends when nobody is inside, or after round 8, when everyone still 
 **Pitch.** The term's creature is sulking and craves one of the six ingredients. Each round, either lock in a guess for big points or Sniff around for more private clues, but every round you wait is worth less.
 
 **Rules.** The **Craving** (1 of 6 ingredients) is drawn secretly. Each player privately learns 1 random non-Craving (players may learn the same one). Up to 3 rounds:
-1. **Choose** (25 s): GUESS (name an ingredient) or SNIFF. Once per challenge, you may also **Test**: discard 1 ingredient from your satchel. The answer (is it the Craving?) arrives privately at the Reveal and helps from the next round. Round 3 allows GUESS only.
+1. **Choose** (30 s): GUESS (name an ingredient) or SNIFF. Once per challenge, you may also **Test**: discard 1 ingredient from your satchel. The answer (is it the Craving?) arrives privately at the Reveal and helps from the next round. Round 3 allows GUESS only.
 2. **Reveal**: everyone sees *who* guessed, never *what*.
-3. **Roll**: each Sniffer rolls 1 Wand die. On 1–3 they learn 1 new non-Craving; on 4–5, 2; on 6, 2 plus 1 Spark. Clues are drawn at random from the non-Cravings that player does not know yet. If none remain, they learn the Craving, but they can still only Guess in a later round.
+3. **Roll**: each Sniffer rolls 1 Wand die. On 1–4 they learn 1 new non-Craving; on 5, 2; on 6, 2 plus 1 Spark. Clues are drawn at random from the non-Cravings that player does not know yet. If none remain, they learn the Craving, but they can still only Guess in a later round.
 
 Guessers sit out the later rounds. Open talk is allowed (share clues, or lie).
 
@@ -397,7 +408,7 @@ Guessers sit out the later rounds. Open talk is allowed (share clues, or lie).
 
 **Spell notes.** Bonuses add to a correct score only; hexes subtract from a rival's score (minimum 0). *Kindlewink* shows one rival's clue list. Rerolls work on the Sniff die.
 
-**Maths.** Expected score is 2.92 without a Test and 4.90 with one (critic DP), so early guessing is a live gamble and the Test is worth an ingredient without being a lock (band H7).
+**Maths.** Only the order of the scores matters for the awards, so the question is when to jump ahead of the others. In equilibrium (4 players, Tests available) about 80% of guesses come in round 2 with two or three ingredients left, about 20% wait for round 3, and 60% are right (band H7). Before v2.1 the clues came so fast that waiting was nearly safe.
 
 **Demo.** A sulky creature with its back turned and six ingredient icons, two crossed out on your phone. One familiar slams down a guess early; another sniffs, rolls a 5, and two more are crossed out. Reveal: Moonmoss. "+9, and it purrs." Caption: "Guess now for more, or wait to be sure?"
 
@@ -405,9 +416,9 @@ Guessers sit out the later rounds. Open talk is allowed (share clues, or lie).
 **Pitch.** Everyone secretly picks a target number for tonight's star count, then all roll two dice into the shared sky. Over two rounds of nudges you pull the sky towards your number, and every nudge you make tells the table where you are pulling.
 
 **Rules.** Centre C = 7N.
-1. **Choose** (20 s): a secret **Target** T, from C − 6 to C + 6. It stays hidden until the end.
+1. **Choose** (25 s): a secret **Target** T, from C − 6 to C + 6. It stays hidden until the end.
 2. **Roll**: everyone rolls 2 Wand dice in public. No Surges. Sky = the sum of all dice.
-3. **Nudge rounds** (×2, 20 s each): secretly choose 1 free nudge (move one of your own dice ±1, keeping it within 1–6) or pass. You may buy up to 2 extra nudges at 1 Spark each. All nudges reveal together and the Sky updates.
+3. **Nudge rounds** (×2, 25 s each): secretly choose 1 free nudge (move one of your own dice ±1, keeping it within 1–6) or pass. You may buy up to 2 extra nudges at 1 Spark each. All nudges reveal together and the Sky updates.
 
 **Score** = max(0, 10 − 2 × |Sky − T|). **Tie-break**: fewer Sparks spent.
 
@@ -425,7 +436,7 @@ Guessers sit out the later rounds. Open talk is allowed (share clues, or lie).
 **Pitch.** Stir your cauldron towards a Perfect 20 without boiling over: each round, secretly Stir for a random die, Add an ingredient for its exact heat, or Settle. The highest brew at or under 20 wins.
 
 **Rules.** Starting heat = 6 + 1 Wand die, rolled in public. No Surges. Ingredient heat: Dewcap 1, Moonmoss 2, Frostfern 3, Starsalt 4, Emberroot 5, Stormseed 6. Up to 4 rounds:
-1. **Choose** (15 s): STIR (+1 Wand die), ADD (discard 1 ingredient and add its heat; **at most once per contest**) or SETTLE (locked for the rest of the contest).
+1. **Choose** (20 s): STIR (+1 Wand die), ADD (discard 1 ingredient and add its heat; **at most once per contest**) or SETTLE (locked for the rest of the contest).
 2. **Reveal** (including the ingredient added).
 3. **Roll** (Stirrers), then Tweak.
 4. Heat over 20 means **Boiled Over**: score 0, and you are out.
@@ -448,30 +459,30 @@ The contest ends after round 4, or when everyone has Settled or Boiled.
 **Pitch.** Tonight's villain batters the school's wards twice, and everyone secretly pours Light into the barrier. If it holds, everyone who chipped in scores and the Dusk recedes; if it breaks, whoever gave the least is branded a coward.
 
 **Rules.** Each player has 6 Light for this challenge. 2 waves:
-1. **Choose** (20 s): commit 0–4 Light (no more than you have left).
+1. **Choose** (25 s): commit 0–4 Light (no more than you have left).
 2. **Reveal** the commitments.
-3. **Roll**: villain **Strength** = (N − 1) shared Wand dice + `WARD_BASE` 2. No Surges; no rerolls.
+3. **Roll**: villain **Strength** = (N − 1) shared Wand dice + `WARD_BASE` (+4 / +3 / +2 / +0 / −2 for N = 2 / 3 / 4 / 5 / 6). No Surges; no rerolls.
 4. **Tweak**: each Spark spent adds +2 Light to your commitment (not taken from your 6).
-5. **Resolve**: Ward = the sum of commitments. If Ward ≥ Strength the ward **holds**: Dusk −1, and each player who committed ≥ 1 scores **+4**. Otherwise it **breaks**: Dusk +1, and the player(s) with the lowest commitment score **−3** (*Craven*). Either way, the top committer(s) with ≥ 1 score +2 (*Valiant*).
+5. **Resolve**: Ward = the sum of commitments. If Ward ≥ Strength the ward **holds**: Dusk −1, and each player who committed ≥ 1 scores **+4**. Otherwise it **breaks**: Dusk +1, and the player(s) with the lowest commitment score **−1** (*Craven*). Either way, the top committer(s) with ≥ 1 score +2 (*Valiant*).
 
 **Score**: the wave points plus 1 per unspent Light, minimum 0 in total. **Tie-break**: the higher total commitment.
 
-**Scaling.** Strength (N − 1) × 3.5 + 2 keeps pace with the Light committed.
+**Scaling.** `WARD_BASE` falls as the table grows, because a bigger table free-rides more: each extra player adds 3.5 Strength but, in equilibrium, only about 2 Light.
 
 **Default.** Commit 2 each wave.
 
 **Spell notes.** A bonus adds +N Light to your commitment. A hex removes N of a rival's committed Light (minimum 0), which can break the ward. *Glimmerward* and *Shroud* protect your commitment. *Undertow* cannot change commitments.
 
-**Maths.** Re-running the critic's fictitious-play model (4 players, ranked awards, Craven −3, hold +4, no Sparks) converges to everyone committing (3,3) in 98% of plays. With a base of +3 the ward holds 37% of waves; with +2, it holds **49%**, inside the H6 band of 45–65%. Spark-Light can only raise this. **Probation**: this challenge is cut if the simulations cannot reach a 40% hold rate, or if Expert play converges to identical commitments in more than 60% of Wardings (that would be a decision-free tie).
+**Maths.** With Craven −3 the only equilibrium is that everyone gives the same: four Experts gave identical Light in about 85% of waves, which is exactly the decision-free tie this challenge was on probation for. With Craven −1, giving nothing becomes a real temptation, Experts mix over all five amounts, no two waves look alike, and the ward holds about 49% of waves (64% in mixed tables; band H6 is 45–65%). **The probation is over: the Warding stays.**
 
-**Demo.** A shimmering dome; four familiars pour beams in: 3, 0, 4, 2. The villain rolls 10 and the dome holds at 9 + 2 Spark-light. "+4 to everyone who helped." Next wave it shatters: "CRAVEN −3" stamps the one who gave 0. Caption: "Give, or let the others give?"
+**Demo.** A shimmering dome; four familiars pour beams in: 3, 0, 4, 2. The villain rolls 10 and the dome holds at 9 + 2 Spark-light. "+4 to everyone who helped." Next wave it shatters: "CRAVEN −1" stamps the one who gave 0. Caption: "Give, or let the others give?"
 
 ### 6.11 Rune Weaving — *Tactics*, about 2:30
 **Pitch.** Glowing runes tumble onto the loom and everyone secretly claims one, but two claims on the same rune mean a roll-off. Weave four runes into pairs, sets and runs for points.
 
 **Rules.** 4 rounds:
 1. **Roll** N + 1 shared Wand dice: the runes on offer (faces 1–6). No Surges.
-2. **Choose** (15 s): claim one rune.
+2. **Choose** (20 s): claim one rune.
 3. **Reveal.** An uncontested claim takes its rune. A contested rune goes to a roll-off (1 Wand die each; highest wins; ties reroll; Sparks may reroll). Losers get nothing this round, plus 1 Spark.
 
 **Score**: the sum of your rune faces plus your single best pattern: Pair +3, Two Pair +7, Run of 3 +6, Three of a Kind +9, Run of 4 +12, Four of a Kind +15. **Tie-break**: the higher best pattern.
@@ -553,12 +564,12 @@ One creature is drawn per term. It hatches from an egg and grows with the **tota
 
 **Stage thresholds (total Bond: Young / Grown / Mighty)**: N = 2: 3/6/10 · N = 3: 3/7/12 · N = 4: 4/9/15 · N = 5: 5/11/18 · N = 6: 6/13/21.
 
-**Keeper's Pride** at the Reckoning: Young +2, Grown +4, Mighty +6 Glow.
+**Keeper's Pride** at the Reckoning: Young +1, Grown +2, Mighty +3 Glow.
 
 | Creature | Favourite | Young | Grown | Mighty (evening, then finale) |
 |---|---|---|---|---|
 | **Bramblewump**, a sulky thorn-furred beast that sneezes sparks | Emberroot | Q, once per challenge: reroll one of your dice. | Q, once per challenge: one rival −2 to a roll total (a hex). | Gain 1 Spark at each challenge's start. Finale: your first Eclipse in each toll is rerolled free. |
-| **Lanterntoad**, a pudding-round toad with a glowing throat | Starsalt | Q, once per challenge: +1 to one roll total. | Gain 1 Glow at each Workshop's start. | Each of your Surges adds +2. Finale: +1 Resolve, and your Full Moons count 14. |
+| **Lanterntoad**, a pudding-round toad with a glowing throat | Starsalt | Q, once per challenge: +1 to one roll total. | Gain 1 Glow at each Workshop's start. | Each of your Surges adds +2. Finale: your Full Moons count 14. |
 | **Puddlewisp**, a giggling fountain spirit | Dewcap | Gain 1 random ingredient at each Workshop's start. | At a shared door you pick first, ignoring Priority order. | When brewing, one ingredient of a recipe may be any type. Finale: once, after a roll, reroll all your Moon dice free. |
 | **Thunderlark**, a storm-feathered songbird | Stormseed | Gain 1 Spark the first time you Surge in each challenge. | Q, once per challenge: a free Starfall (base side). | Your hexes are 2 stronger. Finale: +3 damage in each toll you commit 1 or more dice. |
 | **Mosshorn**, a tiny stag with a garden on its antlers | Moonmoss | Gain 1 Spark whenever you are alone at a door or take a Passage. | Gilding costs you 2 ingredients of any types. | P, once per challenge: a free Shroud (base side). Finale: your Eclipses count 0 but never halve your toll. |
@@ -569,14 +580,14 @@ One creature is drawn per term. It hatches from an egg and grows with the **tota
 ## 10. The finale and the villains
 
 ### 10.1 Dusk
-`DUSK_START` 0, then +1 after every challenge as night falls (so 5 at the finale before other changes). Villain rules, broken wards and Darkened doors raise it. Held wards, the Bell Rope, the Bell Loft and Dawnflare lower it. Range 0–15.
+`DUSK_START` 0, then +2 after every challenge as night falls (so 10 at the finale before other changes). Villain rules, broken wards and Darkened doors raise it. Held wards, the Bell Rope, the Bell Loft and Dawnflare lower it. Range 0–15.
 
 ### 10.2 The Long Bell
-- **Resolve** (your Moon dice for the whole finale) = `RESOLVE_BASE` 4 + 1 per gold spell (maximum 3) + the Lanterntoad's Mighty bonus + **Underdog**: +1 per full `UNDERDOG_STEP` 6 Glow you trail the Brightest at the finale's start, maximum +2. Resolve is public.
-- **Heart** = `HEART_PER_DIE` 5 × (the total Resolve of all players) + N × Dusk. Example at 4 players: total Resolve 22 and Dusk 5 give 110 + 20 = **130**. Because the Heart scales with the table's dice, it self-balances whatever the Resolve inflation.
+- **Resolve** (your Moon dice for the whole finale) = `RESOLVE_BASE` 4 + 1 per gold spell (maximum 3) + **Underdog**: +1 per full `UNDERDOG_STEP` 6 Glow you trail the Brightest at the finale's start, maximum +2. Resolve is public.
+- **Heart** = `HEART_PER_DIE` 6 × (the total Resolve of all players) + N × Dusk. Example at 4 players: total Resolve 22 and Dusk 5 give 132 + 20 = **152**. Because the Heart scales with the table's dice, it self-balances whatever the Resolve inflation.
 - **3 tolls.** Each toll:
   1. **Omen** (3 s): the villain's rule for this toll.
-  2. **Choose** (25 s): commit 0 or more of your remaining Moon dice, and attach PREPARED potions (Owlsight, Hushwater). Glowdrop may be drunk.
+  2. **Choose** (40 s): commit 0 or more of your remaining Moon dice, and attach PREPARED potions (Owlsight, Hushwater). Glowdrop may be drunk.
   3. **Second Look** (Owlsight only), then **Reveal**: commitments flip together.
   4. **Roll**: every committed Moon die tumbles on every phone at once.
   5. **Tweak** (`T_TWEAK`): Sparks reroll Moon dice (1 each), QUICK spells (each once per finale), QUICK potions.
@@ -587,7 +598,7 @@ One creature is drawn per term. It hatches from an egg and grows with the **tota
 - **Valor**: each player gains ⌊total finale damage ÷ `VALOR_DIV` 8⌋ Glow.
 - **Unspent dice**: if the Heart fell, each unspent Resolve die is worth +1 Glow. If the villain **endures** (the Heart survives toll 3), there is no Last Light and each unspent die costs 1 Glow.
 
-**Why it works (critic model, 4 players).** Every toll now has a prize, so commitment timing is a three-battlefield Blotto with no pure equilibrium. Fictitious play mixes the plans 3-3-0 (35%), 1-1-4 (30%), 2-2-2 (23%) and 0-2-4 (11%). Finale Glow averages about 6.5 per player, and its sd is about 0.56× that of the evening's Glow. The halfway leader wins about 48% of games, and each extra Resolve die is worth about 1.7 Glow.
+**Why it works (simulated, 4 players).** Every toll has a prize, so commitment timing is a three-battlefield Blotto, and no plan is the best answer to itself. Holding back is the best reply to any table that commits early; but at a table where everybody holds back, committing early earns more (10.1 Glow against 8.3). Experts play the early, middle and late toll as their main one in about 42%, 30% and 19% of finales. Finale Glow averages about 8 per player, and its sd is about 0.60× that of the evening's Glow. The halfway leader wins about 45% of games, and one extra Resolve die is worth about 1.0–1.2 Glow.
 
 ### 10.3 Villains (5)
 Each villain has an **evening rule**, a **finale rule**, and the voice of the Warding.
@@ -597,15 +608,15 @@ Each villain has an **evening rule**, a **finale rule**, and the voice of the Wa
 - *Finale, The Hunt*: in each toll, the player(s) who committed the most dice (at least 1) are Hunted: their Eclipse faces are 1–2 this toll.
 
 **2. The Hollow Choir**, grey ghosts in choir robes who sing the voices out of the living. Not used at N = 2.
-- *Evening, Stolen Voices*: after each challenge, the last-placed player chooses a rival to be **Shushed** until the end of the next challenge (10 s; the first tied-last player in Priority order chooses; the default is the Brightest, or otherwise a random rival).
+- *Evening, Stolen Voices*: after each challenge, the last-placed player chooses a rival to be **Shushed** until the end of the next challenge (15 s; the first tied-last player in Priority order chooses; the default is the Brightest, or otherwise a random rival).
 - *Finale, Requiem*: in tolls 2 and 3, the player(s) with the most damage in the previous toll cannot cast spells (potions are allowed).
 
 **3. The Rust Warden**, an empty suit of armour that walks the bridges with a ring of a thousand keys.
 - *Evening, Lockdown*: each Corridor shows one fewer extra door (minimum: the Library plus 1). Everyone has 3 Passage uses. Each Corridor in which 3 or more players share a door: Dusk +1.
-- *Finale, Iron Plate*: Moon dice showing 2–4 deal 0. `HEART_PER_DIE` = 4.5 (Heart rounded down). Maths: the mean face falls from 6.42 to 5.67 (×0.88), and 5 × 0.88 ≈ 4.4, rounded up to 4.5 to keep a slight lean towards toll 3.
+- *Finale, Iron Plate*: Moon dice showing 2–4 deal 0. `HEART_PER_DIE` = 5.5 (Heart rounded down). Maths: the mean face falls from 6.42 to 5.67 (×0.88), and 6 × 0.88 ≈ 5.3, rounded up to 5.5 to keep a slight lean towards toll 3.
 
 **4. The Moth Queen**, a moth the size of a chapel, made of dust and moonlight, who drinks bottled magic.
-- *Evening, Hunger*: at the end of each Workshop, every player holding 2 or more potions loses one of their choice (8 s; the default is random). Dusk +1 per potion eaten.
+- *Evening, Hunger*: at the end of each Workshop, every player holding 2 or more potions loses one of their choice (12 s; the default is random). Dusk +1 per potion eaten.
 - *Finale, Swarm*: at each toll's Reveal, if the commitments differ, the player(s) who committed the fewest dice lose 1 unspent Resolve die (if any).
 
 **5. The Ashen Crown**, a crown of cinders that grants wishes and keeps the change.
@@ -619,7 +630,7 @@ Each villain has an **evening rule**, a **finale rule**, and the voice of the Wa
 1. **Harvest Moon**: the Greenhouse shows 6 ingredients, and SATCHEL_CAP is 8.
 2. **Exam Week**: Gilding costs 2 ingredients of any types, and every gild from any source also gives 1 Spark.
 3. **Comet Season**: Wand Surges have no chain limit, and each Wand bonus die adds +1.
-4. **The Long Night**: the finale has 4 tolls, everyone gets +1 Resolve, and `HEART_PER_DIE` is 5.5.
+4. **The Long Night**: the finale has 4 tolls, everyone gets +1 Resolve, and `HEART_PER_DIE` is 6.5.
 5. **Open Corridors**: one extra door every Corridor.
 6. **Founders' Day**: crest powers can be used twice.
 7. **Thin Walls**: 3 Passage uses, and each Corridor shows you 2 Passages to choose from.
@@ -635,27 +646,35 @@ Each player is dealt 2 and keeps 1. Progress is tracked privately ("2 of 3"). To
 
 | Ambition | Condition |
 |---|---|
-| **Alchemist** | Brew 3 potions over the game. |
+| **Alchemist** | Brew 2 potions over the game. |
 | **Spellwright** | End with 2 or more gold spells. |
-| **Beastfriend** | End with 6 or more Bond. |
+| **Beastfriend** | End with 7 or more Bond. |
 | **Champion** | Place 1st (ties count) in 2 or more challenges. |
-| **Steady Hand** | Place in the top half in 3 or more challenges. |
+| **Steady Hand** | Place in the top half in 4 or more challenges. |
 | **Comeback** | Place last in a challenge and 1st in a later one. |
 | **Shadow-walker** | Be alone at your door or take a Passage in 4 of the 5 Corridors. |
-| **Gambler** | Place 1st (ties count) in a challenge in which you spent 2 or more Sparks. |
-| **Lightbringer** | Deal the most damage (ties count) in 2 tolls of the finale. |
+| **Gambler** | Place 1st (ties count) in a challenge in which you spent a Spark. |
+| **Lightbringer** | Deal the most damage (ties count) in a toll of the finale. |
 | **Collector** | End any Workshop holding 5 different ingredient types. |
 | **Daredevil** | Surge 3 or more times (Wand Surges, bonus dice included, and finale Full Moons count). |
 | **Bounty Hunter** | Claim 2 or more Bounties. |
-| **Night Owl** | Deal 30 or more damage in a single toll. |
-| **Dawnbringer** | Lower Dusk by 3 or more yourself (Bell Rope lone, Bell Loft, held ward waves you committed to; Dawnflare counts at most 1). |
+| **Night Owl** | Deal 33 or more damage in a single toll. |
+| **Dawnbringer** | Lower Dusk by 2 or more yourself (Bell Rope lone, Bell Loft, held ward waves you committed to; Dawnflare counts at most 1). |
+
+These are the numbers for a standard term of 5 challenges. In other lengths the card shows these instead (all others stay the same):
+
+| Challenges | Alchemist | Spellwright | Beastfriend | Champion | Steady Hand | Shadow-walker | Collector | Daredevil | Bounty Hunter | Dawnbringer |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 3 (Short) | 1 | 1 | 5 | 1 | 2 | 3 of 3 | 4 | 2 | 1 | 2 |
+| 5 (Standard) | 2 | 2 | 7 | 2 | 4 | 4 of 5 | 5 | 3 | 2 | 2 |
+| 7 (Long) | 3 | 3 | 9 | 3 | 5 | 4 of 7 | 5 | 4 | 3 | 3 |
 
 ---
 
 ## 13. Scoring, catch-up, end of game and tie-breaks
 
 ### Sources of Glow (4-player estimates; the simulations will confirm)
-Standard Awards about 20 per player (the winner usually 26–32); the Market about 5 plus Lots; Bounties about 1.5; doors and passages about 3.5; potions at most 4 (H13); Ambition 6 at about a 50% hit rate (≈3); Keeper's Pride about 1 on average; the finale about 6.5 (Valor about 4, Shards and Last Light about 2, unspent dice about 0.5). **The mean final score is about 40; a typical winner scores 48–52.** The finale is about 15% of the points and about 0.56× the evening's Glow sd: big enough to swing a close game, too small to override the evening.
+Simulated with v2.1, mixed strategies, 5 challenges. Standard Awards about 18.5 per player, the Market about 1.5 plus Lots, Bounties 1.5, doors and passages 3, spells 1, potions 0.2 (H13), Ambition 2.8 (a hit rate near 46%), Keeper's Pride 0.6 on average, and the finale about 8 (Valor 5.8, Shards 0.9, Last Light 0.9, unspent dice 0.4). **The mean final score is about 37; a typical winner scores about 45 and wins by 5–6.** The finale is about 21% of the points and about 0.60× the evening's Glow sd: big enough to swing a close game, too small to override the evening.
 
 ### The Reckoning
 1. Finale awards: Valor, Shards and Last Light, then the unspent-dice adjustment.
@@ -699,11 +718,12 @@ There is always exactly one winner. Nobody is eliminated, and the villain enduri
 | Market Lots | 2 | 2 | 3 | 4 | 4 |
 | Mirrors | 3 | 3 | 4 | 5 (mirror 3 +1 Spark) | 5 (mirror 3 +1 Spark) |
 | Runes per round | 3 | 4 | 5 | 6 | 7 |
-| Warding Strength | 1d6+2 | 2d6+2 | 3d6+2 | 4d6+2 | 5d6+2 |
+| Warding Strength | 1d6+4 | 2d6+3 | 3d6+2 | 4d6 | 5d6−2 |
 | Tug centre C | 14 | 21 | 28 | 35 | 42 |
 | Creature thresholds (total Bond) | 3/6/10 | 3/7/12 | 4/9/15 | 5/11/18 | 6/13/21 |
-| Typical Heart (5.5 Resolve each, Dusk 5) | 65 | 98 | 130 | 163 | 195 |
-| Expected length | 26–33 min | 31–38 | 36–46 | 39–48 | 42–52 |
+| Typical Heart (5.5 Resolve each, Dusk 5) | 76 | 114 | 152 | 190 | 228 |
+| Expected length, Standard (5 challenges) | 24–34 min | 24–34 | 25–35 | 25–35 | 25–36 |
+| Expected length, Long (7 challenges) | 31–43 min | 31–44 | 32–45 | 32–45 | 32–46 |
 
 **Two players** play a "duet" of the same rules. Duel of Lanterns targets are automatic, the Bounty becomes "beat the leader", and the Hollow Choir is not drawn.
 
@@ -726,21 +746,22 @@ There is always exactly one winner. Nobody is eliminated, and the villain enduri
 | `HEX_CAP` | 1 per target per challenge (per toll in the finale) | a fizzled hex refunds 1 Spark |
 | `DOORS_EXTRA` | 1/2/2/3/3 for N = 2–6 | door and passage rewards: §5 |
 | `GILD_COST` | 3 ingredients of different types | Mosshorn Grown and Exam Week: 2 of any type |
-| Timers | Brief 12, `T_CHOOSE` 30, Second Look 8, Reveal 3, Roll 6, `T_TWEAK` 7, Doors 20, `T_WORKSHOP` 30, `T_TALK` 45, Show 10 (s) | Relaxed ×1.5, Brisk ×0.75 |
+| Timers | Rite 30, Draft 60, Term 30, Brief 25, `T_CHOOSE` 30, Second Look 8, Reveal 3, Roll 6, `T_TWEAK` 12, Doors 30, Loot 25, `T_WORKSHOP` 45, `T_TALK` 45, Show 10, finale Choose 40 (s); each challenge's own Choose timer is in §6 | Relaxed ×1.5, Brisk ×0.75 |
+| Term length | Short 3, Standard 5, Long 7 challenges | |
 | Duel of Lanterns | volleys 3, `HIT` +3, `PARRY` +3 | |
 | Spire Race | laps 3, `GLIDE_BONUS` +2, Dive 1 = −3 | |
 | Pantry Raid | `SNORE_WAKE` 12, round cap 8 | |
 | Gargoyle's Wager | 10 / 6 / 3 / 0, 1 die shown | |
 | Midnight Market | 10 Moonbeams, Glow = ⌈kept/2⌉, Lots max(2, min(N−1, 4)) | |
 | Hall of Mirrors | rounds 3, mirrors min(max(N,3),5), perks Spark / ingredient | |
-| Sulking Beast | 9 / 7 / 5, Sniff 1–3:1, 4–5:2, 6:2+Spark, 1 Test, +2 Bond | |
+| Sulking Beast | 9 / 7 / 5, Sniff 1–4:1, 5:2, 6:2+Spark, 1 Test, +2 Bond | |
 | Stargazer's Tug | target C±6, score 10 − 2·distance, 2 nudge rounds, ≤ 2 bought nudges | |
 | Cauldron Contest | start 6 + d6, target 20, rounds 4, ADD ≤ 1, Perfect +1 Spark | |
-| The Warding | Light 6, ≤ 4 per wave, `WARD_BASE` 2, hold +4, Craven −3, Valiant +2 | |
+| The Warding | Light 6, ≤ 4 per wave, `WARD_BASE` 4/3/2/0/−2 for N = 2–6, hold +4, Craven −1, Valiant +2 | |
 | Rune Weaving | rounds 4, runes N+1, patterns 3/7/6/9/12/15 | |
-| Creature | thresholds §9, Keeper's Pride 2/4/6 | |
-| Dusk | `DUSK_START` 0, +1 per challenge, range 0–15 | |
-| Finale | `RESOLVE_BASE` 4, `GOLD_RESOLVE_MAX` 3, `UNDERDOG_STEP` 6 (max +2), `HEART_PER_DIE` 5 (Warden 4.5, Long Night 5.5), `SHARD` 2, `LAST_LIGHT` 4, `VALOR_DIV` 8, unspent ±1, tolls 3 | |
+| Creature | thresholds §9, Keeper's Pride 1/2/3 | |
+| Dusk | `DUSK_START` 0, +2 per challenge, range 0–15 | |
+| Finale | `RESOLVE_BASE` 4, `GOLD_RESOLVE_MAX` 3, `UNDERDOG_STEP` 6 (max +2), `HEART_PER_DIE` 6 (Warden 5.5, Long Night 6.5), `SHARD` 2, `LAST_LIGHT` 4, `VALOR_DIV` 8, unspent ±1, tolls 3 | |
 | Content numbers | every spell, potion, lot and creature value in §5–§9 | |
 
 ### Bot strategies
@@ -783,8 +804,8 @@ There is always exactly one winner. Nobody is eliminated, and the villain enduri
 
 Also: in mixed tables of the 8 bots, no strategy wins more than 35% (Expert ≤ 38%).
 
-### Planned ablations
-Turn off Bounty, Underdog, consolation or hidden Ambitions, one at a time. Also test `AMBITION_GLOW` 4/6/8, `VALOR_DIV` 6/8, `LAST_LIGHT` 4/6, `SHARD` 2/3, `HEART_PER_DIE` 4.5/5/5.5 and `WARD_BASE` 1/2/3. The critic's "Climax" setting (Valor ÷ 6, Last Light 6) is the fallback if the finale feels too quiet while still passing H11.
+### Ablations (done; numbers in BALANCE.md §7)
+Bounty, Underdog, consolation and Ambitions were each switched off once, and `AMBITION_GLOW` 4/8, `VALOR_DIV` 6/10, `LAST_LIGHT` 6, `SHARD` 3, `UNDERDOG_STEP` 8 and `UNDERDOG_MAX` 1 were tried. None gave a better game than the defaults above. The critic's "Climax" setting (Valor ÷ 6, Last Light 6) breaks H11: the finale's swing rises to 0.81 of the evening's, and the Last Light holder wins 48% of games.
 
 ---
 

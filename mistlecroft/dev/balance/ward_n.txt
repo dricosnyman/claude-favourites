@@ -1,0 +1,21 @@
+## --games 500 --timetable warding --villain warden --modifier none --mix expert --set WARD_CRAVEN=1 --players 2 --set WARD_BASE=3
+| H6 | Warding hold rate per wave; everyone commits the same; Light committed 0/1/2/3/4 | 70.8%; 43.0%; 0.1% / 2.9% / 45.2% / 19.3% / 32.5% | 45–65% |
+## --games 500 --timetable warding --villain warden --modifier none --mix expert --set WARD_CRAVEN=1 --players 2 --set WARD_BASE=4
+| H6 | Warding hold rate per wave; everyone commits the same; Light committed 0/1/2/3/4 | 55.8%; 27.5%; 0.8% / 2.5% / 45.6% / 25.1% / 26.0% | 45–65% |
+## --games 500 --timetable warding --villain warden --modifier none --mix expert --set WARD_CRAVEN=1 --players 2 --set WARD_BASE=5
+| H6 | Warding hold rate per wave; everyone commits the same; Light committed 0/1/2/3/4 | 34.6%; 22.8%; 0.9% / 7.5% / 45.5% / 20.1% / 25.9% | 45–65% |
+## --games 500 --timetable warding --villain warden --modifier none --mix expert --set WARD_CRAVEN=1 --players 3 --set WARD_BASE=3
+| H6 | Warding hold rate per wave; everyone commits the same; Light committed 0/1/2/3/4 | 55.8%; 50.6%; 8.5% / 1.9% / 36.7% / 11.1% / 41.8% | 45–65% |
+## --games 500 --timetable warding --villain warden --modifier none --mix expert --set WARD_CRAVEN=1 --players 3 --set WARD_BASE=4
+| H6 | Warding hold rate per wave; everyone commits the same; Light committed 0/1/2/3/4 | 45.2%; 25.4%; 13.0% / 2.8% / 30.0% / 17.1% / 37.2% | 45–65% |
+## --games 500 --timetable warding --villain warden --modifier none --mix expert --set WARD_CRAVEN=1 --players 3 --set WARD_BASE=5
+| H6 | Warding hold rate per wave; everyone commits the same; Light committed 0/1/2/3/4 | 36.6%; 18.2%; 13.7% / 4.1% / 26.6% / 20.4% / 35.1% | 45–65% |
+## --games 300 --timetable warding --villain warden --modifier none --mix expert --set WARD_CRAVEN=1 --players 5 --set WARD_BASE=1
+| H6 | Warding hold rate per wave; everyone commits the same; Light committed 0/1/2/3/4 | 36.7%; 0.0%; 10.8% / 25.5% / 21.8% / 7.7% / 34.2% | 45–65% |
+## --games 300 --timetable warding --villain warden --modifier none --mix expert --set WARD_CRAVEN=1 --players 5 --set WARD_BASE=2
+| H6 | Warding hold rate per wave; everyone commits the same; Light committed 0/1/2/3/4 | 21.3%; 0.0%; 14.8% / 26.0% / 16.7% / 15.4% / 27.1% | 45–65% |
+## --games 300 --timetable warding --villain warden --modifier none --mix expert --set WARD_CRAVEN=1 --players 6 --set WARD_BASE=1
+| H6 | Warding hold rate per wave; everyone commits the same; Light committed 0/1/2/3/4 | 11.3%; 0.0%; 19.6% / 47.1% / 4.9% / 12.7% / 15.8% | 45–65% |
+## --games 300 --timetable warding --villain warden --modifier none --mix expert --set WARD_CRAVEN=1 --players 6 --set WARD_BASE=2
+| H6 | Warding hold rate per wave; everyone commits the same; Light committed 0/1/2/3/4 | 6.0%; 0.0%; 21.4% / 46.3% / 3.8% / 15.8% / 12.7% | 45–65% |
+DONE

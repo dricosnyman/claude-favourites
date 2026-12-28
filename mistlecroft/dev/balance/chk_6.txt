@@ -1,0 +1,172 @@
+## Simulation: 4000 games, 6 players, mix `all8`
+
+Completed 4000, stuck/crashed 0, bot actions refused 0, invariant violations 0. 8 games/s.
+
+### Win rate per strategy (baseline 16.7%)
+| strategy | seats | wins | win rate |
+|---|---|---|---|
+| expert | 2931 | 842 | 28.7% |
+| ambition | 3027 | 644 | 21.3% |
+| hoarder | 3006 | 554 | 18.4% |
+| greedy | 2994 | 524 | 17.5% |
+| engine | 3016 | 520 | 17.2% |
+| aggressor | 3005 | 455 | 15.1% |
+| cautious | 2996 | 372 | 12.4% |
+| random | 3025 | 89 | 2.9% |
+
+### Glow per player by source (mean)
+| source | mean Glow | share |
+|---|---|---|
+| awards | 18.25 | 50.7% |
+| valor | 5.73 | 15.9% |
+| ambition | 2.59 | 7.2% |
+| bounty | 1.75 | 4.9% |
+| doors | 1.69 | 4.7% |
+| market | 1.46 | 4.1% |
+| passages | 1.14 | 3.2% |
+| spells | 0.97 | 2.7% |
+| lastLight | 0.59 | 1.6% |
+| shards | 0.57 | 1.6% |
+| keeper | 0.45 | 1.3% |
+| unspent | 0.39 | 1.1% |
+| potions | 0.21 | 0.6% |
+| lots | 0.11 | 0.3% |
+| creature | 0.06 | 0.2% |
+| **total** | **36.0** | winner mean 44.9, 1st–2nd margin 4.4 |
+
+### Key rates versus the RULES §15 targets
+| metric | simulated | target |
+|---|---|---|
+| Halfway leader (unique) wins | 34.6% | 45–60% |
+| Leader after challenge 1 (unique) wins | 21.7% | 30–40% |
+| Last after challenge 1 finishes top 2 | 27.8% | ≥ 25% |
+| Most finale Glow wins the game | 31.6% | (no band) |
+| Last Light winner wins the game | 30.1% | ≤ 40% |
+| Heart falls | 87.9% | 80–95% |
+| …in toll 1 / 2 / 3 / 4 (of games) | 2.9% / 40.9% / 40.4% / 3.7% | ≤ 5% / 30–50% / 35–55% |
+| Final roll-off needed | 0.0% | rare |
+
+### Challenges
+| challenge | games | mean score | mean spread (max−min) | 1st-place ties | game winner placed 1st | winner Glow − others | top strategy share of 1sts |
+|---|---|---|---|---|---|---|---|
+| beast | 1504 | 3.4 | 6.6 | 42.6% | 43.6% | 0.97 | expert 19.5% |
+| cauldron | 2147 | 16.2 | 11.9 | 24.5% | 39.2% | 1.35 | expert 20.1% |
+| duel | 2089 | 8.8 | 9.2 | 25.4% | 41.7% | 1.40 | expert 15.9% |
+| market | 1487 | 7.6 | 6.8 | 95.4% | 46.1% | -0.23 | cautious 21.7% |
+| mirrors | 1500 | 30.7 | 58.1 | 2.5% | 28.3% | 1.02 | aggressor 17.7% |
+| pantry | 2050 | 12.6 | 17.5 | 6.7% | 35.4% | 1.47 | greedy 24.8% |
+| rune | 1521 | 14.8 | 20.3 | 4.2% | 31.9% | 1.13 | expert 31.0% |
+| spire | 2116 | 39.2 | 23.5 | 0.5% | 29.9% | 1.23 | greedy 19.6% |
+| tug | 2098 | 3.3 | 5.5 | 33.1% | 37.5% | 0.98 | random 19.3% |
+| wager | 2056 | 4.8 | 8.2 | 37.7% | 43.9% | 1.16 | greedy 22.6% |
+| warding | 1432 | 8.2 | 2.9 | 33.2% | 37.6% | 0.92 | expert 21.1% |
+
+Mean Glow from each challenge by strategy (awards, Lots, Bounty and spells):
+| challenge | aggressor | ambition | cautious | engine | expert | greedy | hoarder | random |
+|---|---|---|---|---|---|---|---|---|
+| beast | 5.01 | 4.89 | 4.69 | 4.71 | 4.60 | 3.37 | 4.67 | 3.73 |
+| cauldron | 5.06 | 5.05 | 4.22 | 4.65 | 5.39 | 5.32 | 4.51 | 2.11 |
+| duel | 4.83 | 4.95 | 4.59 | 4.81 | 5.16 | 4.88 | 4.43 | 2.49 |
+| market | 4.39 | 4.66 | 5.25 | 4.89 | 3.25 | 3.24 | 4.48 | 3.92 |
+| mirrors | 4.93 | 4.73 | 4.40 | 4.48 | 4.53 | 4.72 | 3.90 | 4.21 |
+| pantry | 5.12 | 5.08 | 3.96 | 4.59 | 5.15 | 5.36 | 4.14 | 2.76 |
+| rune | 4.63 | 4.60 | 4.19 | 4.26 | 5.96 | 4.72 | 4.07 | 3.88 |
+| spire | 4.69 | 4.75 | 4.22 | 4.41 | 5.11 | 5.22 | 3.78 | 4.27 |
+| tug | 4.24 | 4.40 | 5.30 | 4.17 | 4.38 | 4.29 | 5.11 | 4.53 |
+| wager | 4.70 | 4.71 | 4.24 | 4.50 | 4.63 | 5.28 | 4.34 | 2.78 |
+| warding | 4.30 | 3.90 | 5.02 | 4.24 | 5.12 | 4.84 | 4.00 | 4.24 |
+
+### Ambitions
+| ambition | held | achieved | holder win rate | versus the same bots on average | achieved by policy |
+|---|---|---|---|---|---|
+| alchemist | 1802 | 45.3% | 15.8% | -0.9 pp | ambition 43.8%, aggressor 48.1%, cautious 28.9%, expert 55.5%, hoarder 36.5%, random 58.3%, greedy 51.8%, engine 41.0% |
+| beastfriend | 2852 | 47.2% | 18.5% | 1.2 pp | ambition 64.8%, aggressor 38.8%, cautious 44.6%, expert 62.4%, hoarder 47.3%, random 18.2%, greedy 31.4%, engine 61.4% |
+| bountyhunter | 1800 | 51.9% | 18.7% | 2.0 pp | ambition 57.2%, aggressor 50.8%, cautious 49.4%, expert 63.4%, hoarder 51.9%, random 33.8%, greedy 50.4%, engine 57.8% |
+| champion | 2308 | 35.6% | 16.7% | -0.4 pp | ambition 37.1%, aggressor 38.9%, cautious 35.4%, expert 33.3%, hoarder 33.8%, random 19.3%, greedy 42.5%, engine 38.9% |
+| collector | 1127 | 31.4% | 13.6% | -2.0 pp | ambition 60.9%, aggressor 23.1%, cautious 22.0%, expert 73.7%, hoarder 20.3%, random 1.9%, greedy 27.2%, engine 40.7% |
+| comeback | 550 | 37.3% | 15.5% | 1.9 pp | ambition 28.8%, aggressor 42.6%, cautious 23.8%, expert 52.8%, hoarder 33.3%, random 39.3%, greedy 42.2%, engine 34.5% |
+| daredevil | 2305 | 55.6% | 16.7% | -0.1 pp | ambition 62.6%, aggressor 59.2%, cautious 49.3%, expert 48.4%, hoarder 59.2%, random 48.5%, greedy 59.1%, engine 57.4% |
+| dawnbringer | 1057 | 50.9% | 15.4% | -0.6 pp | ambition 65.7%, aggressor 41.7%, cautious 48.3%, expert 62.5%, hoarder 47.5%, random 51.4%, greedy 40.8%, engine 48.5% |
+| gambler | 1107 | 33.2% | 17.3% | 1.8 pp | ambition 52.3%, aggressor 41.9%, cautious 25.4%, expert 41.9%, hoarder 13.4%, random 19.1%, greedy 46.9%, engine 36.2% |
+| lightbringer | 1088 | 39.3% | 15.5% | -0.7 pp | ambition 35.6%, aggressor 23.0%, cautious 21.7%, expert 42.4%, hoarder 75.0%, random 35.0%, greedy 54.6%, engine 30.7% |
+| nightowl | 1129 | 48.9% | 16.0% | -0.0 pp | ambition 34.7%, aggressor 31.0%, cautious 34.5%, expert 62.5%, hoarder 65.6%, random 44.4%, greedy 71.3%, engine 40.7% |
+| shadow | 1108 | 35.0% | 13.1% | -2.8 pp | ambition 33.3%, aggressor 22.9%, cautious 23.6%, expert 52.7%, hoarder 21.1%, random 65.2%, greedy 12.8%, engine 32.0% |
+| spellwright | 2891 | 49.5% | 18.5% | 1.2 pp | ambition 60.1%, aggressor 41.8%, cautious 45.7%, expert 65.0%, hoarder 55.6%, random 24.7%, greedy 44.3%, engine 50.1% |
+| steady | 2876 | 31.6% | 15.9% | -1.4 pp | ambition 38.2%, aggressor 37.7%, cautious 29.8%, expert 39.8%, hoarder 29.0%, random 4.9%, greedy 31.3%, engine 33.7% |
+
+### Houses, Keepers, villains, modifiers
+| item | n | win rate / note |
+|---|---|---|
+| house emberwick | 6439 | 17.9% |
+| house fernhollow | 6294 | 15.3% |
+| house stormcrest | 6213 | 17.2% |
+| house tidewell | 5054 | 16.2% |
+| keeper bramblewump:egg | 6 | 16.7% |
+| keeper bramblewump:grown | 123 | 26.8% |
+| keeper bramblewump:mighty | 528 | 33.7% |
+| keeper bramblewump:young | 47 | 10.6% |
+| keeper lanterntoad:egg | 2 | 0.0% |
+| keeper lanterntoad:grown | 111 | 26.1% |
+| keeper lanterntoad:mighty | 490 | 48.0% |
+| keeper lanterntoad:young | 23 | 13.0% |
+| keeper mosshorn:egg | 5 | 0.0% |
+| keeper mosshorn:grown | 101 | 18.8% |
+| keeper mosshorn:mighty | 509 | 35.6% |
+| keeper mosshorn:young | 34 | 11.8% |
+| keeper puddlewisp:egg | 5 | 20.0% |
+| keeper puddlewisp:grown | 76 | 27.6% |
+| keeper puddlewisp:mighty | 557 | 34.6% |
+| keeper puddlewisp:young | 32 | 3.1% |
+| keeper quillsquid:egg | 4 | 25.0% |
+| keeper quillsquid:grown | 123 | 34.1% |
+| keeper quillsquid:mighty | 518 | 29.9% |
+| keeper quillsquid:young | 34 | 23.5% |
+| keeper thunderlark:egg | 6 | 0.0% |
+| keeper thunderlark:grown | 141 | 29.1% |
+| keeper thunderlark:mighty | 475 | 40.2% |
+| keeper thunderlark:young | 50 | 16.0% |
+| villain choir | 763 | mean Dusk at finale 0.8, Heart falls 99.0% |
+| villain crown | 761 | mean Dusk at finale 9.4, Heart falls 69.1% |
+| villain gloam | 847 | mean Dusk at finale 10.7, Heart falls 79.6% |
+| villain moth | 817 | mean Dusk at finale 3.4, Heart falls 93.0% |
+| villain warden | 812 | mean Dusk at finale 1.3, Heart falls 98.8% |
+| modifier comet | 420 | Heart falls 87.1% |
+| modifier exam | 364 | Heart falls 89.8% |
+| modifier founders | 410 | Heart falls 86.8% |
+| modifier harvest | 422 | Heart falls 87.0% |
+| modifier hatchling | 387 | Heart falls 88.1% |
+| modifier longnight | 403 | Heart falls 84.6% |
+| modifier open | 418 | Heart falls 91.4% |
+| modifier rivalry | 406 | Heart falls 86.5% |
+| modifier thinwalls | 403 | Heart falls 87.6% |
+| modifier wild | 367 | Heart falls 90.7% |
+
+### Spells owned at the end (win rate of owners, baseline 16.7%)
+hearthbond 24.2% · starfall 22.6% · moonlatch 21.2% · greenthumb 21.1% · starlure 17.8% · lowlight 17.8% · dawnflare 16.1% · brightspur 15.7% · kindlewink 15.3% · sparkwell 15.0% · shroud 14.9% · glimmerward 14.8% · flitterbang 14.3% · steadfast 14.3% · tanglevine 13.6% · thunderclap 13.2%
+
+### Pace
+Player actions per game 326 (54 per player), system actions 0.0, steps 58. Timer budget per game: **28.7 min** if every timer runs out; animations 4.7 min of that. Players who use 60% of each timer: **19.1 min**. Decisions per player-minute at 60%: 2.8.
+Minutes of timer per game by step: choose 5.7, workshop 3.8, tweak 3.0, doors 2.5, loot 2.2, brief 2.1, commit 1.7, draft 1.0, rite 0.5, term 0.5, talk 0.4, shush 0.2, hunger 0.1, react 0.1, peek 0.1, show 0.1.
+
+### Hypotheses H1–H24 (RULES.md §15)
+| ID | metric | simulated | pass band | verdict |
+|---|---|---|---|---|
+| H1 | Spire Glide / Dive / Slip share; mean lap | 30.1% / 36.3% / 33.6%; 12.0 / 13.2 / 13.9 | each 15–60%; Glide within 1 of Dive | part (3/4) |
+| H2 | Pantry wake rate; rounds per raid; real choices per player | 29.5%; 3.4; 2.7 | 15–35%; 3.0–4.5; ≥ 2.0 | pass |
+| H3 | Cauldron Glow holding 0/1/2/3/4+ ingredients; Perfect 20 rate | 3.37 / 3.99 / 4.12 / 4.46 / 4.56; 26.8% | 4+ minus 0 ≤ 1.0; 15–35% | part (1/2) |
+| H5 | Market ρ(Lot value, winning bid); no-bid share; most common bid | 0.76; 0.0%; 4 (26.8%) | ρ ≥ 0.5; 10–40%; ≤ 50% | part (2/3) |
+| H6 | Warding hold rate per wave; waves where all commit the same; Light committed 0/1/2/3/4 | 75.3%; 5.2%; 3.4% / 7.9% / 26.4% / 57.0% / 5.2% | 45–65%; (cut if > 60%) | part (1/2) |
+| H7 | Beast round-1 guesses; correct guesses; Test gain (points) | 16.2%; 61.5%; 1.94 | 10–40%; 35–60%; ≤ +2 | part (2/3) |
+| H8 | Tugs where every player scores the same | 15.4% | ≤ 15% | miss |
+| H9 | Finale plans played | early 48.9%, middle 19.5%, spreads 18.1%, late 9.5%, holds back 3.2%, last 0.8% | ≥ 3 plans with ≥ 10% | pass |
+| H10 | Heart falls in toll 1 / 2 / 3 / survives | 2.9% / 40.9% / 40.4% / 12.1% | ≤ 5% / 30–50% / 35–55% / 5–20% | pass |
+| H11 | sd(finale Glow) / sd(pre-finale Glow); Last Light holder wins | 3.4 / 5.7 = 0.61; 30.1% | ≤ 0.70; ≤ 40% | pass |
+| H12 | Halfway leader wins; leader after challenge 1 wins | 34.6%; 21.7% | 45–60%; 30–40% | miss |
+| H13 | Glow from potions per player (mean, p95); Engine bot win rate | 0.21, 2; 17.2% | ≤ 4, ≤ 8; ≤ 35% | pass |
+| H14 | Ambition achieved: Ambition bot / other bots (min–max); worst holder deviation | 29–65.7% / 28–55.3%; -2.8 pp (shadow) | 35–65% / 20–55%; ±4 pp | part (2/5) |
+| H15 | House win rates | emberwick 17.9%, fernhollow 15.3%, stormcrest 17.2%, tidewell 16.2% | ±3 pp of 17% | pass |
+| H16 | Last after challenge 1 reaches top 2; extra finale Glow per Underdog die (1 / 2 dice) | 27.8%; 1.61 / 1.40 | ≥ 25%; 1.2–2.0 | pass |
+| H20 | Rune contested claims; weaves with a Run of 4 or Four of a Kind | 56.0%; 7.1% | 20–45%; ≤ 10% | part (1/2) |
+| H22 | Keeper win rate; Keeper's Pride + creature Glow per game | 33.8%; 3.05 | ≤ baseline + 5 pp; ≤ 6 | part (1/2) |
+| H23 | Mean Dusk at the finale per villain | choir 0.8, crown 9.4, gloam 10.7, moth 3.4, warden 1.3 | 4–9 each | miss |
+| H24 | Decisions per player-minute (at 60% of timers); timer minutes if all run out; Tweak windows nobody used | 2.8; 28.7; 20.9% | ≥ 2.0; 24–32; < 50% empty | pass |

@@ -1,0 +1,1 @@
+## --games 3000 --mix expert --seed 9 --set spells.hearthbond.base.bond=1 --set spells.hearthbond.gold.bond=2 --set spells.starfall.rarity="rare"

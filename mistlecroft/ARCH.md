@@ -21,7 +21,10 @@ src/00_core.js      lead: helpers, namespaces with safe stubs
 src/10_engine.js    ENGINE builder: rules + content + bots; pure, no DOM, also runs in Node
 src/20_net.js       NET builder: backends, sync, presence, referee, reconnect
 src/30_art.js       UI builder: design system, procedural art, dice, cards, effects
-src/40_screens.js   UI builder: every screen and the phone flow
+src/40_screens.js   pre-game screens: splash, name, create/join, lobby, how-to (done)
+src/41_table.js     SCREENS builder: in-game frame, HUD, shared step components, arrival, corridor, reference challenge
+src/42_challenges.js SCREENS builder: the other ten challenges
+src/43_finale.js    SCREENS builder: Long Bell, Reckoning, Chronicle
 src/50_audio.js     UI builder: synthesized SFX + music
 src/99_main.js      lead: boot
 tools/build.js      lead: node tools/build.js [--out file]
@@ -29,6 +32,8 @@ tools/sim.js        ENGINE builder: headless Monte Carlo balance simulator (Node
 tools/e2e.js        NET builder: multi-player headless browser test on the Local backend
 ```
 `10_engine.js` must also work under Node: wrap it so that `if (typeof module !== 'undefined') module.exports = Engine;` and keep it free of DOM, timers, Math.random and Date.now.
+
+The per-phase shape of `Engine.view()` and its `choices` is fixed in **VIEW.md**.
 
 ## Engine API (pure and deterministic)
 ```

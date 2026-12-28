@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds Mistlecroft into dist/ (index.html + vendor/supabase.js), ready for static hosting.
-//   node mistlecroft/tools/build.js [--out dir]
+//   node mistlecroft/tools/build.js [--out dir] [--art dir]   (--art copies painted art into dist/art for local runs)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..'), src = path.join(root, 'src');
 const args = process.argv.slice(2), opt = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
@@ -19,5 +19,6 @@ const html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\
 fs.mkdirSync(path.join(out, 'vendor'), { recursive: true });
 fs.writeFileSync(path.join(out, 'index.html'), html);
 fs.copyFileSync(path.join(root, 'vendor', 'supabase.js'), path.join(out, 'vendor', 'supabase.js'));
+const art = opt('--art'); if (art) fs.cpSync(path.resolve(art), path.join(out, 'art'), { recursive: true });
 console.log((ok ? 'built ' : 'built WITH ERRORS ') + out + '/index.html (' + (html.length / 1024).toFixed(0) + ' KB, ' + files.length + ' scripts)');
 process.exit(ok ? 0 : 1);

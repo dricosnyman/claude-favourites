@@ -37,7 +37,7 @@
   /** Second Look: open what I may see on the board, then the same controls as before with "keep" as the default */
   const second = (choose, show) => (T, c, v, B) => {
     const own = v.ch.choices[v.me]; if (!T.sel.__p) { Object.assign(T.sel, clone(own || {}), { __p: 1 }); }
-    const ctl = choose(T, c, v, B, true), was = JSON.stringify(ctl.value()), same = () => JSON.stringify(ctl.value.v()) === was, ids = Object.keys(c.info || {});
+    const ctl = choose(T, c, v, B, true), cur = ctl.value() || {}, was = JSON.stringify(own ? Object.fromEntries(Object.keys(cur).map(q => [q, own[q] === undefined ? cur[q] : own[q]])) : cur), same = () => JSON.stringify(ctl.value.v()) === was, ids = Object.keys(c.info || {});   // `was` is what I sealed, not the saved draft: after a refresh a change already made must still read as a change
     const val = ctl.value; ctl.value = () => same() ? null : val(); ctl.value.v = val; ctl.label = () => same() ? 'Keep my choice' : 'Change it'; ctl.casts = false;
     snd('glow'); buzz(H.double); show(B, c.info || {}, v); T.say('Second Look: ' + (show.say ? show.say(c.info || {}, v) : join(ids.map(T.name)) + ' lies open before you')); return ctl;
   };

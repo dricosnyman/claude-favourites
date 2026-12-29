@@ -35,9 +35,12 @@ This note is for a Claude session that takes over with only this repository. Rea
 - **Vercel** project `mistlecroft` (`prj_MtSwo0wusmilzcd0UlVqrbQPCnWM`, team `team_tn45WJ0FpcwL8ifGNIy7hRt8`). Pushing does NOT publish. To publish, create a production deployment with the Vercel tools: `gitSource` = github, org `dricosnyman`, repo `claude-favourites`, this branch, `project: mistlecroft`, `target: production`. Settings are in `vercel.json`. Then open the site and check it.
 - A cloud session needs these hosts allowed: `dczcuklexllvrnoniecw.supabase.co`, `mistlecroft.vercel.app`.
 
-## Resume here (kept current; last updated 29 December 2026, 22:10 UTC)
+## Resume here (kept current; last updated 29 December 2026, 22:55 UTC)
 The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests and the build pass before every push.
-**The live site is behind this branch** (it shows `9f31f94`). The owner publishes; a session does not.
+**The live site is behind this branch.** On 29 December at 22:50 UTC it showed `main` at `2756e58` byte for byte: all eleven
+challenge screens, the finale and practice mode, but **not** the 17 text corrections, the small-phone fixes or the Cauldron
+target fix that came after. This branch holds everything: `main` was merged into it (practice mode, no conflicts). The owner
+publishes; a session does not.
 
 **The work the owner asked for is finished.** Nothing is half done. What is left is the owner's: publish, then try it on real phones.
 
@@ -73,11 +76,16 @@ The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests a
   with the page built from this branch, not the published site. On the final build: `tools/e2e.js --live` passed, 30 checks in
   183 s (room `LRRL`), a move reached the other phones in 0.60 s (median); whole evenings passed at 2 players (room `JFSU`,
   7 challenges, 141 moves, with refreshes) and at 6 players (room `WSEK`, 7 challenges, 398 moves, refreshes and a dropout).
-  An earlier run on commit `9299518` made room `XRKA`. Four test rooms in all remain in the database; nothing was deleted.
+  An earlier run on commit `9299518` made room `XRKA`. Nothing was deleted.
+
+- **After merging practice mode from `main`** (another session's commit `2756e58`; it changes `20_net.js`, so the tests were
+  repeated on the merged build): engine tests 474; `dev/qa/practice.js` passed with 3 bots, with 1 bot at 360×640 and with
+  `--wait 45`; `tools/e2e.js` local 28 checks; a whole evening with 6 players at 360×640 (5 challenges, 319 moves, refreshes and
+  a dropout); `tools/e2e.js --live` 30 checks in 189 s (room `SCLF`, which makes five test rooms in the database).
 
 **Not verified anywhere**
 - Real phones: touch, frame rate, Safari, and sound by ear. Everything above ran in headless Chromium.
-- The published site with this version, because it has not been published yet.
+- The published site with this version, because this version has not been published yet.
 
 **Known and left**
 - Small things listed in `HANDOFF_CHALLENGES.md` ("Known faults in shared code", "Below the standard"): for example a short
@@ -85,7 +93,7 @@ The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests a
   drawings next to painted backdrops.
 
 **Next steps**
-1. The owner publishes this branch (see "Services") and checks the live site.
+1. The owner publishes this branch (see "Services") and checks the live site. `main` is one merge behind it: bringing `main` up to this branch is a fast-forward.
 2. One evening on real phones, with sound. Note what feels wrong and fix that.
 
 ## Order of work

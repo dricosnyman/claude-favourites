@@ -39,11 +39,11 @@ The aim is toll 2 at 50% or less and survival at 20% or less. Only `balanced` st
 - **BALANCE.md is still the old v1.0 report.** `dev/balance/BALANCE_draft.md` is a draft for 5 challenges with `@PLACEHOLDERS@`. Correct two things in it: "100% of waves" for the Warding should be "about 85%", and `DUSK_START` was never tested. The leaks among the 22 audit bugs number eight, not nine.
 - Data in `dev/balance/`: `bands1.md` (all bands at 5), `chain.txt` (each change one at a time; print with `chainfmt.py` after fixing its path), `abl1.txt` (switching features off), `abl2.txt` and `chk_N.txt` (other player counts), `len7/` (7 challenges). Older scripts there contain dead `/tmp` paths; use `q.sh`.
 
-## Next steps (run in `mistlecroft/`)
-1. Decide on the Heart: `echo "--games 1500 --mix balanced --length long --set HEART_PER_DIE=6.75" | dev/balance/q.sh /tmp/heart`; repeat with `all8` and `expert`.
-2. All bands at 7: `node tools/sim.js --bands --games 8000 --length long --workers 2 --md /tmp/bands7.md` (allow 30 minutes or more; run it in the background).
-3. Headline checks: `--games 2000 --mix all8 --length long --players N` for N = 2, 3, 5, 6, and `--length standard` for N = 4.
-4. Write BALANCE.md from the draft, then update RULES §10.2 and §13 with the 7-challenge numbers.
-5. Final checks: `node tools/sim.js --test`; `node tools/sim.js --games 4000 --mix all8 --players N --check` for N = 2–6; `node tools/build.js --out /tmp/dist`; `node tools/e2e.js --dist /tmp/dist`.
-6. Done 29 December: the Darkened Door text in `src/41_table.js` now says "If anyone comes, Dusk rises by 1".
-7. Delete this file when nothing is open.
+## Next steps: done on 29 December, except the owner's decision
+- All bands at 7 challenges, the Heart options, the other player counts and lengths and the long checks were run (93,400 games,
+  none stuck): **`BALANCE.md`** is rewritten from them, raw output in `dev/balance/final7/`.
+- RULES §10.2 "Why it works" and §13 "Sources of Glow" now quote the 7-challenge figures.
+- **Open, for the owner: the villain's health.** `HEART_PER_DIE` stays 6.5. BALANCE.md §4 has the three options measured;
+  the recommendation is to leave it.
+- The numbers in "H1–H24 at 7 challenges" above were 1,500-game runs; BALANCE.md §3 (8,000 games) replaces them.
+- Keep this file for the six decisions and the list of changed numbers; delete it when the owner has decided on the Heart.

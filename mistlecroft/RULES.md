@@ -3,7 +3,7 @@
 **Version 2.1.** Version 2.0 (revised after CRITIQUE.md, under the lead's binding decisions) with numbers tuned by simulation. This is the source of truth for the engine, the UI and the simulations.
 
 ## Changelog v2.0 → v2.1 (numbers, plus two small rule changes)
-Evidence for every line is in BALANCE.md. Where the older v2.0 list below names a different number, this list wins.
+The evidence for each change is in `HANDOFF_ENGINE.md` and `dev/balance/` (the tuning runs); `BALANCE.md` reports the finished game at 7 challenges. Where the older v2.0 list below names a different number, this list wins.
 - **Rule change, the Gloam**: a Darkened Door raises Dusk by 1 per Corridor in which anyone opens it, not by 1 per visitor.
 - **Rule change, Shadow-walker** is not dealt under the Gloam, whose Darkened Door draws a crowd.
 - **Length**: a game is 7 challenges by default. The lobby calls the lengths Quick (3), Medium (5) and Full (7).
@@ -603,7 +603,7 @@ One creature is drawn per term. It hatches from an egg and grows with the **tota
 - **Valor**: each player gains ⌊total finale damage ÷ `VALOR_DIV` 8⌋ Glow.
 - **Unspent dice**: if the Heart fell, each unspent Resolve die is worth +1 Glow. If the villain **endures** (the Heart survives toll 3), there is no Last Light and each unspent die costs 1 Glow.
 
-**Why it works (simulated, 4 players).** Every toll has a prize, so commitment timing is a three-battlefield Blotto, and no plan is the best answer to itself. Holding back is the best reply to any table that commits early; but at a table where everybody holds back, committing early earns more (10.1 Glow against 8.3). Experts play the early, middle and late toll as their main one in about 42%, 30% and 19% of finales. Finale Glow averages about 8 per player, and its sd is about 0.60× that of the evening's Glow. The halfway leader wins about 45% of games, and one extra Resolve die is worth about 1.0–1.2 Glow.
+**Why it works (simulated, 4 players, 7 challenges; BALANCE.md §8).** Every toll has a prize, so commitment timing is a three-battlefield Blotto, and no plan is the best answer to itself. Holding back is the best or nearly the best reply to every other plan; but at a table where everybody holds back, committing with judgement earns more (10.8 Glow against 8.9). Experts make the first, second or last toll their main one in about 44%, 27% and 20% of finales. Finale Glow averages about 8.4 per player, and its sd is about 0.50× that of the evening's Glow. The halfway leader wins about 46% of games, and one extra Resolve die is worth about 1.0–1.2 Glow (1.7 when it is an Underdog die).
 
 ### 10.3 Villains (5)
 Each villain has an **evening rule**, a **finale rule**, and the voice of the Warding.
@@ -679,7 +679,7 @@ These are the numbers for a Full term of 7 challenges. In shorter terms the card
 ## 13. Scoring, catch-up, end of game and tie-breaks
 
 ### Sources of Glow (4-player estimates; the simulations will confirm)
-Simulated with v2.1, mixed strategies, 5 challenges. Standard Awards about 18.5 per player, the Market about 1.5 plus Lots, Bounties 1.5, doors and passages 3, spells 1, potions 0.2 (H13), Ambition 2.8 (a hit rate near 46%), Keeper's Pride 0.6 on average, and the finale about 8 (Valor 5.8, Shards 0.9, Last Light 0.9, unspent dice 0.4). **The mean final score is about 37; a typical winner scores about 45 and wins by 5–6.** The finale is about 21% of the points and about 0.60× the evening's Glow sd: big enough to swing a close game, too small to override the evening.
+Simulated with v2.1, mixed strategies, 7 challenges (3,000 games; BALANCE.md §7). Standard Awards about 25.9 per player, the Market about 2.1 plus Lots 0.2, Bounties 2.3, doors and passages 4.1, spells 1.7, potions 0.3 (H13), Ambition 2.7 (a hit rate near 45%), Keeper's Pride 0.7 on average, and the finale about 8.4 (Valor 6.3, Shards 0.9, Last Light 0.8, unspent dice 0.4). **The mean final score is about 48; a typical winner scores about 58 and wins by about 6.** The finale is about 17% of the points and about 0.50× the evening's Glow sd: big enough to swing a close game, too small to override the evening.
 
 ### The Reckoning
 1. Finale awards: Valor, Shards and Last Light, then the unspent-dice adjustment.
@@ -708,7 +708,7 @@ There is always exactly one winner. Nobody is eliminated, and the villain enduri
 - Nothing ever removes Glow for leading. The Bounty is paid by the bank and must be earned by beating the leader on the day, and a leader who still wins collects Defiance Sparks.
 - Catch-up gives **tempo** (Sparks, ingredients, first pick), not points; it still has to be converted with skill.
 - Underdog dice are public, capped and worth about 3.4 Glow at most.
-- **Early challenges matter fully**: awards are flat across the term (there is no late multiplier), early wins compound into first picks and creature leads, and the finale is capped at about 15% of points.
+- **Early challenges matter fully**: awards are flat across the term (there is no late multiplier), early wins compound into first picks and creature leads, and the finale is about 17% of the points.
 - Kingmaking is blunted: decisions are simultaneous and secret, there is no trading or gifting, each player can be hexed at most once per challenge, and hidden Ambitions mean nobody can be sure who is truly winning.
 
 ---
@@ -779,7 +779,7 @@ There is always exactly one winner. Nobody is eliminated, and the villain enduri
 7. **Engine**: CORRIDOR spells, Gild and Keepership first.
 8. **Expert**: a one-ply expected-value lookahead with opponent modelling (frequencies of rivals' past choices) and finale timing read from the Heart and Resolve.
 
-### Official target bands (from the critic's simulation hypotheses; 4 players; at least 100,000 seeded games per configuration)
+### Official target bands (from the critic's simulation hypotheses; 4 players; the critic asked for at least 100,000 seeded games per configuration, and BALANCE.md §2 says how many were really run)
 | ID | Hypothesis | Metric | Pass |
 |---|---|---|---|
 | H1 | Spire choices are balanced | share of Glide / Dive / Slip (Expert vs Expert) | each 15–60%; Glide EV within ±1 of Dive |

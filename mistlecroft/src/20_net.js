@@ -650,7 +650,7 @@
       if (Date.now() - S.need.get(key) < delay) continue;      // backups give the referee time to handle this decision
       if (idle) {                                              // connected but not playing: leave a moment to come back
         const ik = 'I|' + pid + '|' + dl;
-        if (!S.need.has(ik)) S.need.set(ik, Date.now());
+        if (!S.need.has(ik)) S.need.set(ik, Date.now() + Math.max(0, ((st.step && st.step.opensAt) || 0) - now));   // count from when the choice opens, not during the reveal before it
         if (Date.now() - S.need.get(ik) < delay + (Net.online.has(pid) && visOf(pid) ? CFG.idleAfter : CFG.idleHidden)) continue;
       }
       if (!refAllowed(key)) continue;

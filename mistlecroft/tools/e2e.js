@@ -200,11 +200,14 @@ async function main() {
     check(true, 'deadline timeout posted by the referee', 'by ' + (P.find(s => s.me === tlog.p) || {}).name + ' after ' + ((Date.now() - tt) / 1000).toFixed(1) + ' s');
     /* 4b. D is connected but idle: the ghost takes over after the missed timer, and a touch gives the seat back */
     if (!ENGINE) {
-      const ib = (await netlog(A)).length, ti = Date.now();
-      const D = P.find(s => s.page === Dp || s === Dp) || {}, dMe = await ev(Dp, () => Net.me);
+      const ib = (await netlog(A)).length;
+      const dMe = await ev(Dp, () => Net.me);
+      const open = id => { const v = Engine.view(Net.state, id), c = v && v.choices; return !!(c && !c.done && (c.opensAt || 0) <= Net.now()); };
+      await waitFor('a choice opens for the idle player', () => ev(A, open, dMe), 60000, 100);   // reveals and scoring come first
+      const ti = Date.now();
       await waitFor('ghost plays for the idle player', async () => (await netlog(A)).slice(ib).some(a => a.k === 'bot' && a.f === dMe), 40000, 200);
       const took = (Date.now() - ti) / 1000;
-      check(took < 25, 'connected but idle player is played by the ghost', took.toFixed(1) + ' s after the missed timer');
+      check(took > 8 && took < 16, 'connected but idle player is played by the ghost', took.toFixed(1) + ' s after the choice opened');
       check(await ev(Dp, () => Net.asleep === true && !!document.querySelector('.ghost-note')), 'the idle phone says a ghost is playing');
       await ev(Dp, () => { document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
       await waitFor('others see D back', () => ev(A, id => !Net.ghosts.has(id), dMe), 8000, 100);

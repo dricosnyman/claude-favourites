@@ -41,7 +41,8 @@ The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests a
 
 **Done and pushed**
 - The Long Bell, the ending and the Chronicle (`src/43_finale.*`, `HANDOFF_FINALE.md`).
-- Own challenge screens (6 of 11): Duel of Lanterns, Gargoyle's Wager, Midnight Market, Cauldron Contest, The Warding, Hall of Mirrors.
+- Own challenge screens, all 11: Duel of Lanterns (`41_table.js`), Gargoyle's Wager (`42_challenges.js`), and Midnight Market, Spire Race,
+  Cauldron Contest, The Warding, Hall of Mirrors, Pantry Raid, The Sulking Beast, Rune Weaving and Stargazer's Tug (`src/42x_<id>.js`).
 - Rule texts corrected against the engine after a full review (commit `593472b`); `FAMILY_GUIDE.md`.
 - Balance: `BALANCE.md` rewritten from 93,400 games. The villain's health is settled: the owner keeps 6.5 (BALANCE.md §4).
 - Test tools: `dev/finale/` (finale), `dev/challenges/` (one challenge), `dev/qa/whole.js` (a whole evening, local or `--live`).

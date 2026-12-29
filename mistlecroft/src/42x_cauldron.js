@@ -57,7 +57,9 @@
     const api = { el, die, dieEl, heat: null, shown: null,
       level(hh) { lq.style.transform = `translateY(${Y(hh)}px)`; },
       /** the heat that stands in the pot */
-      set(hh, animate) { const was = api.heat == null ? 0 : api.heat; api.heat = hh; api.level(hh); api.num(hh, animate ? was : null); el.classList.toggle('cu-hot', hh >= TOP() - 3 && hh <= TOP()); el.classList.toggle('cu-at20', hh === TOP()); el.classList.remove('cu-pj', 'cu-rk', 'cu-p20'); },
+      set(hh, animate) { const was = api.heat == null ? 0 : api.heat; api.heat = hh; api.level(hh); api.num(hh, animate ? was : null); el.classList.toggle('cu-hot', hh >= TOP() - 3 && hh <= TOP()); el.classList.toggle('cu-at20', hh === TOP()); el.classList.remove('cu-pj', 'cu-p20'); api.over(); },
+      /** a herb or a hex has taken it past the brim: it trembles until the round is settled */
+      over() { const o = api.heat > TOP() && el.dataset.s !== 'boiled'; el.classList.toggle('cu-rk', o); if (o) api.ghost(TOP(), api.heat); return o; },
       num(n, from) { if (from != null && from !== n) { Art.countUp(num, from, n, 650); again(num, 'cu-bump'); } else num.textContent = n; api.shown = n; },
       /** empty and unlit, without a slide: the first frame of the kindling */
       cold() { lq.style.transition = 'none'; api.heat = 0; api.level(0); num.textContent = '0'; void lq.getBoundingClientRect(); lq.style.transition = ''; },
@@ -66,8 +68,8 @@
       noGhost() { el.classList.remove('cu-g1', 'cu-g2'); },
       /** the die is in: the number shows where it would take the brew, not yet for certain */
       proj(tot) { api.ghost(api.heat, tot); api.num(tot); el.classList.add('cu-pj'); el.classList.toggle('cu-rk', tot > TOP()); el.classList.toggle('cu-p20', tot === TOP()); if (sub) sub.textContent = api.heat + ' + ' + (tot - api.heat); },
-      sub(t) { if (sub) sub.textContent = t || 'heat'; },
-      state(s) { el.dataset.s = s || 'in'; api.lid(s === 'settled' ? 'on' : ''); if (s === 'boiled') { el.classList.remove('cu-pj', 'cu-rk', 'cu-p20', 'cu-at20', 'cu-hot'); api.noGhost(); } },
+      sub(t) { if (sub) sub.textContent = t || { settled: 'settled', boiled: 'boiled over' }[el.dataset.s] || 'heat'; },
+      state(s) { el.dataset.s = s || 'in'; api.lid(s === 'settled' ? 'on' : ''); if (s === 'boiled') { el.classList.remove('cu-pj', 'cu-rk', 'cu-p20', 'cu-at20', 'cu-hot'); api.noGhost(); } api.sub(); },
       lid(m) { if (m) el.dataset.lid = m; else delete el.dataset.lid; },
       /** stir: the ladle goes round · add: the herb waits over the pot · settle is the lid */
       act(a, ing, dropped) { el.dataset.act = a || ''; tag.innerHTML = ''; if (a === 'add' && ing && C.ingredients[ing]) { tag.append(T.token('ingredient', ing, o.big ? 34 : 22), h('b', null, '+' + ING(ing).heat)); tag.classList.toggle('cu-in', !!dropped); } },
@@ -76,7 +78,7 @@
       /** the die drops into the brew */
       sink() { if (dieEl.face == null) return; const a = anim(dieEl, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(46%) scale(.45) rotate(50deg)', opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' }); const end = () => { dieEl.set(null); try { a.cancel(); } catch (e) {} }; if (a.finished) a.finished.then(end, end); else end(); },
       /** back to a quiet pot between rounds */
-      rest() { api.act(null); api.noGhost(); api.setDie(null); tag.className = 'cu-tag'; el.classList.remove('cu-pj', 'cu-rk', 'cu-p20', 'cu-win'); api.sub(); if (api.heat != null) api.num(api.heat); }
+      rest() { api.act(null); api.noGhost(); api.setDie(null); tag.className = 'cu-tag'; el.classList.remove('cu-pj', 'cu-rk', 'cu-p20', 'cu-win'); api.sub(); if (api.heat != null) { api.num(api.heat); api.over(); } }
     };
     return api;
   }
@@ -98,9 +100,9 @@
       const mine = pot({ big: true, die: small ? 40 : 54, color: T.dieColor(me) }), hero = vars(h('div.cu-hero', { 'data-at': me }, rd, mine.el, rl), cols(me)); seat[me] = { pot: mine, el: hero };
       el.append(rv, hero, bench);
       const pgs = $('.cu-pgs', rl), mp = $('.cu-mp', rl), peg = {}; riv.forEach(p => { const c = node('<svg><g class="cu-pg"><circle r="6.500"/><path d="M-6.500-6.500C-5-13 5-13 6.500-6.500Z"/></g></svg>').firstChild; vars(c, cols(p)); peg[p] = c; pgs.appendChild(c); });
-      const row = (p, c, r, base, fin) => {
-        const f = r && r.dice[0], out = fin && fin.state[p] === 'boiled', tot = fin ? fin.heat[p] : base[p] + rollOf(r); let t = c.act === 'stir' ? (f ? 'stirs, rolls a ' + f : 'stirs') : c.act === 'add' ? 'adds ' + ING(c.ing).name : c.act === 'settle' ? 'puts the lid on' : 'finds no herb';
-        if (isMe(p)) t = c.act === 'stir' ? (f ? 'stir, and roll a ' + f : 'stir') : c.act === 'add' ? 'add ' + ING(c.ing).name : c.act === 'settle' ? 'put the lid on' : 'find no herb';
+      const row = (p, c, r, base, fin, few) => {
+        const f = r && r.dice[0], out = fin && fin.state[p] === 'boiled', tot = fin ? fin.heat[p] : base[p] + rollOf(r), I = isMe(p), s = I ? '' : 's';
+        const t = c.act === 'stir' ? (few ? 'stir' + s + (f ? (I ? ', and roll a ' : ', rolls a ') + f : '') : 'stir' + s + (f ? ': ' + f : '')) : c.act === 'add' ? 'add' + s + ' ' + (few ? ING(c.ing).name : '+' + ING(c.ing).heat) : c.act === 'settle' ? (few ? 'put' + s + ' the lid on' : 'settle' + s) : 'find' + s + ' no herb';
         return vars(h('div.cu-lr' + (isMe(p) ? '.cu-lme' : ''), { 'data-p': p }, T.avatar(p, 24), h('span', null, h('b', null, T.name(p)), ' ' + t), h('em' + (out || (!fin && tot > TOP()) ? '.cu-ho' : tot === TOP() ? '.cu-go' : ''), null, out ? 'Boiled' : tot + (!fin && r ? '?' : ''))), cols(p));
       };
       const api = { el, seat, tl, lg, hidesRivals: true, popY: window.innerHeight > 500 && window.innerHeight < 781 ? '8%' : '84%', kindled: false, last: null,
@@ -110,18 +112,18 @@
         pegs(heat, state) { const used = {}; riv.slice().sort((a, b) => heat[a] - heat[b]).forEach(p => { const hh = Math.min(heat[p], 26), n = used[hh] = (used[hh] || 0) + 1, c = peg[p]; c.style.transform = `translate(${26 + (n - 1) * 9}px,${YY(hh)}px)`; c.setAttribute('class', 'cu-pg' + (state[p] === 'settled' ? ' cu-set' : state[p] === 'boiled' ? ' cu-out' : '')); }); mp.style.transform = `translate(0px,${YY(Math.min(heat[me], 26))}px)`; },
         herbs(v2, d) { for (const p of riv) seat[p].hp.classList.toggle('on', d.state[p] === 'in' && (d.adds[p] || 0) < k('CAULDRON_ADD_MAX', 1) && (P(p).ings || 0) > 0); },
         /** this round in words */
-        log(ch, rolls, base, fin) { lg.innerHTML = ''; api.last = ch; const ids = T.order().map(p => p.id).filter(p => ch[p]); lg.dataset.k = ids.length; ids.forEach(p => lg.appendChild(row(p, ch[p], rolls && rolls[p], base, fin))); },
-        logAdd(p, c, base) { api.last = api.last || {}; api.last[p] = c; const r = row(p, c, null, base, null); lg.appendChild(r); lg.dataset.k = lg.children.length; anim(r, [{ opacity: 0, transform: 'translateY(10px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 320, fill: 'none' }); },
+        log(ch, rolls, base, fin) { lg.innerHTML = ''; api.last = ch; const ids = T.order().map(p => p.id).filter(p => ch[p]); lg.dataset.k = ids.length; ids.forEach(p => lg.appendChild(row(p, ch[p], rolls && rolls[p], base, fin, ids.length < 5))); },
+        logAdd(p, c, base) { api.last = api.last || {}; api.last[p] = c; const r = row(p, c, null, base, null, (api.many || 0) < 5); lg.appendChild(r); lg.dataset.k = lg.children.length; anim(r, [{ opacity: 0, transform: 'translateY(10px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 320, fill: 'none' }); },
         word(t, x) { pq.innerHTML = ''; if (t) pq.append(h('b', null, t), h('span', null, x || '')); },
         plaque(d) { const s = d.state[me], hh = d.heat[me]; if (s === 'in') api.word(); else api.word(s === 'boiled' ? 'Boiled over at ' + hh : hh === TOP() ? 'A perfect ' + hh + ' under the lid' : 'Your lid is on at ' + hh, s === 'boiled' ? 'Nothing left to save. Enjoy the others sweating.' : 'Nothing can touch it now. Watch them push their luck.'); },
         /** one player's move, as the reveal shows it */
         show(p, c, heat, live) {
           const s = seat[p]; if (!s || !c) return; const po = s.pot; po.noGhost(); po.lid(''); po.sub();
           if (c.act === 'settle') { const was = po.el.dataset.s; po.state('settled'); if (live && was !== 'settled') { snd('bonk', { vol: isMe(p) ? .8 : .45, pitch: .8 }); if (isMe(p)) buzz(H.thud); } return; }
-          if (c.act === 'stir') { po.act('stir'); if (live) snd('bubble', { vol: isMe(p) ? .7 : .35 }); return; }
+          if (c.act === 'stir') { po.act('stir'); if (live) snd('bubble', { vol: isMe(p) ? .7 : .35 }); if (heat != null && heat !== po.heat) { if (live) T.float(po.el, (heat > po.heat ? '+' : '−') + Math.abs(heat - po.heat) + ' heat', heat > po.heat ? 'bad' : 'verd'); po.set(heat, live); } else po.over(); return; }
           po.act(c.act === 'add' ? 'add' : null, c.ing, true); const to = heat != null ? heat : po.heat + (c.act === 'add' ? ING(c.ing).heat : 0);
           if (live && c.act === 'add') { const tg = $('.cu-tag', po.el); anim(tg, [{ transform: 'translate(-50%,-190%) scale(1.5)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 420, fill: 'none' }); snd('plop', { vol: isMe(p) ? .9 : .5 }); const q = at(po.die); setTimeout(() => { if (el.isConnected) Art.fx.sparkle(q.x, q.y + 20, { color: ING(c.ing).color, count: isMe(p) ? 14 : 7 }); }, 260); if (isMe(p)) buzz(H.double); }
-          if (to !== po.heat) po.set(to, live);
+          if (to !== po.heat) po.set(to, live); else po.over();
         },
         /** a phone that arrives in the middle of a beat: the pots it has not seen yet */
         prime(heat, state) { for (const p in seat) { const po = seat[p].pot; if (po.heat != null) continue; po.set(heat[p] || 0); po.state(state && state[p] ? state[p] : 'in'); } if (heat[me] != null) api.pegs(heat, state || {}); },
@@ -131,7 +133,7 @@
         update(v2) { api.locks(v2); },
         sync(v2) {
           const ch = v2.ch; if (!ch || ch.id !== 'cauldron' || !ch.data || !ch.data.heat) return; const d = ch.data; api.round(ch.round); el.classList.remove('locked');
-          for (const p in seat) { const s = seat[p], po = s.pot; po.rest(); if (po.heat !== d.heat[p]) po.set(d.heat[p] || 0); po.state(d.state[p] || 'in'); if (d.state[p] === 'boiled') po.sub('boiled over'); else if (d.state[p] === 'settled') po.sub('settled'); if (s.el) s.el.classList.remove('cu-pk'); }
+          for (const p in seat) { const s = seat[p], po = s.pot; po.rest(); if (po.heat !== d.heat[p]) po.set(d.heat[p] || 0); po.state(d.state[p] || 'in'); po.over(); if (s.el) s.el.classList.remove('cu-pk'); }
           if (ch.revealed) { for (const p in ch.choices) { const c = ch.choices[p], s = seat[p]; if (!s || !c) continue; if (c.act === 'stir' || c.act === 'add') s.pot.act(c.act, c.ing, true); const r = ch.rolls[p]; if (r) { s.pot.setDie(r.dice[0]); s.pot.proj(d.heat[p] + rollOf(r)); } } api.log(ch.choices, ch.rolls, d.heat, null); api.mode('look'); }
           else { lg.innerHTML = ''; api.last = null; api.plaque(d); api.mode(d.state[me] !== 'in' ? 'out' : 'wait'); const c = ch.choices[me]; if (c && v2.step && v2.step.type === 'peek') { mine.act(c.act === 'settle' ? null : c.act, c.ing); mine.lid(c.act === 'settle' ? 'on' : ''); if (c.act !== 'settle') mine.ghost(d.heat[me], d.heat[me] + (c.act === 'add' ? ING(c.ing).heat : 6)); } }
           api.pegs(d.heat, d.state); api.herbs(v2, d); api.locks(v2); api.fit();
@@ -152,6 +154,7 @@
         const me = v.me, s = B.seat[me], r = v.ch.rolls[me], d = (c.dice || [])[0]; B.mode('look');
         const ctl = T.tweakCtl(c, { dice: r && d ? [{ ref: d.ref, el: s.pot.dieEl, hit: s.pot.die }] : [] });
         if (r) { const f = r.dice[0], tot = v.ch.data.heat[me] + rollOf(r), can = c.sparks > 0 && d && d.spark; T.say(tot > TOP() ? 'Your ' + f + ' makes ' + tot + ': it boils over' + (can ? '. Tap the die to reroll it for a Spark' : '!') : tot === TOP() ? 'Your ' + f + ' makes a perfect ' + tot + (can ? '. Leave that die alone!' : '') : 'Your ' + f + ' makes ' + tot + (can ? '. Tap the die to reroll it for a Spark' : '')); }
+        else if (v.ch.data.state[me] === 'in' && v.ch.data.heat[me] > TOP()) T.say('Your brew stands at ' + v.ch.data.heat[me] + ': it boils over, unless magic cools it');
         else if (!(c.casts || []).length) T.say(Object.keys(v.ch.rolls).length ? 'Will their brews hold?' : 'The pots simmer on');
         if (r && d) { const lb = ctl.label; ctl.label = () => { const t = lb(); return t === 'Keep them' ? 'Keep the ' + r.dice[0] : t === 'Reroll 1' ? 'Reroll the ' + r.dice[0] : t; }; }
         return ctl;
@@ -168,7 +171,7 @@
         const e = b.find('reveal'); if (!e || !B) return; const ch = e.choices || {}, rl = later('roll'), st = (b.ch && b.ch.data && b.ch.data.state) || {}; T.ctlEl.innerHTML = ''; B.el.classList.remove('locked');
         if (rl) { const h0 = {}; for (const p in rl.heat) h0[p] = rl.heat[p] - (ch[p] && ch[p].act === 'add' ? ING(ch[p].ing).heat : 0); const s0 = {}; for (const p in rl.heat) s0[p] = ch[p] ? 'in' : st[p]; B.prime(h0, s0); }
         for (const p in B.seat) { const s = B.seat[p]; s.pot.rest(); if (s.el) s.el.classList.remove('cu-pk'); if (s.lk) { s.lk.innerHTML = ''; s.on = false; s.el.classList.remove('sealed'); } if (ch[p]) s.pot.state('in'); }
-        B.round(e.round); B.lg.innerHTML = ''; B.last = null; B.mode('look'); T.say('Ladle, herb or lid?'); snd('heartbeat'); buzz(H.heart); await b.wait(650); snd('heartbeat', { vol: 1.1 }); snd('drumroll', { vol: .3 }); await b.wait(1150);
+        B.round(e.round); B.lg.innerHTML = ''; B.last = null; B.many = Object.keys(ch).length; B.mode('look'); T.say('Ladle, herb or lid?'); snd('heartbeat'); buzz(H.heart); await b.wait(650); snd('heartbeat', { vol: 1.1 }); snd('drumroll', { vol: .3 }); await b.wait(1150);
         const ids = T.order().map(p => p.id).filter(p => ch[p] && B.seat[p]), gap = Math.min(260, 1000 / Math.max(1, ids.length)); snd('reveal', { vol: .6 }); buzz(H.double);
         for (let i = 0; i < ids.length; i++) { const p = ids[i]; await b.wait(1150 + i * gap); B.show(p, ch[p], rl ? rl.heat[p] : null, true); const now = {}; for (const q in B.seat) now[q] = B.seat[q].pot.heat; B.logAdd(p, ch[p], now); }
         const of = a => ids.filter(p => ch[p].act === a); T.say([verb(of('stir'), 'stirs', 'stir'), verb(of('add'), 'adds a herb', 'add a herb'), verb(of('settle'), 'settles', 'settle')].filter(Boolean).join(' · ') || 'Nobody moves');
@@ -197,12 +200,12 @@
         if (re.length) { await b.sleep(250); await Promise.race([T.roll(re, { duration: 900 }), b.sleep(1400)]); } else if (busy) await Promise.race([tw, b.sleep(1000)]);
         T.say(Object.keys(R).length ? 'In they go…' : 'The pots simmer on'); await b.wait(re.length ? 1400 : busy ? 1150 : 450);
         const ids = T.order().map(p => p.id).filter(p => B.seat[p] && e.heat[p] != null), was = {}; let moved = false;
-        for (const p of ids) { const po = B.seat[p].pot, r = R[p], nw = e.heat[p]; was[p] = po.heat; po.noGhost(); po.el.classList.remove('cu-pj', 'cu-rk', 'cu-p20'); po.sub(po.el.dataset.s === 'settled' ? 'settled' : po.el.dataset.s === 'boiled' ? 'boiled over' : null); if (r) { po.setDie(r.dice[0]); po.sink(); po.act(null); }
+        for (const p of ids) { const po = B.seat[p].pot, r = R[p], nw = e.heat[p]; was[p] = po.heat; po.noGhost(); po.el.classList.remove('cu-pj', 'cu-rk', 'cu-p20'); po.sub(); if (r) { po.setDie(r.dice[0]); po.sink(); po.act(null); }
           const d = nw - (was[p] + (r ? sum(r.dice) : 0)); if (d) T.float(po.el, (d > 0 ? '+' : '−') + Math.abs(d) + ' heat', e.boiled.includes(p) ? 'bad' : d > 0 ? 'gold' : 'verd'); if (nw !== po.heat) { po.set(nw, true); moved = true; } else po.num(nw); }
         if (moved) { snd('brew', { vol: .6 }); snd('plop', { vol: .5, pitch: .8 }); } B.pegs(e.heat, s0); await b.sleep(moved ? 720 : 150);
         const perf = [], out = e.boiled.filter(p => B.seat[p]);
         for (const p of ids) { const po = B.seat[p].pot, c = at(po.el);
-          if (e.boiled.includes(p)) { po.state('boiled'); po.sub('boiled over'); po.stamp(isMe(p) ? 'Boiled over' : 'Boiled!', 'cu-ho'); again(po.el, 'cu-shk'); Art.fx.smoke(c.x, c.y - 20, { color: '#9fb56a', count: isMe(p) ? 18 : 9 }); }
+          if (e.boiled.includes(p)) { po.state('boiled'); po.stamp(isMe(p) ? 'Boiled over' : 'Boiled!', 'cu-ho'); again(po.el, 'cu-shk'); Art.fx.smoke(c.x, c.y - 20, { color: '#9fb56a', count: isMe(p) ? 18 : 9 }); }
           else { if (e.state[p] !== po.el.dataset.s) po.state(e.state[p]); if (e.heat[p] === top && was[p] !== top) { perf.push(p); po.stamp(isMe(p) ? 'Perfect ' + top : 'Perfect!', 'cu-go'); Art.fx.burst(c.x, c.y, { color: '#ffd76a', radius: isMe(p) ? 130 : 70, count: isMe(p) ? 26 : 12 }); } } }
         if (out.length) { snd('fizzle', { vol: .8 }); snd('kazoo', { vol: out.includes(me) ? .8 : .45 }); if (out.includes(me)) { buzz([60, 40, 60, 40, 160]); const bn = T.banner('Boiled over!', e.heat[me] + ' is past the brim', 'bad', 1500); if (bn) bn.style.top = window.innerHeight <= 500 ? '2%' : '70%'; } } if (perf.length) { snd(perf.includes(me) ? 'success' : 'gild', { vol: .7 }); if (perf.includes(me)) buzz(H.surge); }
         B.pegs(e.heat, e.state); if (B.last) B.log(B.last, R, h0, e); else if (Object.keys(R).length) B.log(Object.fromEntries(Object.keys(R).map(p => [p, { act: 'stir' }])), R, h0, e);
@@ -229,7 +232,8 @@
   function brew(T, c, v, B) {
     const f = c.fields[0], S = T.sel, me = v.me, po = B.seat[me].pot, d = v.ch.data, top = f.target, H0 = f.heat, add = f.options.find(o => o.v === 'add') || {}, used = !!add.disabled, ings = used ? [] : add.ings || [], boil = clamp(H0 + 6 - top, 0, 6);
     const riv = T.rivals().map(p => p.id).filter(p => d.state[p] !== 'boiled'), best = riv.length ? Math.max(...riv.map(p => d.heat[p])) : null, lead = riv.filter(p => d.heat[p] === best);
-    const rank = best == null ? 'Nobody left to beat' : H0 > best ? 'In the lead, for now' : H0 === best ? 'Level with ' + (lead.length > 1 ? lead.length + ' others' : nm(lead[0])) : (lead.length > 1 ? lead.length + ' brews stand at ' : nm(lead[0]) + ' has ') + best;
+    const done = lead.length === 1 && d.state[lead[0]] === 'settled', tie = H0 === best && done ? Math.sign((d.acts[lead[0]] || 0) - (d.acts[me] || 0)) : null;   // a tie goes to whoever stirred and added less
+    const rank = best == null ? 'Nobody left to beat' : H0 > best ? 'In the lead, for now' : H0 === best ? (tie == null ? 'Level with ' + (lead.length > 1 ? lead.length + ' others' : nm(lead[0])) : tie > 0 ? 'Wins the tie with ' + nm(lead[0]) : tie < 0 ? nm(lead[0]) + ' wins the tie' : 'A dead heat with ' + nm(lead[0])) : (lead.length > 1 ? lead.length + ' brews stand at ' : nm(lead[0]) + ' has ') + best;
     let dead = false; const locked = () => !!(T.ctl && T.ctl.locked);
     const pick = (a, ing) => { if (dead || locked()) return; if (a === 'add' && !ing) { if (ings.length !== 1) return; ing = ings[0].v; } if (S.act === a && (a !== 'add' || S.ing === ing)) return; S.act = a; if (a === 'add') S.ing = ing; else delete S.ing; snd(a === 'stir' ? 'bubble' : a === 'add' ? 'plop' : 'bonk', { vol: .6, pitch: a === 'settle' ? .9 : 1 }); buzz(8); paint(true); T.changed(); };
     const stir = h('button.cu-t', { 'data-pick': 1, 'data-a': 'stir', onclick: () => pick('stir') }, h('span.cu-th', null, h('span.cu-ti', { html: LADLE }), h('b.cu-tt', null, 'Stir')), h('span.cu-tk.cu-fs', null, [1, 2, 3, 4, 5, 6].map(n => face(n, H0 + n > top ? 'cu-ho' : H0 + n === top ? 'cu-go' : ''))), h('span.cu-tx', null, boil === 0 ? 'No face boils over' : boil === 6 ? 'Every face boils over' : boil + ' in 6 boil over'));
@@ -242,7 +246,7 @@
       po.act(a === 'settle' ? null : a, S.ing); po.lid(a === 'settle' ? (locked() ? 'on' : 'hover') : '');
       if (a === 'stir') { po.ghost(H0, H0 + 6); po.sub('+1 to +6'); T.say(boil === 0 ? 'Stir: one more die, and no face can boil you over' : boil === 6 ? 'Stir: every face of the die boils you over' : 'Stir: ' + boil + ' of the 6 faces boil you over' + (H0 + 6 >= top && H0 < top ? ', a ' + (top - H0) + ' is perfect' : '')); }
       else if (a === 'add') { po.ghost(H0, H0 + hh); po.sub('+' + hh + ' makes ' + (H0 + hh)); T.say(H0 + hh > top ? ING(S.ing).name + ' makes ' + (H0 + hh) + ': that boils over' : H0 + hh === top ? ING(S.ing).name + ': exactly +' + hh + ', a perfect ' + top : ING(S.ing).name + ': exactly +' + hh + ', to ' + (H0 + hh)); if (tap) pop($('.cu-tag', po.el), 1.25); }
-      else if (a === 'settle') { po.noGhost(); po.sub('settle here'); T.say('Settle at ' + H0 + ': the lid goes on, and it stays on'); }
+      else if (a === 'settle') { po.noGhost(); po.sub('settle here'); T.say(H0 === best ? 'Settle at ' + H0 + ': a tie goes to whoever stirred and added less' : 'Settle at ' + H0 + ': the lid goes on, and it stays on'); }
       else { po.noGhost(); po.sub(); T.say((v.ch.round >= ROUNDS() ? 'Last round' : 'Round ' + v.ch.round + ' of ' + ROUNDS()) + ': ladle, herb or lid?'); }
     }
     paint(); if (v.ch.round === 1 && !B.kindled && !c.done && T.now() < c.opensAt + 2500) B.kindle(d.heat); B.kindled = true;

@@ -63,16 +63,16 @@
   const rider = av => h('span.sx-rb', null, h('span.sx-ri', null, h('i.sx-st'), node(broom()), h('span.sx-av', null, av)));
   /** the picture on a flight card */
   const PIC = {
-    glide: '<path class="p" d="M8 30C34 24 60 21 88 20"/><path class="p" d="M80 14 89 20 80.500 27"/><circle class="o" cx="8" cy="30" r="3.500"/><path class="w" d="M20 38h14M44 36h18"/>',
-    dive: '<path class="p" d="M8 8C28 8 26 38 48 38 66 38 74 24 88 10"/><path class="p" d="M78 12 89 9 90 20"/><circle class="o" cx="8" cy="8" r="3.500"/><path class="w" d="M36 26v-8M43 30v-10M29 21v-6"/>',
-    slip: '<path class="q" d="M8 16C36 13 62 12 90 11"/><path class="q" d="M82 6 91 11 82.500 17"/><circle class="q o2" cx="64" cy="12.500" r="4"/><path class="p" d="M8 36C28 36 36 23 52 21"/><path class="p" d="M45 15 53 21 45.500 27"/><circle class="o" cx="8" cy="36" r="3.500"/>'
+    glide: '<path class="sx-p" d="M8 30C34 24 60 21 88 20"/><path class="sx-p" d="M80 14 89 20 80.500 27"/><circle class="sx-o" cx="8" cy="30" r="3.500"/><path class="sx-w" d="M20 38h14M44 36h18"/>',
+    dive: '<path class="sx-p" d="M8 8C28 8 26 38 48 38 66 38 74 24 88 10"/><path class="sx-p" d="M78 12 89 9 90 20"/><circle class="sx-o" cx="8" cy="8" r="3.500"/><path class="sx-w" d="M36 26v-8M43 30v-10M29 21v-6"/>',
+    slip: '<path class="sx-q" d="M8 16C36 13 62 12 90 11"/><path class="sx-q" d="M82 6 91 11 82.500 17"/><circle class="sx-q sx-o2" cx="64" cy="12.500" r="4"/><path class="sx-p" d="M8 36C28 36 36 23 52 21"/><path class="sx-p" d="M45 15 53 21 45.500 27"/><circle class="sx-o" cx="8" cy="36" r="3.500"/>'
   };
   const pic = m => `<svg class="sx-g" viewBox="0 0 96 44" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PIC[m]}</svg>`;
 
   /* ================================================================== THE BOARD */
   function mount(T, v) {
     const me = v.me, order = T.rivals().map(p => p.id).concat([me]), N = order.length, kk = KK(), seat = {};
-    const small = window.innerHeight < 700 || N > 4, SZ = small ? 22 : 24, BIG = window.innerHeight < 500 ? 46 : window.innerHeight < 700 ? 52 : N > 4 ? 54 : 62;
+    const small = window.innerHeight < 700 || N > 4, SZ = small ? 22 : 24, BIG = window.innerHeight < 500 ? 46 : window.innerHeight < 700 ? (N > 4 ? 46 : 52) : N > 4 ? 54 : 62;
     const lapn = h('b'), ld = h('span.sx-ld'), postsEl = h('div.sx-posts'), lanes = h('div.sx-lanes'), course = h('div.sx-course', null, postsEl, lanes);
     const sky = h('div.sx-sky', null, h('div.sx-top', null, h('span.sx-lapn', null, lapn, h('i', null, 'of ' + kk.laps)), ld), course, h('div.sx-roofs'));
     /* the pit under the course: three flight cards while I choose, my own dice afterwards */
@@ -90,9 +90,8 @@
       const s = seat[p] = { p, d: 0, n: 0, m: null, die: [], xd: [], big: [], bx: [], on: false, g: null };
       s.laps = h('span.sx-laps'); s.kd = h('i.sx-kd'); s.gp = h('span.sx-gp'); s.dc = h('span.sx-dc'); s.eq = h('b.sx-eq'); s.tot = h('b.sx-tot', null, '0'); s.pn = h('span.sx-pn'); s.lk = h('span.sx-lk'); s.gh = h('span.sx-gh'); s.fl = h('span.sx-fl');
       s.rd = h('span.sx-rd', { 'data-at': p }, rider(T.avatar(p, small ? 22 : 24)), s.pn, s.lk);
-      s.bl = isMe(p) ? h('b.sx-bl') : null;
-      s.air = h('div.sx-air', null, h('i.sx-tr'), h('i.sx-pj'), isMe(p) ? [h('i.sx-bw'), h('i.sx-bc'), s.bl] : null, s.gh, s.rd, s.fl);
-      s.el = vars(h('div.sx-lane' + (isMe(p) ? '.me' : ''), { 'data-p': p }, h('div.sx-h', null, h('b.sx-nm', null, you(p)), s.laps, s.kd, s.dc, s.eq, h('span.sx-tt', null, s.gp, h('i.sx-kg', { html: Art.icon('crown', 15) }), s.tot)), s.air), Object.assign({ '--i': i }, cols(p)));
+      s.air = h('div.sx-air', null, h('i.sx-tr'), h('i.sx-pj'), isMe(p) ? [h('i.sx-bw'), h('i.sx-bc')] : null, s.gh, s.rd, s.fl);
+      s.el = vars(h('div.sx-lane' + (isMe(p) ? '.sx-me' : ''), { 'data-p': p }, h('div.sx-h', null, h('b.sx-nm', null, you(p)), s.laps, s.kd, s.dc, s.eq, h('span.sx-tt', null, s.gp, h('i.sx-kg', { html: Art.icon('crown', 15) }), s.tot)), s.air), Object.assign({ '--i': i }, cols(p)));
       lanes.appendChild(s.el);
     });
     const posts = {}, f2 = x => (Math.round(x * 100) / 100).toString();
@@ -100,34 +99,34 @@
       el, seat, hidesRivals: true, popY: '64%', cam: null, lap: 0, dealt: 0, fin: null, me,
       pct: d => (d - api.cam.lo) / (api.cam.hi - api.cam.lo) * 100,
       /** do something without the gliding transitions: a resting state, not a flight */
-      quiet(fn) { if (api.q) return fn(); api.q = 1; el.classList.add('now'); try { fn(); } finally { void el.offsetWidth; el.classList.remove('now'); api.q = 0; } },
+      quiet(fn) { if (api.q) return fn(); api.q = 1; el.classList.add('sx-now'); try { fn(); } finally { void el.offsetWidth; el.classList.remove('sx-now'); api.q = 0; } },
       stage(x) { el.dataset.s = x; },
       /** move the camera: the lantern spires and everything in the lanes slide to their new places together */
       setCam(c) {
         const old = api.cam; let fresh = false;
         for (let d = 0; d <= c.hi + 30; d += 10) if (!posts[d]) { fresh = true; posts[d] = h('i.sx-po', null, h('b', null, String(d))); if (old) vars(posts[d], { '--x': f2(api.pct(d)) }); postsEl.appendChild(posts[d]); }
         if (old && fresh) void el.offsetWidth; api.cam = c; el.dataset.z = c.hi - c.lo > 45 ? 'far' : 'near';
-        for (const d in posts) { const x = api.pct(+d); vars(posts[d], { '--x': f2(x) }); posts[d].classList.toggle('off', x < -2 || x > 103 || (c.hi - c.lo > 65 && d % 20 > 0)); }
+        for (const d in posts) { const x = api.pct(+d); vars(posts[d], { '--x': f2(x) }); posts[d].classList.toggle('sx-off', x < -2 || x > 103 || (c.hi - c.lo > 65 && d % 20 > 0)); }
         for (const p in seat) { api.at(p, seat[p].d); api.ghost(p, seat[p].g); } api.band(api.bandM);
       },
       at(p, d) { const s = seat[p]; s.d = d; vars(s.air, { '--x': f2(api.pct(d)), '--a': f2(Math.max(-16, api.pct(0))) }); },
-      total(p, n, count) { const s = seat[p]; if (count && n !== s.n) { Art.countUp(s.tot, s.n, n, 700); again(s.tot, 'bump'); } else s.tot.textContent = n; s.n = n; },
-      laps(p, list, round) { const s = seat[p]; s.laps.innerHTML = ''; for (let i = 0; i < kk.laps; i++) { const x = list[i]; s.laps.appendChild(x ? h('span.sx-lp', { 'data-m': x.m || '', html: (x.m ? gly(x.m, 14) : '') + '<u>' + x.n + '</u>' }) : h('span.sx-lp.' + (i === round - 1 ? 'now' : 'nil'))); } },
+      total(p, n, count) { const s = seat[p]; if (count && n !== s.n) { Art.countUp(s.tot, s.n, n, 700); again(s.tot, 'sx-bump'); } else s.tot.textContent = n; s.n = n; },
+      laps(p, list, round) { const s = seat[p]; s.laps.innerHTML = ''; for (let i = 0; i < kk.laps; i++) { const x = list[i]; s.laps.appendChild(x ? h('span.sx-lp', { 'data-m': x.m || '', html: (x.m ? gly(x.m, 14) : '') + '<u>' + x.n + '</u>' }) : h('span.sx-lp.' + (i === round - 1 ? 'sx-cur' : 'sx-nil'))); } },
       lapNo(r) { api.lap = r; lapn.textContent = r >= kk.laps ? 'Last lap' : 'Lap ' + r; $('.sx-lapn i', el).textContent = r >= kk.laps ? '' : 'of ' + kk.laps; },
       /** who is in front, and by how much */
       rank(dist) {
         const ds = Object.values(dist), mx = Math.max(...ds), w = Object.keys(dist).filter(p => dist[p] === mx), any = ds.some(d => d < mx), second2 = Math.max(...ds.filter(d => d < mx), 0);
-        for (const p in seat) { seat[p].el.classList.toggle('lead', any && dist[p] === mx); const g = dist[p] - dist[me]; seat[p].gp.textContent = isMe(p) || !mx ? '' : g > 0 ? g + ' ahead' : g < 0 ? -g + ' behind' : 'level'; }
+        for (const p in seat) { seat[p].el.classList.toggle('sx-lead', any && dist[p] === mx); const g = dist[p] - dist[me]; if (!isMe(p)) seat[p].gp.textContent = !mx ? '' : g > 0 ? g + ' ahead' : g < 0 ? -g + ' behind' : 'level'; }
         ld.textContent = !any ? (mx ? 'All level' : 'Everyone on the line') : w.length > 1 ? (w.length > 2 ? plural(w.length, 'rider') : join(w.map(you))) + ' share the lead' : you(w[0]) + (isMe(w[0]) ? ' lead by ' : ' leads by ') + (mx - second2);
       },
       /** a rider's flight plan: how the broom sits, and the pennant ahead of it. how: 'pop' | 'peek' */
-      plan(p, m, how) { const s = seat[p]; if (!s) return; m = m || null; const ch = s.m !== m; s.m = m; MOVES.forEach(x => s.rd.classList.toggle(x, x === m)); if (m) api.seal(p, false); s.pn.dataset.m = s.kd.dataset.m = m || ''; s.pn.classList.toggle('peek', how === 'peek'); if (ch || how) { s.pn.innerHTML = m ? gly(m, 15) : ''; s.kd.innerHTML = m ? gly(m, 15) : ''; if (m && how) pop(s.pn, 1.3); } },
+      plan(p, m, how) { const s = seat[p]; if (!s) return; m = m || null; const ch = s.m !== m; s.m = m; MOVES.forEach(x => s.rd.classList.toggle('sx-' + x, x === m)); if (m) api.seal(p, false); s.pn.dataset.m = s.kd.dataset.m = m || ''; s.pn.classList.toggle('sx-peek', how === 'peek'); if (ch || how) { s.pn.innerHTML = m ? gly(m, 15) : ''; s.kd.innerHTML = m ? gly(m, 15) : ''; if (m && how) pop(s.pn, 1.3); } },
       /** my own lane shows how far the chosen plan usually carries */
       band(m) {
-        const s = seat[me], o = m && odds()[m]; api.bandM = m || null; s.air.dataset.b = m || ''; if (!o || !api.cam) return;
-        vars(s.air, { '--w0': f2(api.pct(s.d + o.lo)), '--w1': f2(api.pct(s.d + o.hi)), '--c0': f2(api.pct(s.d + o.a)), '--c1': f2(api.pct(s.d + o.b)) }); s.bl.textContent = '+' + o.a + ' to ' + o.b + (m === 'slip' ? ', and the wake' : '');
+        const s = seat[me], o = m && odds()[m]; api.bandM = m || null; s.air.dataset.b = s.gp.dataset.b = m || ''; s.gp.textContent = o ? (m === 'slip' ? '+' + o.a + ' to ' + o.b + ', and the wake' : 'often +' + o.a + ' to ' + o.b) : ''; if (!o || !api.cam) return;
+        vars(s.air, { '--w0': f2(api.pct(s.d + o.lo)), '--w1': f2(api.pct(s.d + o.hi)), '--c0': f2(api.pct(s.d + o.a)), '--c1': f2(api.pct(s.d + o.b)) });
       },
-      cards: { on(f) { onPick = f; cards.classList.toggle('live', !!f); }, set(m) { for (const x in card) { card[x].classList.toggle('on', x === m); card[x].setAttribute('aria-pressed', String(x === m)); } cards.classList.toggle('set', !!m); }, slip(t) { card.slip.od.textContent = t; } },
+      cards: { on(f) { onPick = f; cards.classList.toggle('sx-live', !!f); }, set(m) { for (const x in card) { card[x].classList.toggle('on', x === m); card[x].setAttribute('aria-pressed', String(x === m)); } cards.classList.toggle('sx-set', !!m); }, slip(t) { card.slip.od.textContent = t; } },
       /** put this lap's dice into the lanes (and mine, big, into my hand). Returns the slots for T.roll */
       deal(rolls, instant) {
         const slots = [], mine = seat[me].m; api.dealt = api.lap; hd.innerHTML = ''; mvn.textContent = ''; fx.textContent = ''; hk.dataset.m = mine || ''; hk.innerHTML = mine ? gly(mine, 22) : '';
@@ -143,23 +142,23 @@
       dice(p, r, quiet) {
         const s = seat[p]; if (!s || !r) return; r.dice.forEach((f, i) => { if (s.die[i] && s.die[i].face !== f) s.die[i].set(f); if (s.big[i] && s.big[i].el.face !== f) s.big[i].el.set(f); });
         const ex = (r.extra || []).concat(...(r.chains || []));
-        while (s.xd.length < ex.length) { const f = ex[s.xd.length], d = T.die(f, { size: SZ, color: 'gold' }), w = h('span.sx-d.x', null, d); s.xd.push(d); s.dc.appendChild(w); if (!quiet) pop(w, 1.4);
-          if (isMe(p)) { const b = T.die(f, { size: Math.round(BIG * .72), color: 'gold' }), w2 = h('span.sx-ds.x', null, b, h('i.sx-dt')); s.bx.push({ el: b, slot: w2 }); hd.appendChild(w2); hd.dataset.c = hd.children.length; if (!quiet) pop(w2, 1.3); } }
+        while (s.xd.length < ex.length) { const f = ex[s.xd.length], d = T.die(f, { size: SZ, color: 'gold' }), w = h('span.sx-d.sx-x', null, d); s.xd.push(d); s.dc.appendChild(w); if (!quiet) pop(w, 1.4);
+          if (isMe(p)) { const b = T.die(f, { size: Math.round(BIG * .72), color: 'gold' }), w2 = h('span.sx-ds.sx-x', null, b, h('i.sx-dt')); s.bx.push({ el: b, slot: w2 }); hd.appendChild(w2); hd.dataset.c = hd.children.length; if (!quiet) pop(w2, 1.3); } }
       },
       bonus(p) { if (api.fin && api.fin[p]) api.dice(p, api.fin[p]); },
       dieEl: (p, ref) => seat[p] && seat[p].die[+String(ref).slice(1)],
-      ghost(p, g) { const s = seat[p]; s.g = g == null ? null : g; s.air.classList.toggle('proj', g != null && g !== s.d); if (g == null || !api.cam) return; vars(s.air, { '--g': f2(api.pct(g)) }); s.gh.textContent = g; },
+      ghost(p, g) { const s = seat[p]; s.g = g == null ? null : g; s.air.classList.toggle('sx-proj', g != null && g !== s.d); if (g == null || !api.cam) return; vars(s.air, { '--g': f2(api.pct(g)) }); s.gh.textContent = g; },
       /** the sums beside the dice and the ghosts where everybody would land. moves: what was really flown, once known */
       read(kinds, rolls, moves) {
         const pr = project(kinds, rolls), mv = moves || pr.mv, wk = moves ? wakeOf(kinds, moves) : pr;
         for (const p of order) {
-          const s = seat[p], r = rolls[p]; if (!r) continue; const m = kinds[p], mark = (w, f, base) => { w.classList.toggle('bad', m === 'dive' && f === 1 && !r.sf); w.classList.toggle('six', f === 6 && base); };
+          const s = seat[p], r = rolls[p]; if (!r) continue; const m = kinds[p], mark = (w, f, base) => { w.classList.toggle('sx-bad', m === 'dive' && f === 1 && !r.sf); w.classList.toggle('sx-six', f === 6 && base); };
           s.die.forEach((d, i) => mark(d.parentNode, r.dice[i], true)); s.xd.forEach(d => mark(d.parentNode, d.face, false));
-          s.eq.textContent = '+' + mv[p]; s.eq.classList.toggle('wk', m === 'slip'); s.el.classList.toggle('fast', wk.lead === p && Object.values(kinds).includes('slip')); api.ghost(p, s.d + mv[p]);
+          s.eq.textContent = '+' + mv[p]; s.eq.classList.toggle('sx-wk', m === 'slip'); s.el.classList.toggle('sx-fast', wk.lead === p && Object.values(kinds).includes('slip')); api.ghost(p, s.d + mv[p]);
           if (!isMe(p)) continue;
           s.big.forEach((b, i) => { const f = r.dice[i], t = $('.sx-dt', b.slot); mark(b.slot, f, true); t.textContent = m === 'dive' && f === 1 && !r.sf ? String(kk.one).replace('-', '−') : f === 6 && !(r.chains || []).length ? 'Surge' : ''; });
           s.bx.forEach(b => { mark(b.slot, b.el.face, false); $('.sx-dt', b.slot).textContent = m === 'dive' && b.el.face === 1 && !r.sf ? String(kk.one).replace('-', '−') : ''; });
-          mvn.textContent = '+' + mv[p]; if (moves) again(mvn, 'bump');
+          mvn.textContent = '+' + mv[p]; if (moves) again(mvn, 'sx-bump');
           const fs = faces(r), ones = m === 'dive' && !r.sf ? fs.filter(f => f === 1).length : 0, parts = fs.map(f => (m === 'dive' && f === 1 && !r.sf ? kk.one : f)), txt = parts.map((x, i) => (i ? (x < 0 ? ' − ' : ' + ') : x < 0 ? '−' : '') + Math.abs(x)).join('');
           const magic = mv[p] - Math.max(0, sum(parts) + (m === 'glide' ? kk.gb : 0) + (m === 'slip' ? wk.wake : 0)), tail = magic ? (magic > 0 ? ', and ' + magic + ' by magic' : ', less ' + (-magic) + ' by magic') : '';
           fx.textContent = m === 'glide' ? txt + ', and ' + kk.gb + ' for the glide' + tail : m === 'dive' ? txt + (ones ? ': ' + (ones > 1 ? 'the 1s drag' : 'the 1 drags') + ' you back' : ': a clean dive') + tail
@@ -169,17 +168,17 @@
       },
       /** one rider flies to a new place; the trail grows behind, the total counts up */
       fromD: p => seat[p].d0,
-      fly(p, to, ms) { const s = seat[p]; s.d0 = s.d; const ri = $('.sx-ri', s.rd), dy = s.m === 'dive' ? 9 : s.m === 'slip' ? 3 : -5; if (to !== s.d) anim(ri, [{ transform: 'translateY(0)' }, { transform: `translateY(${dy}px) rotate(${s.m === 'dive' ? 10 : -3}deg)`, offset: .42 }, { transform: 'translateY(0)' }], { duration: ms, easing: 'ease-in-out', fill: 'none' }); vars(s.air, { '--T': ms + 'ms' }); s.rd.classList.add('fly'); s.air.classList.remove('proj'); s.g = null; api.at(p, to); api.total(p, to, true); setTimeout(() => { s.rd.classList.remove('fly'); s.air.style.removeProperty('--T'); if (el.isConnected && to !== api.fromD(p)) { const c = at(s.rd); Art.fx.sparkle(c.x, c.y, { color: T.color(p).l, count: 5 }); } }, ms + 60); },
-      flag(p, text, kind) { const s = seat[p]; s.fl.innerHTML = ''; s.fl.dataset.k = kind || ''; s.fl.classList.toggle('rt', api.pct(s.d) < 52); if (text) { const x = h('b', null, text); s.fl.appendChild(x); pop(x, 1.2); } },
+      fly(p, to, ms) { const s = seat[p]; s.d0 = s.d; const ri = $('.sx-ri', s.rd), dy = s.m === 'dive' ? 9 : s.m === 'slip' ? 3 : -5; if (to !== s.d) anim(ri, [{ transform: 'translateY(0)' }, { transform: `translateY(${dy}px) rotate(${s.m === 'dive' ? 10 : -3}deg)`, offset: .42 }, { transform: 'translateY(0)' }], { duration: ms, easing: 'ease-in-out', fill: 'none' }); vars(s.air, { '--T': ms + 'ms' }); s.rd.classList.add('sx-fly'); s.air.classList.remove('sx-proj'); s.g = null; api.at(p, to); api.total(p, to, true); setTimeout(() => { s.rd.classList.remove('sx-fly'); s.air.style.removeProperty('--T'); if (el.isConnected && to !== api.fromD(p)) { const c = at(s.rd); Art.fx.sparkle(c.x, c.y, { color: T.color(p).l, count: 5 }); } }, ms + 60); },
+      flag(p, text, kind) { const s = seat[p]; s.fl.innerHTML = ''; s.fl.dataset.k = kind || ''; s.fl.classList.toggle('sx-rt', api.pct(s.d) < 52); if (text) { const x = h('b', null, text); s.fl.appendChild(x); pop(x, 1.2); } },
       /** the resting course for a set of distances: camera, riders, totals, lap chips. Clears plans, dice and ghosts */
       base(dist, round, ci) {
         const hs = hist(ci); api.fin = null; api.dealt = 0;
-        api.quiet(() => { for (const p of order) { const s = seat[p]; s.d = dist[p] || 0; s.g = null; s.air.classList.remove('proj'); s.el.classList.remove('fast'); s.rd.classList.remove('fly'); api.flag(p, ''); } el.classList.remove('rev'); api.bandM = null; api.setCam(camOf(dist));
+        api.quiet(() => { for (const p of order) { const s = seat[p]; s.d = dist[p] || 0; s.g = null; s.air.classList.remove('sx-proj'); s.el.classList.remove('sx-fast'); s.rd.classList.remove('sx-fly'); api.flag(p, ''); } el.classList.remove('sx-rev'); api.bandM = null; api.setCam(camOf(dist));
           for (const p of order) { const s = seat[p]; api.total(p, dist[p] || 0); api.laps(p, (hs[p] || []).slice(0, round - 1), round); api.plan(p, null); s.dc.innerHTML = ''; s.die = []; s.xd = []; s.big = []; s.bx = []; s.eq.textContent = ''; }
           api.lapNo(round); api.rank(dist); hd.innerHTML = ''; hk.innerHTML = ''; mvn.textContent = ''; fx.textContent = ''; });
       },
       /** a wax seal on a rival's flight plan: who has locked in (never what) */
-      seal(p, on, stamp) { const s = seat[p]; on = !!on; if (!s || isMe(p) || s.on === on) return; s.on = on; s.lk.innerHTML = ''; s.el.classList.toggle('sealed', on); if (!on) return; const x = Art.seal({ color: T.color(p).d, glyph: 'spark', size: 30 }); if (stamp) { x.classList.add('seal-stamp'); snd('seal', { vol: .3 }); } s.lk.appendChild(x); },
+      seal(p, on, stamp) { const s = seat[p]; on = !!on; if (!s || isMe(p) || s.on === on) return; s.on = on; s.lk.innerHTML = ''; s.el.classList.toggle('sx-sealed', on); if (!on) return; const x = Art.seal({ color: T.color(p).d, glyph: 'spark', size: 30 }); if (stamp) { x.classList.add('seal-stamp'); snd('seal', { vol: .3 }); } s.lk.appendChild(x); },
       unseal() { for (const p in seat) api.seal(p, false); },
       locks(v2) { const st = v2.step, t = st && st.type, open = v2.ch && v2.ch.id === 'spire' && !v2.ch.revealed; for (const p of order) api.seal(p, open && (t === 'choose' ? P(p).locked && st.who.includes(p) : t === 'peek' && !seat[p].m), t === 'choose'); },
       update(v2) { api.locks(v2); },
@@ -227,8 +226,8 @@
       const e = b.find('reveal'), ch = b.ch; if (!e || !B || !ch) return; T.ctlEl.innerHTML = ''; const me = T.v.me, mine = e.choices[me] && e.choices[me].move;
       B.base(ch.data.dist, e.round, e.ci); B.stage('wait'); B.el.classList.add('locked'); B.cards.set(mine || null); if (mine) B.plan(me, mine);
       for (const p in B.seat) if (e.choices[p]) B.seal(p, true);
-      T.say('Brooms up…'); B.el.classList.add('rev'); snd('heartbeat'); buzz(H.heart); await b.wait(750); snd('heartbeat', { vol: 1.15 }); snd('drumroll', { vol: .3 }); await b.wait(1350);
-      B.unseal(); B.el.classList.remove('rev'); Object.keys(B.seat).forEach((p, i) => { if (e.choices[p]) setTimeout(() => { if (!B.el.isConnected) return; B.plan(p, e.choices[p].move, 'pop'); const c = at(B.seat[p].pn); Art.fx.sparkle(c.x, c.y, { color: TINT[e.choices[p].move], count: 7 }); }, i * 70); });
+      T.say('Brooms up…'); B.el.classList.add('sx-rev'); snd('heartbeat'); buzz(H.heart); await b.wait(750); snd('heartbeat', { vol: 1.15 }); snd('drumroll', { vol: .3 }); await b.wait(1350);
+      B.unseal(); B.el.classList.remove('sx-rev'); Object.keys(B.seat).forEach((p, i) => { if (e.choices[p]) setTimeout(() => { if (!B.el.isConnected) return; B.plan(p, e.choices[p].move, 'pop'); const c = at(B.seat[p].pn); Art.fx.sparkle(c.x, c.y, { color: TINT[e.choices[p].move], count: 7 }); }, i * 70); });
       snd('reveal', { vol: .7 }); snd('whoosh', { vol: .4 }); buzz(H.double); T.say(called(e.choices, me)); await b.wait(2100); await T.playCasts(b, b.all('cast').filter(x => x.when !== 'tweak'));
     },
     async roll(T, b, B) {
@@ -277,7 +276,7 @@
     return T.loop(el, async s => {
       const cap = h('b.dm-c'), course = h('div.sx-course.sx-dmc'), L = [['owl+none', 3, 'glide'], ['fox+beret', 0, 'dive'], ['hare+none', 1, 'slip']].map(([a, c, m], i) => {
         const col = Art.playerColor(c), dc = h('span.sx-dc'), pn = h('span.sx-pn', { html: gly(m, 15) }), rd = h('span.sx-rd', null, rider(Art.avatar(a, { size: 22, color: c })), pn), air = vars(h('div.sx-air', null, h('i.sx-tr'), rd, dc), { '--x': 0, '--a': 0, '--pc': col.c, '--pd': col.d, '--pl': col.l, '--i': i });
-        return { air, dc, rd, show() { pn.dataset.m = m; rd.classList.add(m); pop(pn, 1.3); }, to(x, ms) { vars(air, { '--x': x, '--T': ms + 'ms' }); rd.classList.add('fly'); setTimeout(() => rd.classList.remove('fly'), ms); }, dice(fs, bad) { dc.innerHTML = ''; fs.forEach((f, j) => { const w = h('span.sx-d' + (bad === j ? '.bad' : ''), null, Art.die(f, { size: 22, color: 'p' + c, yaw: .1 })); dc.appendChild(w); pop(w, 1.3); }); } };
+        return { air, dc, rd, show() { pn.dataset.m = m; rd.classList.add('sx-' + m); pop(pn, 1.3); }, to(x, ms) { vars(air, { '--x': x, '--T': ms + 'ms' }); rd.classList.add('sx-fly'); setTimeout(() => rd.classList.remove('sx-fly'), ms); }, dice(fs, bad) { dc.innerHTML = ''; fs.forEach((f, j) => { const w = h('span.sx-d' + (bad === j ? '.sx-bad' : ''), null, Art.die(f, { size: 22, color: 'p' + c, yaw: .1 })); dc.appendChild(w); pop(w, 1.3); }); } };
       });
       course.append(h('div.sx-posts', null, [0, 5, 10].map(d => vars(h('i.sx-po', null, h('b', null, String(d))), { '--x': d / 13 * 100 }))), h('div.sx-lanes', null, L.map(l => l.air)));
       el.append(h('div.sx.sx-dm', null, course), cap); const X = n => n / 13 * 100;
@@ -295,7 +294,9 @@
     note(r, e) { const hs = hist(e.ci)[r.p] || [], laps = hs.filter(Boolean); if (!laps.length) return ''; return laps.map(x => NAME[x.m] + ' ' + x.n).join(', ') + (e.extra && e.extra.fastest === r.p ? ' · fastest lap' : ''); },
     demo, mount,
     steps: {
-      choose, peek: second(choose, look),
+      choose,
+      /* the Second Look. "Keep" is measured against the choice the table holds, so a change survives a refresh */
+      peek(T, c, v, B) { const ctl = second(choose, look)(T, c, v, B), own = (v.ch.choices[v.me] || {}).move, same = () => T.sel.move === own; ctl.value = () => (same() ? null : { move: T.sel.move }); ctl.label = () => (same() ? 'Keep my choice' : 'Change it'); return ctl; },
       tweak(T, c, v, B) {
         const s = B.seat[v.me], r = v.ch.rolls[v.me], m = (v.ch.choices[v.me] || {}).move, one = m === 'dive' && r && r.dice.includes(1);
         return T.tweakCtl(c, { dice: s.big.map((d, i) => ({ ref: 'd' + i, el: d.el, hit: d.slot })), title: one ? 'That 1 drags you back. Reroll it for a Spark?' : 'Tap a die to reroll it for a Spark' });

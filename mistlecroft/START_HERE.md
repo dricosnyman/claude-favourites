@@ -35,16 +35,36 @@ This note is for a Claude session that takes over with only this repository. Rea
 - **Vercel** project `mistlecroft` (`prj_MtSwo0wusmilzcd0UlVqrbQPCnWM`, team `team_tn45WJ0FpcwL8ifGNIy7hRt8`). Pushing does NOT publish. To publish, create a production deployment with the Vercel tools: `gitSource` = github, org `dricosnyman`, repo `claude-favourites`, this branch, `project: mistlecroft`, `target: production`. Settings are in `vercel.json`. Then open the site and check it.
 - A cloud session needs these hosts allowed: `dczcuklexllvrnoniecw.supabase.co`, `mistlecroft.vercel.app`.
 
-## State (29 December 2026)
-- Whole games run with four phones in local mode: 474 engine tests and the 28 checks of `tools/e2e.js` pass.
-- **The live site is behind this branch.** It shows `9f31f94`. The owner publishes; a session does not.
-- Own screens: arrival, Duel of Lanterns, Gargoyle's Wager, results, Corridor, **the Long Bell, the ending and the Chronicle**
-  (`HANDOFF_FINALE.md`). Plain generic screens: the other nine challenges.
-- `BALANCE.md` still describes v1.0; the current numbers are in `HANDOFF_ENGINE.md`.
-- `src/41_table.js` is edited directly. Ignore `dev/screens/parts/` and its `build.sh`: they are older than the source.
+## Resume here (kept current; last updated 29 December 2026, 10:05 UTC)
+The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests and the build pass before every push.
+**The live site is behind this branch** (it shows `9f31f94`). The owner publishes; a session does not.
+
+**Done and pushed**
+- The Long Bell, the ending and the Chronicle (`src/43_finale.*`, `HANDOFF_FINALE.md`).
+- Own challenge screens: Duel of Lanterns, Gargoyle's Wager, The Warding, Hall of Mirrors.
+- Rule texts corrected against the engine after a full review (commit `593472b`); `FAMILY_GUIDE.md`.
+- Balance: `BALANCE.md` rewritten from 93,400 games. Open for the owner: the villain's health (BALANCE.md §4; it stays 6.5).
+- Test tools: `dev/finale/` (finale), `dev/challenges/` (one challenge), `dev/qa/whole.js` (a whole evening, local or `--live`).
+
+**Half done, and where**
+- Seven challenge screens were being built by helpers when this was written: `market`, `spire`, `cauldron`, `pantry`, `beast`,
+  `rune`, `tug`. Each lives in two new files, `src/42x_<id>.js` and `src/42x_<id>.css`, on a helper's own local branch
+  (`worktree-agent-…`, see `git worktree list`). **Those branches are not pushed.** If the machine was replaced, they are gone:
+  a challenge is finished only if its two files are on this branch. Any that is missing still plays on the plain shared screen.
+- To build a missing one: give a helper `dev/challenges/BRIEF.md` and the challenge id, in its own worktree started from this
+  branch's tip; look at its pictures; then copy its two files in, run `node tools/test.js`, build, play it once with
+  `node dev/challenges/cap.js --ch <id> --n 4`, commit and push. At most two or three helpers at a time.
+
+**Next steps, in order**
+1. Finish and merge the seven screens above.
+2. Final QA by a fresh, critical reviewer, local first: whole evenings at 2, 4 and 6 players (`dev/qa/whole.js`, with `--refresh`
+   and `--drop`), 360×640, landscape, reduced motion; every new screen's texts against the engine; fix what it finds.
+3. The live tests, which the owner approved on 29 December (a small number of temporary rooms; delete nothing, change no
+   database setup): `node tools/e2e.js --live` and `node dev/qa/whole.js --live --n 2` and `--n 6`. Report the rooms created.
+4. Bring `HANDOFF_CHALLENGES.md` and this note to the final state; report to the owner in plain language.
 
 ## Order of work
-1. Finish the nine bespoke challenge screens (`HANDOFF_CHALLENGES.md`). The finale and ending are done. Anything without its own screen already works through the plain generic one.
-2. Finish the balance work and `BALANCE.md`.
+1. Finish the bespoke challenge screens (see "Resume here"). The finale and ending are done. Anything without its own screen already works through the plain generic one.
+2. Balance and `BALANCE.md`: done, except the owner's decision on the villain's health.
 3. Final QA by a fresh, critical reviewer: whole games at 2, 4 and 6 players on the live site, small phones (360×640), landscape, refresh and dropouts, rule texts matching the engine, and an originality check.
 4. Publish, check the live site, and give the client the link with a one-minute guide for the family.

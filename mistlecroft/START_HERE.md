@@ -35,20 +35,20 @@ This note is for a Claude session that takes over with only this repository. Rea
 - **Vercel** project `mistlecroft` (`prj_MtSwo0wusmilzcd0UlVqrbQPCnWM`, team `team_tn45WJ0FpcwL8ifGNIy7hRt8`). Pushing does NOT publish. To publish, create a production deployment with the Vercel tools: `gitSource` = github, org `dricosnyman`, repo `claude-favourites`, this branch, `project: mistlecroft`, `target: production`. Settings are in `vercel.json`. Then open the site and check it.
 - A cloud session needs these hosts allowed: `dczcuklexllvrnoniecw.supabase.co`, `mistlecroft.vercel.app`.
 
-## Resume here (kept current; last updated 29 December 2026, 13:10 UTC)
+## Resume here (kept current; last updated 29 December 2026, 13:43 UTC)
 The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests and the build pass before every push.
 **The live site is behind this branch** (it shows `9f31f94`). The owner publishes; a session does not.
 
 **Done and pushed**
 - The Long Bell, the ending and the Chronicle (`src/43_finale.*`, `HANDOFF_FINALE.md`).
-- Own challenge screens: Duel of Lanterns, Gargoyle's Wager, The Warding, Hall of Mirrors.
+- Own challenge screens (6 of 11): Duel of Lanterns, Gargoyle's Wager, Midnight Market, Cauldron Contest, The Warding, Hall of Mirrors.
 - Rule texts corrected against the engine after a full review (commit `593472b`); `FAMILY_GUIDE.md`.
 - Balance: `BALANCE.md` rewritten from 93,400 games. The villain's health is settled: the owner keeps 6.5 (BALANCE.md §4).
 - Test tools: `dev/finale/` (finale), `dev/challenges/` (one challenge), `dev/qa/whole.js` (a whole evening, local or `--live`).
 
 **Half done, and where**
-- Seven challenge screens were being built by helpers when this was written: `market`, `spire`, `cauldron`, `pantry`, `beast`,
-  `rune`, `tug`. Each lives in two new files, `src/42x_<id>.js` and `src/42x_<id>.css`, on a helper's own local branch
+- Challenge screens still being built by helpers: `spire`, `pantry`, `beast`, `rune`, `tug`.
+  Each lives in two new files, `src/42x_<id>.js` and `src/42x_<id>.css`, on a helper's own local branch
   (`worktree-agent-…`, see `git worktree list`). **Those branches are not pushed.** If the machine was replaced, they are gone:
   a challenge is finished only if its two files are on this branch. Any that is missing still plays on the plain shared screen.
 - **Unfinished safety copies** of those helpers' files, as they stood at 13:10 UTC (all seven, after a usage-limit pause), are in `dev/challenges/wip/` (not built, may not

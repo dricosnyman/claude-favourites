@@ -49,8 +49,9 @@ The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests a
 
 **Half done**
 - **Layout fixes from the look-and-play review.** The game is stable, but on a 360×640 phone with 5–6 players several steps
-  push the player's own dice or buttons below the visible area, and there is a list of smaller faults. Two work lists exist
-  only in the session's scratch folder; their content is summarised in "Final QA" below. Until they are merged, six-player
+  push the player's own dice or buttons below the visible area, and there is a list of smaller faults. The two work lists are `dev/qa/FIX_CHALLENGES.md`
+  (the `42x` and Wager screens) and `dev/qa/FIX_SHARED.md` (the table, lobby, Duel and finale); two helpers were working through
+  them on local branches when this was written (18:20 UTC). The pictures they name were in the session's scratch folder. Until they are merged, six-player
   evenings are best played on larger phones; with 4 players nothing blocks play.
 
 **Final QA so far (29 December, local mode, commit `9299518`)**

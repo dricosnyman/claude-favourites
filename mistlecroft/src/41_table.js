@@ -1146,7 +1146,7 @@ const pop = h('div.whp', { role: 'dialog', 'aria-label': 'Whispers' }, C.whisper
           else if (d === 'greenhouse') kids.push(h('div.shelf', null, C.ingredientOrder.filter(i => v.cor.green.includes(i)).map(i => h('div.shf.i', null, T.token('ingredient', i, 40), h('b', null, nameOf('ingredient', i) + (v.cor.green.filter(x => x === i).length > 1 ? ' ×' + v.cor.green.filter(x => x === i).length : ''))))));
           else if (d === 'crown') kids.push(h('p.t-small.center', null, 'Whose big prize does the Crown fetch for you?'), h('div.chs', null, others('crown').map(x => tapOn(h('button.chp' + (S.crown === x ? '.on' : ''), null, nameOf('door', x)), () => { S.crown = x; paint(); T.changed(); }))));
           else if (d !== 'passage' && v.cor.dark !== d) kids.push(h('p.t-small.center', null, 'Alone: ' + lc(C.doors[d].lone) + ' Shared: ' + lc(C.doors[d].shared)));
-          if (v.cor.dark === d) kids.push(h('p.t-small.center.gloamy', null, 'Darkened: a full prize for everybody, two if you come alone. Each visitor adds 1 Dusk.'));
+          if (v.cor.dark === d) kids.push(h('p.t-small.center.gloamy', null, 'Darkened: a full prize for everybody, two if you come alone. If anyone comes, Dusk rises by 1.'));
           if (c.tailwind && d) kids.push(h('div.tail', null, h('span.lbl', null, 'Tailwind, once a game: a shared prize from'), h('div.chs', null, others(d).map(x => tapOn(h('button.chp' + (S.tailwind === x ? '.on' : ''), null, nameOf('door', x)), () => { S.tailwind = S.tailwind === x ? null : x; paint(); T.changed(); })))));
           B.extra.append(...kids); };
         const lc = s => s;

@@ -11,7 +11,10 @@ for (const f of files) { try { new vm.Script(fs.readFileSync(path.join(src, f), 
 const js = files.map(f => '/* ===== ' + f + ' ===== */\n' + fs.readFileSync(path.join(src, f), 'utf8')).join('\n;\n');
 try { new vm.Script(js, { filename: 'combined.js' }); } catch (e) { ok = false; console.error('COMBINED SCRIPT ERROR: ' + e.message); }
 if (js.includes('</script')) { ok = false; console.error('A source file contains "</script" — escape it.'); }
-const shell = fs.readFileSync(path.join(src, 'shell.html'), 'utf8');
+let shell = fs.readFileSync(path.join(src, 'shell.html'), 'utf8');
+// src/*.css is added to the end of the shell's <style>, in filename order
+const css = fs.readdirSync(src).filter(f => f.endsWith('.css')).sort().map(f => '/* ===== ' + f + ' ===== */\n' + fs.readFileSync(path.join(src, f), 'utf8')).join('\n');
+if (css) { const i = shell.lastIndexOf('</style>'); if (i < 0 || css.includes('</')) { ok = false; console.error('Cannot add src/*.css: no </style> in shell.html, or a "</" in the CSS'); } else shell = shell.slice(0, i) + css + '\n' + shell.slice(i); }
 const html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
   '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="theme-color" content="#0b0a14">\n' +
   '<title>Mistlecroft</title>\n<meta name="description" content="A magic-school party game for one unforgettable evening.">\n</head>\n<body>\n' +

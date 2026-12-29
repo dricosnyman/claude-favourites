@@ -24,7 +24,8 @@ src/30_art.js       UI builder: design system, procedural art, dice, cards, effe
 src/40_screens.js   pre-game screens: splash, name, create/join, lobby, how-to (done)
 src/41_table.js     SCREENS builder: in-game frame, HUD, shared step components, arrival, corridor, reference challenge
 src/42_challenges.js SCREENS builder: the other ten challenges
-src/43_finale.js    SCREENS builder: Long Bell, Reckoning, Chronicle
+src/43_finale.js    FINALE builder: Long Bell, Reckoning, Chronicle
+src/42_challenges.css, src/43_finale.css   styles for those two files; the build adds src/*.css to the shell's <style>
 src/50_audio.js     UI builder: synthesized SFX + music
 src/99_main.js      lead: boot
 tools/build.js      lead: node tools/build.js [--out file]

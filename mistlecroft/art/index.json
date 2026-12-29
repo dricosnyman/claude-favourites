@@ -1,247 +1,247 @@
 {
  "spell/flitterbang": {
   "file": "spell/flitterbang.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 235854,
+  "w": 512,
+  "h": 512,
+  "bytes": 58294,
   "job_id": "40e9a2a2-a8e8-46c2-adae-4252df40a044"
  },
  "spell/brightspur": {
   "file": "spell/brightspur.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 232840,
+  "w": 512,
+  "h": 512,
+  "bytes": 61774,
   "job_id": "c6c87ba1-f957-4d28-9f58-d0d8b2e9b603"
  },
  "spell/tanglevine": {
   "file": "spell/tanglevine.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 205076,
+  "w": 512,
+  "h": 512,
+  "bytes": 60572,
   "job_id": "67c1741e-f34e-4822-9417-78fd8f57becf"
  },
  "spell/glimmerward": {
   "file": "spell/glimmerward.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 212806,
+  "w": 512,
+  "h": 512,
+  "bytes": 58618,
   "job_id": "ea882cda-9c1d-4b1d-acfe-e0fc8cf16f50"
  },
  "spell/sparkwell": {
   "file": "spell/sparkwell.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 247032,
+  "w": 512,
+  "h": 512,
+  "bytes": 67746,
   "job_id": "e1cc45f9-b34e-4773-bb5a-c71aec719a14"
  },
  "spell/greenthumb": {
   "file": "spell/greenthumb.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 215178,
+  "w": 512,
+  "h": 512,
+  "bytes": 51602,
   "job_id": "218d4309-95bf-410a-99bd-3b089b9345d4"
  },
  "spell/hearthbond": {
   "file": "spell/hearthbond.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 217212,
+  "w": 512,
+  "h": 512,
+  "bytes": 56806,
   "job_id": "84b25ed6-f468-4088-a653-6538a8f84644"
  },
  "spell/lowlight": {
   "file": "spell/lowlight.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 204890,
+  "w": 512,
+  "h": 512,
+  "bytes": 50510,
   "job_id": "85203a1d-16eb-43ce-b0af-b7b3ad3f0db2"
  },
  "spell/steadfast": {
   "file": "spell/steadfast.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 232598,
+  "w": 512,
+  "h": 512,
+  "bytes": 71732,
   "job_id": "5a5d9bb0-798c-4018-8a59-049be32fc2cd"
  },
  "spell/dawnflare": {
   "file": "spell/dawnflare.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 235204,
+  "w": 512,
+  "h": 512,
+  "bytes": 63768,
   "job_id": "e9e12d2a-34b4-49d0-a138-f00aaddb7d3c"
  },
  "spell/starlure": {
   "file": "spell/starlure.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 227296,
+  "w": 512,
+  "h": 512,
+  "bytes": 57536,
   "job_id": "50c66e20-75e1-446e-9526-6e263fa2e398"
  },
  "spell/shroud": {
   "file": "spell/shroud.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 202910,
+  "w": 512,
+  "h": 512,
+  "bytes": 60494,
   "job_id": "adf79a56-da0a-43ca-b96a-f5649150485b"
  },
  "spell/starfall": {
   "file": "spell/starfall.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 253116,
+  "w": 512,
+  "h": 512,
+  "bytes": 64922,
   "job_id": "be3066bb-23cc-4da6-899a-17e88b92a952"
  },
  "spell/moonlatch": {
   "file": "spell/moonlatch.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 227562,
+  "w": 512,
+  "h": 512,
+  "bytes": 61200,
   "job_id": "18225b91-b48f-4a5e-9ea2-59f795504b5a"
  },
  "spell/thunderclap": {
   "file": "spell/thunderclap.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 207556,
+  "w": 512,
+  "h": 512,
+  "bytes": 59914,
   "job_id": "b97dae10-744f-488a-9f25-1bd258b1092b"
  },
  "spell/kindlewink": {
   "file": "spell/kindlewink.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 163792,
+  "w": 512,
+  "h": 512,
+  "bytes": 46562,
   "job_id": "77dfab6c-2707-4b88-a12e-ed95367400c0"
  },
  "potion/steadyhand": {
   "file": "potion/steadyhand.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 177630,
+  "w": 512,
+  "h": 512,
+  "bytes": 41028,
   "job_id": "a8d67040-1ded-48e8-960a-bebf4352cdfb"
  },
  "potion/glowdrop": {
   "file": "potion/glowdrop.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 175488,
+  "w": 512,
+  "h": 512,
+  "bytes": 41522,
   "job_id": "f1bf3c41-ced6-4bc9-9214-7aab007a6768"
  },
  "potion/owlsight": {
   "file": "potion/owlsight.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 218028,
+  "w": 512,
+  "h": 512,
+  "bytes": 53726,
   "job_id": "0695c20a-b354-46b9-b751-f98f187256f0"
  },
  "potion/mirrorshade": {
   "file": "potion/mirrorshade.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 214934,
+  "w": 512,
+  "h": 512,
+  "bytes": 57586,
   "job_id": "0ffa8c74-5d8b-4bef-9d49-814a9189c292"
  },
  "potion/hushwater": {
   "file": "potion/hushwater.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 207618,
+  "w": 512,
+  "h": 512,
+  "bytes": 43158,
   "job_id": "faa30ee8-3c22-4c1e-b80e-56f6580205f4"
  },
  "potion/thornwater": {
   "file": "potion/thornwater.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 230800,
+  "w": 512,
+  "h": 512,
+  "bytes": 58356,
   "job_id": "9b51a2ae-d1a3-4c4a-81ff-43bd0aeac824"
  },
  "potion/brightflask": {
   "file": "potion/brightflask.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 219202,
+  "w": 512,
+  "h": 512,
+  "bytes": 55566,
   "job_id": "91b313db-a98c-460a-a9a7-fb54c7f847f7"
  },
  "ingredient/dewcap": {
   "file": "ingredient/dewcap.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 222376,
+  "w": 384,
+  "h": 384,
+  "bytes": 27034,
   "job_id": "b2fb6a19-0b2c-4f54-a39f-be5947f58261"
  },
  "ingredient/moonmoss": {
   "file": "ingredient/moonmoss.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 245330,
+  "w": 384,
+  "h": 384,
+  "bytes": 33188,
   "job_id": "221f68ba-d900-4eb2-8039-7f02d979aa27"
  },
  "ingredient/frostfern": {
   "file": "ingredient/frostfern.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 240942,
+  "w": 384,
+  "h": 384,
+  "bytes": 34114,
   "job_id": "21952841-a9ee-40ac-9281-48310e54e883"
  },
  "ingredient/starsalt": {
   "file": "ingredient/starsalt.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 222928,
+  "w": 384,
+  "h": 384,
+  "bytes": 33270,
   "job_id": "8d3d2260-082b-4faa-b556-0189343ca2e4"
  },
  "ingredient/emberroot": {
   "file": "ingredient/emberroot.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 224642,
+  "w": 384,
+  "h": 384,
+  "bytes": 30890,
   "job_id": "c94dc8b6-5772-471a-a073-0865e1bcde6a"
  },
  "ingredient/stormseed": {
   "file": "ingredient/stormseed.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 204638,
+  "w": 384,
+  "h": 384,
+  "bytes": 26846,
   "job_id": "63275caa-082f-41ec-94db-ebc2d924623c"
  },
  "creature/bramblewump": {
   "file": "creature/bramblewump.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 283598,
+  "w": 768,
+  "h": 768,
+  "bytes": 176990,
   "job_id": "2390cc20-1908-46ad-a00c-7204da64c640"
  },
  "creature/lanterntoad": {
   "file": "creature/lanterntoad.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 150158,
+  "w": 768,
+  "h": 768,
+  "bytes": 79246,
   "job_id": "3b7f61df-e8e8-4164-8b7e-30cf73cda4d5"
  },
  "creature/puddlewisp": {
   "file": "creature/puddlewisp.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 236648,
+  "w": 768,
+  "h": 768,
+  "bytes": 149464,
   "job_id": "7d9d98f4-e64f-48fb-a629-91a140217f20"
  },
  "creature/thunderlark": {
   "file": "creature/thunderlark.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 106110,
+  "w": 768,
+  "h": 768,
+  "bytes": 57708,
   "job_id": "5401812d-a87c-4464-891a-c34266c250bc"
  },
  "creature/mosshorn": {
   "file": "creature/mosshorn.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 256202,
+  "w": 768,
+  "h": 768,
+  "bytes": 163458,
   "job_id": "8a6425ad-3caf-492c-b045-477690e41841"
  },
  "creature/quillsquid": {
   "file": "creature/quillsquid.webp",
-  "w": 1024,
-  "h": 1024,
-  "bytes": 216664,
+  "w": 768,
+  "h": 768,
+  "bytes": 131728,
   "job_id": "c08f4db7-e4f5-4d47-aaf0-0ff7adadf3b0"
  },
  "villain/hollow_choir": {

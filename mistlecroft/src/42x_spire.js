@@ -6,7 +6,7 @@
   'use strict';
   if (!UI.Table || !UI.registerChallenge || !UI.ChKit) return;
   const T = UI.Table, C = T.C, K = T.K, H = T.H, vars = Art.vars, isMe = T.isMe, P = T.P, snd = T.snd, buzz = T.buzz, icon = T.icon, anim = T.anim;
-  const { node, locker, second, token, cols, pop, again, at, lastEv, later, k, sum, uid, ic, nm, clone } = UI.ChKit;
+  const { keepIt, node, locker, second, token, cols, pop, again, at, lastEv, later, k, sum, uid, ic, nm, clone } = UI.ChKit;
   const plural = T.plural, join = T.join;
   void C; void K; void icon; void token; void lastEv; void ic; void clone; void locker;
 

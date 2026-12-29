@@ -102,3 +102,16 @@
   .py:is([data-s=roll],[data-s=tweak],[data-s=score]) :is(.py-in,.py-out){padding-top:36px}.py-cd{position:absolute;right:-9px;top:-14px;height:auto;z-index:2}
   .py-me{grid-template-columns:1fr 84px 1fr}.py-pad{min-height:100px;padding:6px 5px}.py-pad b{font-size:19px}.py-pa{width:64px;height:42px}.py-ms{width:64px;height:68px}.py-ms b{font-size:26px;margin-top:14px}.py-mc{min-height:28px;max-width:90px;font-size:14px}
 }
+/* five or six players on a small phone: the golem's panel gives up its height and the rivals sit in one row, so that my shelf, the door and the Hush stay in view above the spells */
+@media (max-height:700px) and (orientation:portrait){
+  .py:is([data-n="4"],[data-n="5"]){gap:5px}.py:is([data-n="4"],[data-n="5"]) .py-top{padding:4px 8px 6px;gap:4px;border-radius:18px}.py:is([data-n="4"],[data-n="5"]) .py-p{padding-top:8px}.py:is([data-n="4"],[data-n="5"]) .py-p i{width:23px}
+  .py:is([data-n="4"],[data-n="5"]) .py-gol{flex:0 0 84px;max-width:84px}.py:is([data-n="4"],[data-n="5"]) .py-odds{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-items:center;justify-items:start}.py:is([data-n="4"],[data-n="5"]) .py-n{font-size:29px}.py:is([data-n="4"],[data-n="5"]) .py-cnt{gap:5px}
+  .py:is([data-n="4"],[data-n="5"]) .py-fs{display:contents}.py:is([data-n="4"],[data-n="5"]) .py-fs span{justify-self:end;letter-spacing:.04em}.py:is([data-n="4"],[data-n="5"]) .py-f{display:none}.py:is([data-n="4"],[data-n="5"]) .py-ot{grid-column:1/3}
+  .py:is([data-n="4"],[data-n="5"]) .py-room{gap:5px}.py:is([data-n="4"],[data-n="5"]) :is(.py-in,.py-out){min-height:0;min-width:80px;padding:20px 3px 5px;gap:4px 2px;flex-wrap:nowrap}.py:is([data-n="4"],[data-n="5"]) .py-lb{top:5px;letter-spacing:0;text-transform:none;font-size:13px}.py:is([data-n="4"],[data-n="5"]) .py-out{border-radius:26px 26px 18px 18px}
+  .py:is([data-n="4"],[data-n="5"]) .py-c{flex:0 1 52px;width:auto;min-width:0;gap:2px}.py:is([data-n="4"],[data-n="5"]) .py-ca{padding-right:18px}.py:is([data-n="4"],[data-n="5"]) .py-ca>:first-child{zoom:.8}.py:is([data-n="4"],[data-n="5"]) .py-ca .py-cs{width:30px;height:32px;right:-7px;bottom:-4px}.py:is([data-n="4"],[data-n="5"]) .py-cs b{font-size:14px;margin-top:8px}
+  .py:is([data-n="4"],[data-n="5"]) .py-cn{padding:1px 4px 2px;font-size:13px}.py:is([data-n="4"],[data-n="5"]) .py-lk{transform:scale(.66);left:-7px;bottom:-5px}.py:is([data-n="4"],[data-n="5"]) .py-room em{font-size:13px}
+  .py:is([data-n="4"],[data-n="5"]) .py-pad{min-height:92px;padding:4px 5px}.py:is([data-n="4"],[data-n="5"]) .py-pa{width:58px;height:38px}
+  /* without a spell in the tray there is room for the six faces again */
+  .tb:not(:has(.tb-act .tray)) .py:is([data-n="4"],[data-n="5"])[data-s=choose] .py-f{display:grid;grid-row:3;grid-column:1/3}.tb:not(:has(.tb-act .tray)) .py:is([data-n="4"],[data-n="5"])[data-s=choose] .py-f:nth-of-type(n){margin-left:calc((var(--f,1) - 1)*27px)}
+}
+@media (orientation:landscape) and (max-height:500px){.py-lb{letter-spacing:0}}

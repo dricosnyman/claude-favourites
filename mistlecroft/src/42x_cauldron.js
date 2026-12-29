@@ -97,7 +97,7 @@
       const me = v.me, riv = T.rivals().map(p => p.id), small = window.innerHeight < 781, seat = {}, el = h('div.cu', { 'data-n': riv.length, 'data-m': 'wait' });
       const rv = h('div.cu-rv'), rd = h('span.lbl.cu-rd'), rl = rail(), tl = h('div.cu-tl'), lg = h('div.cu-lg'), pq = h('div.cu-pq'), bench = h('div.cu-bn', null, tl, lg, pq);
       riv.forEach(p => { const s = seat[p] = { pot: pot({ die: riv.length === 1 ? 40 : riv.length > 3 ? 24 : 28, color: T.dieColor(p) }), lk: h('span.cu-lk'), hp: h('i.cu-hp', { html: Art.icon('leaf', 14) }) }; s.el = vars(h('div.cu-r', { 'data-at': p }, s.pot.el, h('div.cu-nm', null, T.avatar(p, riv.length > 3 ? 20 : 24), h('b', null, nm(p)), s.hp, s.lk)), cols(p)); rv.appendChild(s.el); });
-      const mine = pot({ big: true, die: small ? 40 : 54, color: T.dieColor(me) }), hero = vars(h('div.cu-hero', { 'data-at': me }, rd, mine.el, rl), cols(me)); seat[me] = { pot: mine, el: hero };
+      const mine = pot({ big: true, die: small ? 40 : 54, color: T.dieColor(me) }), hero = vars(h('div.cu-hero', { 'data-at': me }, rd, mine.el, rl, h('span.cu-cap', null, riv.length > 1 ? 'Rivals' : 'Rival')), cols(me)); seat[me] = { pot: mine, el: hero };
       el.append(rv, hero, bench);
       const pgs = $('.cu-pgs', rl), mp = $('.cu-mp', rl), peg = {}; riv.forEach(p => { const c = node('<svg><g class="cu-pg"><circle r="6.500"/><path d="M-6.500-6.500C-5-13 5-13 6.500-6.500Z"/></g></svg>').firstChild; vars(c, cols(p)); peg[p] = c; pgs.appendChild(c); });
       const row = (p, c, r, base, fin, few) => {
@@ -161,7 +161,7 @@
       }
     },
     watch: {
-      choose(T, st, v, B) { if (B) { B.mode('out'); } T.say(v.ch && v.ch.data.state[v.me] === 'boiled' ? 'The others brew on without you' : 'Your lid is on. Will they overdo it?'); return {}; },
+      choose(T, st, v, B) { if (B) { B.mode('out'); } T.say(v.ch && v.ch.data.state[v.me] === 'boiled' ? 'The others brew on without you' : 'You have settled' + (v.ch && v.ch.data.heat && v.ch.data.heat[v.me] != null ? ' at ' + v.ch.data.heat[v.me] : '') + '. Watching the others'); return {}; },
       peek(T, st, v, B) { if (B && v.ch && v.ch.data.state[v.me] === 'in') { B.word('Your move is sealed', 'Someone is taking a second look at the table.'); B.mode('out'); } T.say('Someone is taking a second look…'); return {}; }
     },
     beats: {
@@ -171,7 +171,7 @@
         const e = b.find('reveal'); if (!e || !B) return; const ch = e.choices || {}, rl = later('roll'), st = (b.ch && b.ch.data && b.ch.data.state) || {}; T.ctlEl.innerHTML = ''; B.el.classList.remove('locked');
         if (rl) { const h0 = {}; for (const p in rl.heat) h0[p] = rl.heat[p] - (ch[p] && ch[p].act === 'add' ? ING(ch[p].ing).heat : 0); const s0 = {}; for (const p in rl.heat) s0[p] = ch[p] ? 'in' : st[p]; B.prime(h0, s0); }
         for (const p in B.seat) { const s = B.seat[p]; s.pot.rest(); if (s.el) s.el.classList.remove('cu-pk'); if (s.lk) { s.lk.innerHTML = ''; s.on = false; s.el.classList.remove('sealed'); } if (ch[p]) s.pot.state('in'); }
-        B.round(e.round); B.lg.innerHTML = ''; B.last = null; B.many = Object.keys(ch).length; B.mode('look'); T.say('Ladle, herb or lid?'); snd('heartbeat'); buzz(H.heart); await b.wait(650); snd('heartbeat', { vol: 1.1 }); snd('drumroll', { vol: .3 }); await b.wait(1150);
+        B.round(e.round); B.lg.innerHTML = ''; B.last = null; B.many = Object.keys(ch).length; B.mode('look'); T.say(ch[T.v.me] ? 'Ladle, herb or lid?' : st[T.v.me] === 'settled' ? 'You have settled. Watching the others' : 'Watching the others brew on'); snd('heartbeat'); buzz(H.heart); await b.wait(650); snd('heartbeat', { vol: 1.1 }); snd('drumroll', { vol: .3 }); await b.wait(1150);
         const ids = T.order().map(p => p.id).filter(p => ch[p] && B.seat[p]), gap = Math.min(260, 1000 / Math.max(1, ids.length)); snd('reveal', { vol: .6 }); buzz(H.double);
         for (let i = 0; i < ids.length; i++) { const p = ids[i]; await b.wait(1150 + i * gap); B.show(p, ch[p], rl ? rl.heat[p] : null, true); const now = {}; for (const q in B.seat) now[q] = B.seat[q].pot.heat; B.logAdd(p, ch[p], now); }
         const of = a => ids.filter(p => ch[p].act === a); T.say([verb(of('stir'), 'stirs', 'stir'), verb(of('add'), 'adds a herb', 'add a herb'), verb(of('settle'), 'settles', 'settle')].filter(Boolean).join(' · ') || 'Nobody moves');

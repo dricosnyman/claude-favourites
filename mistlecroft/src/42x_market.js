@@ -5,7 +5,7 @@
   'use strict';
   if (!UI.Table || !UI.registerChallenge || !UI.ChKit) return;
   const T = UI.Table, C = T.C, K = T.K, H = T.H, vars = Art.vars, isMe = T.isMe, P = T.P, snd = T.snd, buzz = T.buzz, icon = T.icon, anim = T.anim;
-  const { node, locker, second, token, cols, pop, again, at, lastEv, later, k, sum, uid, ic, nm, clone } = UI.ChKit;
+  const { keepIt, node, locker, second, token, cols, pop, again, at, lastEv, later, k, sum, uid, ic, nm, clone } = UI.ChKit;
   const plural = T.plural, join = T.join;
 
   /* ------------------------------------------------------------------ the Lots: awning colours, short words, drawings */
@@ -29,7 +29,7 @@
   };
   const lot = id => LOT[id] || LOT.sealed;
   /** the whole rule of a Lot in one line, for the line above the board */
-  const full = id => { const m = lot(id); if (m.more) return m.more(LN()); const t = String((C.lots[id] || {}).text || '').replace(/\.$/, ''); return lotName(id) + ': ' + t.charAt(0).toLowerCase() + t.slice(1); };
+  const full = id => { const m = lot(id); if (m.more) return m.more(LN()); const t = String((C.lots[id] || {}).text || '').replace(/\.$/, ''); return lotName(id) + ': ' + (t.charAt(0).toLowerCase() + t.slice(1)).replace(/\bingredients\b/g, 'herbs'); };
   const INK = '#1b1430', G = (d, o) => `<g stroke="${INK}" stroke-width="${o || 1.8}" stroke-linejoin="round" stroke-linecap="round">${d}</g>`;
   const ART = {
     tome: G('<path d="M13 15h33a6 6 0 0 1 6 6v36H19a6 6 0 0 1-6-6Z" fill="#6d3d10"/><path d="M17 51h35v6H19a3 3 0 0 1-2-6Z" fill="#f6ead2"/><path d="M13 13a6 6 0 0 1 6-6h31v43H19a6 6 0 0 0-6 6Z" fill="#e0a93a"/>') + '<path d="M20.500 8v41" stroke="#8f6620" stroke-width="3.400"/><path d="M26 12.500h19M26 44.500h19" stroke="#fff0bd" stroke-width="1.500" stroke-linecap="round" opacity=".8"/><path d="M35.500 17.500l2.700 6.300 6.800.6-5.200 4.400 1.600 6.700-5.900-3.600-5.900 3.600 1.600-6.700-5.200-4.400 6.800-.6Z" fill="#fff3c8" stroke="#7c5719" stroke-width="1.300" stroke-linejoin="round"/><path d="M44 51.500v3M39 51.500v3" stroke="#c9b07a" stroke-width="1.200"/>',
@@ -268,7 +268,9 @@
   UI.registerChallenge('market', {
     pitch: ['Lots on the stalls, ' + (k('MARKET_BUDGET', 10) === 10 ? 'ten' : k('MARKET_BUDGET', 10)) + ' Moonbeams in your purse: bid in secret.', 'The highest bid takes each Lot and pays. Every two Moonbeams you keep become a Glow, rounded up.'],
     caption: 'Buy the shiny things, or keep your Moonbeams?',
-    note: r => { const e = lastEv('market'); if (!e) return ''; const w = (e.wins || []).filter(x => x.p === r.p); const kp = (e.kept || {})[r.p]; return 'Kept ' + (kp != null && kp !== r.score ? kp + ', ' + r.score + ' after magic' : r.score) + (w.length ? ' · ' + w.map(x => lotName(x.lot) + ' for ' + x.bid).join(', ') : ' · no Lot'); },
+    note: r => { const e = lastEv('market'); if (!e) return '';
+      /* Glow that a Lot paid on the spot is not in the row's own number: say it, or the sum does not add up */
+      const sc = lastEv('sealed-crate'), spot = x => { const n = x.lot === 'oil' ? LN().oil : x.lot === 'sealed' && sc && sc.p === r.p && sc.got === 'glow' ? LN().sealedGlow : 0; return n ? ', +' + n + ' Glow' : ''; }; const w = (e.wins || []).filter(x => x.p === r.p).sort((a, b) => !!spot(b) - !!spot(a)) /* first, so a narrow row never cuts it off */; const kp = (e.kept || {})[r.p]; return 'Kept ' + (kp != null && kp !== r.score ? kp + ', ' + r.score + ' after magic' : r.score) + (w.length ? ' · ' + w.map(x => lotName(x.lot) + ' for ' + x.bid + spot(x)).join(', ') : ' · no Lot'); },
     mount, demo, beats, art,
     steps: {
       /* a winner picks the find: the Corridor's picker does it (the table has no picker of its own for a loot step inside a challenge) */
@@ -278,7 +280,7 @@
       tweak(T, c, v, B) {
         const dice = []; (c.dice || []).forEach(d => { const die = B && B.dieEl(v.me, d.ref); if (die) dice.push({ ref: d.ref, el: die, hit: die.parentElement }); });
         if ((c.dice || []).length && dice.length !== c.dice.length) return T.tweakCtl(c, {});
-        const m = dice.length && /^o:l(\d+)$/.exec(dice[0].ref); return T.tweakCtl(c, dice.length ? { dice, title: 'Level for the ' + lotName(B.lots[+m[1]]) + (c.sparks > 0 ? ': roll your die again for a Spark?' : '. Any last-moment magic?') } : { title: 'The bids are open. Any last-moment magic?' });
+        const m = dice.length && /^o:l(\d+)$/.exec(dice[0].ref); return keepIt(T.tweakCtl(c, dice.length ? { dice, title: 'Level for the ' + lotName(B.lots[+m[1]]) + (c.sparks > 0 ? ': roll your die again for a Spark?' : '. Any last-moment magic?') } : { title: 'The bids are open. Any last-moment magic?' }), dice.length);
       }
     }
   });

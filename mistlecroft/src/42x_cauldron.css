@@ -131,3 +131,5 @@
   .cu-lg{align-self:center}.cu-lr{border-radius:18px}.cu-lr span{white-space:normal;font-size:14px}.cu-pq{align-self:center}
   .cu-lg:is([data-k="5"],[data-k="6"]){grid-template-columns:minmax(0,1fr);gap:4px}.cu-lg:is([data-k="5"],[data-k="6"]) .cu-lr span{white-space:nowrap}.cu[data-n="5"] .cu-nm .avatar{display:none}.cu[data-n="5"] .cu-nm{padding-left:8px}
 }
+/* the coloured dots on the brass rule are the rivals' brews */
+.cu-cap{position:absolute;right:0;bottom:calc(var(--w)*.05);font:700 13px/1 var(--f-body);color:var(--text-2);text-shadow:0 1px 5px #000;pointer-events:none}

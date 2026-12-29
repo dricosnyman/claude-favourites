@@ -86,3 +86,17 @@ html.calm .mr-fr::after,html.calm .mr-g{animation:none}
   .mr-mr{min-height:52px}.mr-tt{font-size:32px}.mr-ms .mr-sc{font-size:22px}.mr-pl{margin-top:4px;padding:3px 2px 4px}.mr-seat{padding:3px 4px 4px}
   .mr:not([data-r="1"]) .mr-sh{flex-wrap:wrap;gap:1px 5px}.mr:not([data-r="1"]) .mr-sn{order:3;flex:0 0 100%;text-align:center;font-size:13.5px}.mr-sh .avatar{zoom:.86}
 }
+/* a seal sits on the avatar's corner, never on the score */
+.mr-lk{right:auto;left:-7px;top:-9px;transform:scale(.74);transform-origin:0 0}
+/* five or six players on a small phone: the hall gives up its height, so that my own dice and choices stay in view above the spells */
+@media (max-height:700px) and (orientation:portrait){
+  .tb:has(.mr[data-m="5"][data-s=tweak]) .say{font-size:15.5px}
+  .mr[data-m="5"]{--gh:97px;gap:5px}.mr[data-m="5"] .mr-hall{gap:4px}.mr[data-m="5"] .mr-pl b{font-size:13px;letter-spacing:-.03em;overflow:visible}.mr[data-m="5"] .mr-pl{padding-inline:0}.mr[data-m="5"] .mr-pl i{letter-spacing:-.02em}
+  .mr[data-m="5"]:is([data-s=roll],[data-s=tweak],[data-s=score]){--gh:84px}.mr[data-m="5"][data-s=choose] .mr-mr{display:none}.mr[data-m="5"] .mr-me{padding:5px 10px 6px}.mr[data-m="5"]:is([data-s=roll],[data-s=tweak],[data-s=score]) .mr-pl{margin-top:3px;padding-block:2px 3px}
+  .mr[data-m="5"] .mr-sh{gap:0 5px}.mr[data-m="5"] .mr-sh .avatar{zoom:.7}.mr[data-m="5"] .mr-seat{gap:2px}.mr[data-m="5"] .mr-sd .die{zoom:.9}
+  .mr[data-m="5"].echo .mr-gh{display:none}
+  /* in a crowded mirror every reflection stands beside its number, and the crowded mirror itself is a little wider */
+  .mr[data-m="5"]:is([data-s=roll],[data-s=tweak],[data-s=score]) .mr-m.crowd{flex-grow:1.5}.mr[data-m="5"]:is([data-s=roll],[data-s=tweak],[data-s=score]) .mr-m:is([data-c="3"],[data-c="4"],[data-c="5"],[data-c="6"]) :is(.mr-o){flex-direction:row;gap:1px}.mr[data-m="5"]:is([data-s=roll],[data-s=tweak],[data-s=score]) .mr-m:is([data-c="3"],[data-c="4"],[data-c="5"],[data-c="6"]) .mr-oa{zoom:.54}.mr[data-m="5"]:is([data-s=roll],[data-s=tweak],[data-s=score]) .mr-m:is([data-c="3"],[data-c="4"],[data-c="5"],[data-c="6"]) .mr-t{min-width:17px;font-size:14px}
+}
+/* the title card keeps its own layout on a phone held sideways */
+@media (orientation:landscape) and (max-height:500px){.mr.mr-dm{display:flex;flex-direction:column;gap:0;--gh:88px}.mr-dm .mr-hall{align-self:stretch}}

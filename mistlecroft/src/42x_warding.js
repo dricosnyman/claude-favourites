@@ -109,7 +109,7 @@
           api.wave(Math.max(1, ch.round), d.waves);
           for (const p of ord) { api.light(p, d.light && d.light[p] != null ? d.light[p] : L0); api.pts(p, d.pts ? d.pts[p] || 0 : 0); api.stamp(p, null); }
           if (ch.revealed && ch.commit) { const e = rollEv(ch.round); api.stage(t === 'tweak' ? 'tweak' : 'open'); for (const p of ord) api.chip(p, ch.commit[p]); api.str = null; api.fill(ch.commit); if (ch.strength) api.dice(ch.strength, e ? e.base : W.base, e ? e.total : null); else api.unknown(); api.cap(''); }
-          else { api.stage('choose'); for (const p of ord) api.chip(p, null); api.unknown(); api.ghost(null); api.commit = null; api.cap(CAP0); }
+          else { api.stage('choose'); for (const p of ord) api.chip(p, null); api.unknown(); api.ghost(null); api.commit = null; api.cap((d.waves || []).length ? 'Gold number: wave points. Small dots: Light left' : CAP0); }
           api.pour(null, 0); api.locks(v2);
         },
         destroy() { onPour = null; } };
@@ -216,7 +216,7 @@
     const without = () => { const most = sum(B.ord.filter(p => !isMe(p)).map(p => Math.min(k('WARD_MAX', 4), B.seat[p].light))), x = W.hold(most); return most < W.min ? 'Without you it cannot hold, unless Sparks or spells help' : x < .495 ? 'Without you, even the most they can pour holds only ' + pc(x) : 'Without you, the others need about ' + W.mid + ' Light'; };
     const paint = () => {
       const n = S.light; B.pour(n, max); B.ghost(n);
-      if (n == null) { T.say('How much Light will you pour into the dome?'); B.cap(CAP0); B.note([['Light you keep: +1 each at the end', 'dim']]); return; }
+      if (n == null) { T.say('How much Light will you pour into the dome?'); B.cap(((v.ch.data || {}).waves || []).length ? 'Gold number: wave points. Small dots: Light left' : CAP0); B.note([['Light you keep: +1 each at the end', 'dim']]); return; }
       const kept = left - n; T.say(n ? 'You pour ' + n + ', and keep ' + kept : 'You give nothing, and keep all ' + kept);
       B.cap(n ? (N === 2 ? 'If you both pour ' + n : 'If all ' + N + ' pour ' + n) + ': a ward of ' + n * N + ' holds ' + pc(W.hold(n * N)) : without());
       B.note([['Kept +' + kept, kept ? 'good' : 'dim'], n ? ['Holds +' + HOLD(), 'good'] : ['Holds: 0 for you', 'dim'], n ? ['Top giver +' + VAL(), 'good.x'] : null, ['Breaks: least −' + CRV(), n ? 'dim' : 'bad']].filter(Boolean));

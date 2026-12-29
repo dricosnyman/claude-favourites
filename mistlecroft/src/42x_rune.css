@@ -180,3 +180,13 @@
   .rn-r .rn-t b{font-size:15px}
   .rn-cm .rn-me .rn-wv{width:140px;gap:4px}.rn-cm .rn-me .rn-t b{font-size:19px}
 }
+/* the title card keeps its own layout on a phone held sideways */
+@media (orientation:landscape) and (max-height:500px){.rn.rn-demo{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;max-width:290px}.rn-demo .rn-loom{align-self:stretch}.rn-demo .rn-row{padding:0 20px}.rn-demo .rn-h{max-width:38px}.rn-demo .rn-row .rn-t b{font-size:20px}.rn-demo .rn-u{min-height:30px}}
+/* five or six players and a spell to cast on a small phone: the round count (my four slots tell it too) and some of the rivals' air make way for my own weave and die */
+@media (max-height:700px) and (orientation:portrait){
+  .tb:has(.tb-act .tray) .rn:is([data-n="4"],[data-n="5"]) .rn-top{display:none}.tb:has(.tb-act .tray) .rn:is([data-n="4"],[data-n="5"]){gap:3px}.tb:has(.tb-act .tray) .rn:is([data-n="4"],[data-n="5"]) .rn-r{padding:2px 6px 3px 8px;gap:1px}.tb:has(.tb-act .tray) .rn:is([data-n="4"],[data-n="5"]) .rn-rh{min-height:20px}
+  .tb:has(.tb-act .tray) .rn:is([data-n="4"],[data-n="5"]) .rn-rv{gap:4px}.tb:has(.tb-act .tray) .rn:is([data-n="4"],[data-n="5"]) .rn-r .rn-s{aspect-ratio:auto;height:19px}.tb:has(.tb-act .tray) .rn:is([data-n="4"],[data-n="5"]) .rn-r .rn-t{height:100%;aspect-ratio:auto}.tb:has(.tb-act .tray) .rn:is([data-n="4"],[data-n="5"]) .rn-r .avatar{zoom:.8}
+  .tb:has(.tb-act .tray) .rn:is([data-n="4"],[data-n="5"]) .rn-me{padding-block:4px 5px}
+}
+/* title card on small phones: a lower loom, so the caption under it is in sight */
+@media (max-height:700px) and (orientation:portrait){.rn.rn-demo{gap:0}.rn.rn-demo .rn-u{min-height:26px;padding-top:2px}.rn.rn-demo .rn-wv{width:120px}.rn.rn-demo .rn-th{height:calc(var(--l,20)*.25px)}}

@@ -5,16 +5,18 @@
   'use strict';
   if (!UI.Table || !UI.registerChallenge || !UI.ChKit) return;
   const T = UI.Table, C = T.C, K = T.K, H = T.H, vars = Art.vars, isMe = T.isMe, P = T.P, snd = T.snd, buzz = T.buzz, icon = T.icon, anim = T.anim;
-  const { node, locker, second, token, cols, pop, again, at, lastEv, later, k, sum, uid, ic, nm, clone } = UI.ChKit;
+  const { keepIt, node, locker, second, token, cols, pop, again, at, lastEv, later, k, sum, uid, ic, nm, clone } = UI.ChKit;
   const plural = T.plural, join = T.join;
   void K; void P; void icon; void sum; void ic; void anim;
 
   /* ------------------------------------------------------------------ the numbers and the names */
+  /* five or six players on a small phone: the short form of a text */
+  const crowded = () => SMALL.matches && T.rivals().length > 3;
   const ING = (C.ingredientOrder && C.ingredientOrder.length === 6 ? C.ingredientOrder : Object.keys(C.ingredients)).slice(0, 6);
   const iname = id => (C.ingredients[id] || {}).name || String(id), icol = id => (C.ingredients[id] || {}).color || '#ffe38a';
   const SC = () => k('BEAST_SCORES', [9, 7, 5]), RN = () => k('BEAST_ROUNDS', 3), TWO = () => k('BEAST_TWO_FROM', 5), BOND = () => k('BEAST_BOND', 2);
   const clueWord = f => (f >= 6 ? 'two clues and a Spark' : f >= TWO() ? 'two clues' : 'one clue'), Cap = t => t[0].toUpperCase() + t.slice(1);
-  const DIE_RULE = () => 'A Sniff rolls one die: 1 to ' + (TWO() - 1) + ' rules out one ingredient, ' + TWO() + ' or 6 rules out two, and a 6 also gives a Spark.';
+  const DIE_RULE = () => crowded() ? 'Sniff: 1 to ' + (TWO() - 1) + ' rules out one, ' + TWO() + ' or 6 two; a 6 adds a Spark.' : 'A Sniff rolls one die: 1 to ' + (TWO() - 1) + ' rules out one ingredient, ' + TWO() + ' or 6 rules out two, and a 6 also gives a Spark.';
   const SMALL = window.matchMedia ? window.matchMedia('(max-height:700px) and (orientation:portrait)') : { matches: false };   // there the line above the board goes too, when room is short
   const faceOf = r => (r && r.dice && r.dice.length ? r.dice[0] : null), totalOf = r => (r && r.dice ? Math.max(0, r.dice[0] + (r.extra || []).reduce((a, b) => a + b, 0) + (r.bonus || 0) - (r.hex || 0)) : 0);
   const rolled = r => { const f = faceOf(r), t = totalOf(r); return 'You rolled ' + f + (t !== f ? ', makes ' + t : ''); };
@@ -135,7 +137,7 @@
         guessIcon(id) { m.gI.innerHTML = ''; if (id) m.gI.appendChild(T.token('ingredient', id, 44)); else m.gI.textContent = '?'; m.g.classList.toggle('on', !!id); },
         note(t) { m.note.textContent = t || ''; },
         rest() { const mi = api.mine, n = api.cands().length, r = api.r, gr = api.gr || {}; m.sn.classList.remove('on', 'nope'); m.tray.innerHTML = ''; m.el.dataset.k = mi.guess ? 'in' : '';
-          if (mi.guess) { api.guessIcon(mi.guess); api.plates(iname(mi.guess), 'Your guess, for ' + (SCR[(gr[me] || r) - 1] || 0), '', ''); api.note('Your guess is in. The craving is shown when everyone has guessed.'); }
+          if (mi.guess) { api.guessIcon(mi.guess); api.plates(iname(mi.guess), 'Your guess, for ' + (SCR[(gr[me] || r) - 1] || 0), '', ''); api.note(crowded() ? 'The craving shows when everyone has guessed.' : 'Your guess is in. The craving is shown when everyone has guessed.'); }
           else { api.guessIcon(null); api.plates('Guess', n === 1 ? 'You know it' : n + ' could be it', 'Sniff', 'Roll for clues'); api.note(''); } },
         /* ---- a Second Look: the rival's crossed-out ingredients, on a parchment card and on my own ring */
         lend(info, v2) {
@@ -191,14 +193,15 @@
       return api;
     },
 
+    watch: { choose(T, st, v, B) { void st; void v; T.say(B && B.mine && B.mine.guess ? 'Your guess is in: ' + iname(B.mine.guess) + '. Watching the others' : 'Watching the others'); return {}; } },
     steps: {
       choose: beastChoose,
       peek: second(beastChoose, Object.assign((B, info, v) => B.lend(info, v), { say: info => { const ids = Object.keys(info); if (ids.length !== 1) return 'the notes of ' + join(ids.map(nm)) + ' lie open'; const x = info[ids[0]] || {}, not = x.not || []; return x.knows ? nm(ids[0]) + ' knows the craving' : nm(ids[0]) + ' has crossed out ' + (not.length ? join(not.map(iname)) : 'nothing'); } })),
       tweak(T, c, v, B) {
         const m = B.seat[v.me], r = v.ch && v.ch.rolls[v.me], has = r && c.dice && c.dice.length; B.stage('tweak'); B.on(null); B.unpick(); B.fitSoon(true); const done = ctl => { const d = ctl.destroy; ctl.destroy = () => { B.fitTok = null; if (d) d(); }; return ctl; }; if (!has) return done(T.tweakCtl(c, {}));
         const f = faceOf(r); B.myDie(f); B.plates('Guess', 'Next round, for ' + (SC()[B.r] || SC()[B.r - 1]), rolled(r), Cap(clueWord(totalOf(r))));
-        B.note(c.sparks > 0 ? DIE_RULE() + ' A Spark rolls it again.' : DIE_RULE());
-        return done(T.tweakCtl(c, { dice: [{ ref: c.dice[0].ref, el: m.die, hit: m.slot }], title: c.sparks > 0 ? (totalOf(r) >= TWO() ? 'A ' + f + ' finds two clues. Any last-moment magic?' : 'A ' + f + ' finds one clue. Tap the die to reroll it for a Spark') : null }));
+        B.note(c.sparks > 0 && !crowded() ? DIE_RULE() + ' A Spark rolls it again.' : DIE_RULE());
+        return done(keepIt(T.tweakCtl(c, { dice: [{ ref: c.dice[0].ref, el: m.die, hit: m.slot }], title: c.sparks > 0 ? (totalOf(r) >= TWO() ? 'A ' + f + ' finds two clues. Any last-moment magic?' : 'A ' + f + ' finds one clue. Tap the die to reroll it for a Spark') : null }), 1));
       }
     },
 
@@ -206,7 +209,7 @@
       async reveal(T, b, B) {
         const e = b.find('reveal'); if (!e || !B) return; T.ctlEl.innerHTML = ''; B.on(null); B.unpick(); B.stage('open'); B.peekOff(); B.el.classList.remove('sent');
         const SCR = SC(), r = e.round || B.r, ch = e.choices || {}; for (const p in B.seat) { const s = B.seat[p]; if (s.lk) { s.lk.innerHTML = ''; s.on = false; s.el.classList.remove('sealed'); B.chip(p, ''); } }
-        T.say('Who dares to guess?'); snd('heartbeat'); buzz(H.heart); B.beast.set('peek'); await b.wait(500); snd('drumroll', { vol: .3 });
+        T.say(B.mine.guess && !ch[B.me] ? 'Your guess is in. Who else dares?' : 'Who dares to guess?'); snd('heartbeat'); buzz(H.heart); B.beast.set('peek'); await b.wait(500); snd('drumroll', { vol: .3 });
         const ids = B.ord.filter(p => ch[p]), st = Math.min(260, 900 / Math.max(1, ids.length)), G = [], N = [];
         for (let i = 0; i < ids.length; i++) {
           const p = ids[i], x = ch[p]; await b.wait(650 + i * st); (x.guessed ? G : N).push(p);
@@ -288,7 +291,7 @@
     const tray = () => {
       m.tray.innerHTML = ''; m.tray.classList.toggle('txt', !ft || !have.length); if (!ft) { if (B.mine.tested && fs) m.tray.appendChild(h('span.sb-tl', null, 'Your one Test is used.')); return; }
       if (!have.length) { m.tray.appendChild(h('span.sb-tl', null, h('b', null, 'Test: '), 'you have no ingredient to offer it.')); return; }
-      m.tray.append(h('span.sb-tl', null, h('b', null, 'Test, once: '), 'offer it one of yours. It is used up.'), h('span.sb-tr', null, have.map(id => { const no = known(id), n = mine.filter(x => x === id).length;
+      m.tray.append(h('span.sb-tl', null, h('b', null, 'Test, once: '), 'offer it one of yours. It is used up, and only you learn the answer.'), h('span.sb-tr', null, have.map(id => { const no = known(id), n = mine.filter(x => x === id).length;
         const t = h('button.sb-tt' + (S.test === id ? '.on' : '') + (no ? '.nope' : ''), { type: 'button', 'aria-label': 'Test ' + iname(id), onclick: () => test(id) }, T.token('ingredient', id, 38), n > 1 ? h('em', null, '×' + n) : null); if (!no) t.dataset.pick = '1'; return t; })));
     };
     const paint = () => {
@@ -298,7 +301,7 @@
         fs ? 'Sniff first' : 'No more sniffing', fs ? (sure ? 'Nothing left to learn' : lent ? (n === 2 ? 'A sure ' + nxt + ', if it finds something new' : 'Then 1 in ' + n + ' or better, for ' + nxt) : n === 2 ? 'Then a sure ' + nxt : 'Then 1 in ' + (n - 1) + ' or better, for ' + nxt) : 'The last round is for guessing');
       tray();
       if (g) { B.note(sure ? 'Your nose is sure of it.' : n + ' dishes are still open. A wrong guess pays nothing, and you are out either way.'); say('You say it craves ' + iname(g)); }
-      else if (S.sniff) { B.note(DIE_RULE() + (S.test ? ' The Test uses up your ' + iname(S.test) + '; its answer comes at the reveal.' : '')); say(S.test ? 'You sniff, and offer it your ' + iname(S.test) : 'You sniff around for clues'); }
+      else if (S.sniff) { B.note(S.test ? (crowded() ? '' : DIE_RULE() + ' ') + 'The Test uses up your ' + iname(S.test) + '; its answer comes at the reveal, to you alone.' : DIE_RULE()); say(S.test ? 'You sniff, and offer it your ' + iname(S.test) : 'You sniff around for clues'); }
       else { B.note(fs ? DIE_RULE() : 'Tap the dish you believe in.'); say(fs ? (sure ? 'You know the craving. Guess it for ' + pts + '!' : 'Guess now for ' + pts + ', or sniff and wait?') : 'Last round. What does it crave?'); }
     };
     function test(id) { if (locked()) return; if (known(id)) { UI.toast(B.mine.craving ? 'You know the craving already' : 'Your nose already knows it is not ' + iname(id)); return; } S.test = S.test === id ? null : id; if (S.test) { S.sniff = true; S.guess = null; } snd('plop', { vol: .5 }); buzz(8); paint(); B.fit(); T.changed(); }

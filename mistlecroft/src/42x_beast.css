@@ -169,3 +169,18 @@
   .sb-me{grid-column:2;grid-row:3;padding:6px 7px;gap:4px;align-self:end}.sb-gs,.sb-sn{min-height:46px;padding:4px 6px;gap:6px}.sb-gi,.sb-md{zoom:.8}.sb-sx b{font-size:15px}
   .sb-ts{min-height:38px}.sb-tt{width:38px;height:38px}.sb .sb-tt .tk{--ts:34px!important}.sb-nt{min-height:0;font-size:13px;line-height:1.15}
 }
+/* five or six players on a small phone: nothing lies on a name or a count. A rival's die takes the avatar's place, the leaf sits on the corner */
+@media (max-height:700px) and (orientation:portrait){
+  .sb:is([data-n="4"],[data-n="5"]) .sb-rv{gap:4px}.sb:is([data-n="4"],[data-n="5"]) .sb-r{gap:2px 3px;padding:3px 2px 3px 4px}.sb:is([data-n="4"],[data-n="5"]) .sb-a{zoom:.58}.sb:is([data-n="4"],[data-n="5"]) .sb-n{letter-spacing:-.02em}
+  .sb:is([data-n="4"],[data-n="5"]) .sb-tg{left:auto;right:-3px;top:-7px;width:15px;height:15px}.sb:is([data-n="4"],[data-n="5"]) .sb-tg svg{width:11px;height:11px}
+  .sb:is([data-n="4"],[data-n="5"])[data-s] .sb-dd{left:3px;right:auto;top:2px;bottom:auto;zoom:.8}.sb:is([data-n="4"],[data-n="5"]) .sb-r:has(.sb-dd .die) .sb-a{visibility:hidden}
+  .sb:is([data-n="4"],[data-n="5"])[data-s=choose]:not(:has(.sb-r[data-k=in])) .sb-cs{position:absolute;left:4px;top:3px;min-height:0;width:20px;height:20px}.sb:is([data-n="4"],[data-n="5"])[data-s=choose]:not(:has(.sb-r[data-k=in])) .sb-ch{display:none}.sb:is([data-n="4"],[data-n="5"])[data-s=choose]:not(:has(.sb-r[data-k=in])) .sb-lk{inset:0}
+  .sb:is([data-n="4"],[data-n="5"])[data-s=choose]:not(:has(.sb-r[data-k=in])) .sb-lk svg{zoom:.62}
+  .sb:is([data-n="4"],[data-n="5"]) .sb-mid{margin-top:4px}.sb:is([data-n="4"],[data-n="5"]) .sb-b.on .sb-bd,.sb.pick:is([data-n="4"],[data-n="5"]) .sb-b.on .sb-bd{transform:scale(1.04)}
+  .sb.tight2:is([data-n="4"],[data-n="5"]) .sb-rg{aspect-ratio:236/146}.sb:is([data-n="4"],[data-n="5"]) .sb-ld{gap:1px;padding-block:3px}.sb:is([data-n="4"],[data-n="5"]) .sb-ls{gap:1px}
+}
+/* the title card keeps its own layout on a phone held sideways */
+@media (orientation:landscape) and (max-height:500px){.sb.sb-demo{--ds:40px;display:flex;flex-direction:column;align-items:center;gap:4px;width:min(100%,300px)}.sb-demo .sb-ls{flex-direction:row;gap:5px}}
+/* title card on every phone: the three rounds stand side by side, so the demo itself is in sight */
+.sb.sb-demo .sb-ls{flex-direction:row;gap:5px}
+@media (max-height:700px) and (orientation:portrait){.sb.sb-demo{--ds:27px;gap:0}.sb.sb-demo .sb-rg{width:190px;aspect-ratio:190/92}.sb-demo .sb-st b{font-size:16px}.sb-demo .sb-st{gap:0;padding-block:2px 3px}}

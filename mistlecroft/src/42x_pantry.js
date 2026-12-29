@@ -5,7 +5,7 @@
   'use strict';
   if (!UI.Table || !UI.registerChallenge || !UI.ChKit) return;
   const T = UI.Table, C = T.C, K = T.K, H = T.H, vars = Art.vars, isMe = T.isMe, P = T.P, snd = T.snd, buzz = T.buzz, icon = T.icon, anim = T.anim;
-  const { node, locker, second, token, cols, pop, again, at, lastEv, later, k, sum, uid, ic, nm, clone } = UI.ChKit;
+  const { keepIt, node, locker, second, token, cols, pop, again, at, lastEv, later, k, sum, uid, ic, nm, clone } = UI.ChKit;
   const plural = T.plural, join = T.join, WAKE = () => k('SNORE_WAKE', 12);
 
   /* ---------------------------------------------------------------- drawn parts */
@@ -30,7 +30,7 @@
   function mount(T, v) {
     const me = v.me, ord = T.order().map(p => p.id), riv = ord.filter(p => p !== me), seat = {}, W = WAKE(), small = window.innerHeight < 700, big = window.innerHeight >= 780 && window.innerWidth < 700 && riv.length <= 3;
     const el = h('div.py' + (big ? '.big' : ''), { 'data-n': riv.length }), R = rackOf(W), pans = R.pans, st = { snore: 0, pend: null, woke: false };
-    const num = h('b.py-n', null, '0'), faces = [1, 2, 3, 4, 5, 6].map(f => h('i.py-f', null, String(f))), oddsT = h('p.py-ot'), rdL = h('span', null, 'The Snore die');
+    const num = h('b.py-n', null, '0'), faces = [1, 2, 3, 4, 5, 6].map(f => vars(h('i.py-f', null, String(f)), { '--f': f })), oddsT = h('p.py-ot'), rdL = h('span', null, 'The Snore die');
     const sd = T.die(null, { size: small ? 38 : big ? 52 : 44, color: 'pearl', yaw: -.14 }), sdSlot = h('span.py-sd', null, sd), golBox = h('div.py-gol', null, golem(), zzz(), sdSlot);
     const odds = h('div.py-odds', null, h('div.py-cnt', null, num, h('span', null, 'of ' + W + ' snores')), h('div.py-fs', null, rdL, faces), oddsT);
     const emIn = h('em'), emOut = h('em'), inn = h('div.py-in', null, h('span.py-lb', null, 'In the pantry'), emIn), out = h('div.py-out', null, h('span.py-lb', null, 'Safe outside'), emOut);
@@ -106,7 +106,7 @@
     tweak(T, c, v, B) {
       const m = B.seat[v.me], st = B.st, S = T.sel, W = WAKE(), doom = st.pend != null && st.snore + st.pend >= W, mine = c.dice && c.dice.length, hush = !!c.hush, pad = B.pads.slip, cost = c.hushCost || 1, rich = c.sparks >= cost; B.stage('tweak');
       const title = doom ? (hush && rich ? 'It will wake! Hush it for a Spark?' : 'This snore wakes it!') : hush && rich ? 'Reroll your shelf, or hush the snore?' : mine && c.sparks > 0 ? 'Reroll your shelf die for a Spark?' : 'Any last-moment magic?';
-      const ctl = T.tweakCtl(hush ? Object.assign({}, c, { hush: false }) : c, { dice: mine ? [{ ref: c.dice[0].ref, el: m.die, hit: m.slot }] : [], title });
+      const ctl = T.tweakCtl(hush ? Object.assign({}, c, { hush: false }) : c, { dice: mine ? [{ ref: c.dice[0].ref, el: m.die, hit: m.slot }] : [], title }); keepIt(ctl, mine);
       if (m.w === 'in' && mine) { m.ls.textContent = B.shelf(); m.cap.textContent = doom ? 'About to drop ' + m.v : 'In your bag'; }
       if (!hush) return ctl;
       const paint = () => { pad.classList.toggle('on', !!S.hush); m.ld.textContent = S.hush ? 'One reroll for all' : rich ? plural(cost, 'Spark') + ': one reroll for all' : 'No Spark for it'; };

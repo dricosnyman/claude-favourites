@@ -44,7 +44,9 @@
   /** a small round token of a player, for boards */
   const token = (p, size, cls) => vars(h('span.ctk' + (cls ? '.' + cls : ''), null, T.avatar(p, size || 30)), cols(p));
   /* the same parts for the challenges that live in their own files (src/42x_<id>.js): const { node, locker, second, … } = UI.ChKit */
-  UI.ChKit = { uid, k, sum, node, ic, nm, clone, pop, again, at, cols, lastEv, later, locker, second, token };
+  /** a Tweak window on a single die says "Keep it", not "Keep them" */
+  const keepIt = (ctl, n) => { const l = ctl.label; if (n === 1 && typeof l === 'function') ctl.label = () => { const t = l(); return t === 'Keep them' ? 'Keep it' : t; }; return ctl; };
+  UI.ChKit = { keepIt, uid, k, sum, node, ic, nm, clone, pop, again, at, cols, lastEv, later, locker, second, token };
 
   /* ================================================================== GARGOYLE'S WAGER
      Everybody has a stone gargoyle: the die between its wings is on show, the other two lie under them. A line of stars
@@ -61,7 +63,7 @@
   const isStar = f => f >= 5;
   /** the line of stars, 0…max. api: known(n, hidden) · value(n) · tokens({pid: guess}) · count(n) */
   function starLine(max) {
-    const n = max + 1, big = h('b.wl-n'), unit = h('span.wl-u'), tr = h('div.wl-t'), toks = h('div.wl-k'), beam = h('div.wl-b', null, [2, 1, 0, 1, 2].map(d => h('i', { 'data-d': d }, String(k('WAGER_SCORES', [10, 6, 3])[d])))), S = [], el = vars(h('div.wl', { 'data-m': max }, h('div.wl-h', null, big, unit), h('div.wl-c', null, beam, tr, toks)), { '--n': n });
+    const PAY = k('WAGER_SCORES', [10, 6, 3]), n = max + 1, big = h('b.wl-n'), unit = h('span.wl-u'), tr = h('div.wl-t'), toks = h('div.wl-k'), beam = h('div.wl-b', null, [2, 1, 0, 1, 2].map(d => h('i', { 'data-d': d }, String(PAY[d])))), S = [], el = vars(h('div.wl', { 'data-m': max }, h('div.wl-h', null, big, unit), h('div.wl-c', null, beam, h('span.wl-pay', null, 'Exact ', h('b', null, String(PAY[0])), ' · 1 off ', h('b', null, String(PAY[1])), ' · 2 off ', h('b', null, String(PAY[2]))), tr, toks)), { '--n': n });
     for (let i = 0; i < n; i++) { const s = h('span.wl-s', { 'data-i': i }, i ? h('i', { html: Art.icon('star', 22) }) : h('u', null, '0')); S.push(s); tr.appendChild(s); }
     let val = null, onSet = null;
     const x = i => (i + .5) / n * 100 + '%', from = e => { const b = tr.getBoundingClientRect(); return clamp(Math.floor((e.clientX - b.left) / b.width * n), 0, max); };

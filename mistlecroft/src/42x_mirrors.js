@@ -5,7 +5,7 @@
   'use strict';
   if (!UI.Table || !UI.registerChallenge || !UI.ChKit) return;
   const T = UI.Table, C = T.C, K = T.K, H = T.H, vars = Art.vars, isMe = T.isMe, P = T.P, snd = T.snd, buzz = T.buzz, icon = T.icon, anim = T.anim;
-  const { node, locker, second, token, cols, pop, again, at, lastEv, later, k, sum, uid, ic, nm, clone } = UI.ChKit;
+  const { keepIt, node, locker, second, token, cols, pop, again, at, lastEv, later, k, sum, uid, ic, nm, clone } = UI.ChKit;
   const plural = T.plural, join = T.join;
   void C; void K; void icon; void token; void later; void uid; void clone;
 
@@ -129,7 +129,7 @@
       react(T, c, v, B) { const f = (c.fields || [])[0]; if (!f || !f.fields) return { valid: () => true, value: () => null, label: 'Go on' }; const own = (v.ch.choices[v.me] || {}).mirror; if (T.sel.mirror == null) T.sel.mirror = (f.current && f.current.mirror) || own; const ctl = pickMirror(T, { fields: f.fields }, v, B, 'react'); ctl.label = () => T.sel.mirror === own ? 'Stay where I am' : 'Slip into Mirror ' + T.sel.mirror; ctl.casts = false; return ctl; },
       tweak(T, c, v, B) {
         const s = B.seat[v.me]; B.stage('tweak'); const line = B.mine(v), can = c.sparks > 0 && c.dice.some(d => d.spark);
-        const ctl = T.tweakCtl(c, { dice: s.die.map((d, i) => ({ ref: 'd' + i, el: d, hit: s.slot[i] })), title: line ? line + (can ? '. Reroll a die for a Spark?' : '') : can ? 'Reroll a die for a Spark?' : '' }); B.cap(B.capNow()); return ctl;
+        const ctl = T.tweakCtl(c, { dice: s.die.map((d, i) => ({ ref: 'd' + i, el: d, hit: s.slot[i] })), title: line ? line + (can ? '. Reroll a die for a Spark?' : '') : can ? 'Reroll a die for a Spark?' : '' }); B.cap(B.capNow()); return keepIt(ctl, s.die.length);
       }
     },
     beats: {

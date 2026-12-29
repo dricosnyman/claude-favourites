@@ -133,3 +133,9 @@
   .sg:is([data-n="4"],[data-n="5"]) .sg-r{padding:2px 6px;gap:0 6px;grid-template-rows:auto}.sg:is([data-n="4"],[data-n="5"]) .sg-nm{display:none}.sg:is([data-n="4"],[data-n="5"]) :is(.sg-dd,.sg-tl,.sg-av,.sg-cd){grid-row:1}
   .sg:is([data-n="4"],[data-n="5"]) .sg-cd{flex-direction:row;gap:3px}.sg:is([data-n="4"],[data-n="5"]) .sg-tc{width:26px;height:26px}
 }
+/* five or six players on a small phone or in landscape: every rival keeps a name. The sealed card is out of the way until there is a number on it */
+@media (max-height:700px) and (orientation:portrait),(orientation:landscape) and (max-height:500px){
+  .sg:is([data-n="4"],[data-n="5"]) .sg-r{grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 5px;padding:2px 5px;min-height:28px}.sg:is([data-n="4"],[data-n="5"]) .sg-nm{display:block;grid-column:2;grid-row:1;font-size:13px;letter-spacing:-.02em}.sg:is([data-n="4"],[data-n="5"]) .sg-av .avatar{zoom:.74}.sg:is([data-n="4"],[data-n="5"]) .sg-lk{transform:scale(.52);right:-6px;bottom:-5px}
+  .sg:is([data-n="4"],[data-n="5"]) .sg-r .sg-dd{grid-column:3}.sg:is([data-n="4"],[data-n="5"]) .sg-r .sg-dd .die{zoom:.86}.sg:is([data-n="4"],[data-n="5"]) .sg-r .sg-tl{grid-column:4;gap:2px}.sg:is([data-n="4"],[data-n="5"]) .sg-r .sg-t1{min-width:19px;padding:0 1px}.sg:is([data-n="4"],[data-n="5"]) .sg-r .sg-cd{grid-column:4}
+  .sg:is([data-n="4"],[data-n="5"]):not([data-s=target]) .sg-r:has(.sg-tc:not(.sg-open)) .sg-cd,.sg:is([data-n="4"],[data-n="5"]) .sg-r:has(.sg-tc.sg-open) .sg-tl{display:none}
+}

@@ -59,8 +59,9 @@ The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests a
 - Whole evenings from lobby to Cup, every phone ending on the same result, 0 console errors, nobody stuck: 2 players (7
   challenges, 148 moves), 4 players at 360×640 (7, 285 moves) and at 915×412 (7, 285), 4 players in reduced motion (5), 5 players
   (5, with a dropout), 6 players (7, 418 moves, refreshes and a dropout). `tools/e2e.js` local: 28 checks pass. Engine tests: 474.
-- Live tests (approved by the owner on 29 December; a few temporary rooms, delete nothing): `tools/e2e.js --live` was started
-  at 16:46 UTC; read its result in the session, or run it again.
+- Live tests (approved by the owner on 29 December; a few temporary rooms, delete nothing): `tools/e2e.js --live` passed on
+  commit `9299518`: 30 checks in 214 s, room `XRKA`; a move reached the other phones in 0.63 s (median), a refresh and a reopened
+  tab rejoined the same seat. Still to run: `node dev/qa/whole.js --live --n 2` and `--n 6` (one room each).
 
 **Next steps, in order**
 1. Done: all eleven challenge screens are merged.

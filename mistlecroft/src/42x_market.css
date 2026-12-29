@@ -66,8 +66,8 @@
 .mk-me.mk-no{animation:shake .4s}
 .mk-mr{display:flex;align-items:center;gap:8px}.mk-tr{flex:1;display:flex;justify-content:space-around;gap:4px}
 .mk-ln{display:flex;flex-direction:column;align-items:center;gap:4px}.mk-lsv{display:block;width:24px;height:32px;overflow:visible}
-.mk-lg{fill:#221c44}.mk-ln.off .mk-lsv{opacity:.55}.mk-lf{fill:#ffd98a;opacity:0;transform-box:fill-box;transform-origin:50% 100%}
-.mk-ln.on .mk-lg{fill:#7a4510}.mk-ln.on .mk-lf{opacity:1}.mk-ln.on .mk-lsv{filter:drop-shadow(0 0 7px rgba(255,184,76,.9))}
+.mk-lg{fill:#221c44;stroke:#544b86}.mk-ln.off .mk-lsv{opacity:.85}.mk-lf{fill:#ffd98a;opacity:0;transform-box:fill-box;transform-origin:50% 100%}
+.mk-ln.on .mk-lg{fill:#7a4510;stroke:#1b1430}.mk-ln.on .mk-lf{opacity:1}.mk-ln.on .mk-lsv{filter:drop-shadow(0 0 7px rgba(255,184,76,.9))}
 .mk-ln.maybe .mk-lg{fill:#33210f}.mk-ln.maybe .mk-lf{animation:mkflick 1.1s ease-in-out infinite}@keyframes mkflick{0%,100%{transform:scale(.5);opacity:.3}50%{transform:scale(.82);opacity:.85}}
 .mk-pr{display:flex;gap:3px}.mk-m{position:relative;display:block;width:17px;height:17px;border-radius:50%}
 .mk-m.in{background:radial-gradient(circle at 40% 32%,var(--pl),var(--pc) 62%,var(--pd));box-shadow:0 2px 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.28)}.mk-m.in::after{content:"";position:absolute;inset:3.5px;border-radius:50%;box-shadow:inset 2.5px -1px 0 rgba(255,255,255,.92)}
@@ -99,11 +99,11 @@
 /* ---------- small phones ---------- */
 @media (max-height:700px) and (orientation:portrait){
   .tb:has(.st-board .mk) .say{min-height:42px;font-size:16.5px}
-  .mk{--cw:21px;--ch:3px;--it:33px;gap:5px}.mk[data-s=bid]{--cw:27px;--ch:4.5px}
+  .mk{--cw:21px;--ch:3px;--it:30px;gap:4px}.mk[data-s=bid]{--cw:27px;--ch:4.5px}
   .mk-riv{gap:6px;padding-top:1px}.mk-ra .avatar{zoom:.74}.mk-r{padding:2px 10px 2px 2px;gap:5px}.mk-rn{gap:1px}.mk-rn>b{font-size:13.5px}.mk-rk{font-size:13px}.mk-lk{transform:scale(.56);right:-5px;bottom:-5px}
   .mk:is([data-n="4"],[data-n="5"]) .mk-r{gap:1px 3px;padding:3px 2px}.mk:is([data-n="4"],[data-n="5"]) .mk-ra .avatar{zoom:.7}.mk:is([data-n="4"],[data-n="5"]) .mk-rk{gap:2px}.mk[data-l="4"] .mk-tl{display:none}
-  .mk-st{gap:6px 8px;padding:0 3px}.mk-aw{height:15px;margin:0 -3px}.mk-lamp{right:9px;bottom:-11px;width:9px;height:11px}.mk-lamp::before{left:4px}.mk-hd{padding:5px 3px 0;gap:1px}.mk-nm{font-size:15px}.mk-tx{font-size:13px;line-height:1.14;min-height:30px}
-  .mk-sk{min-height:72px}.mk-cn{font-size:14px}.mk-top{margin-bottom:2px;gap:0}.mk-pq{min-height:35px;padding:1px 2px}.mk-sb{width:33px;height:33px}.mk-n{font-size:22px;min-width:20px}.mk-ps{font-size:13.5px}.mk-sold b{font-size:15px}.mk-sold{top:5px;padding:2px 2px 2px 7px}
+  .mk-st{gap:6px 8px;padding:0 3px}.mk-aw{height:15px;margin:0 -3px}.mk-lamp{right:9px;bottom:-11px;width:9px;height:11px}.mk-lamp::before{left:4px}.mk-hd{padding:4px 3px 0;gap:1px}.mk-nm{font-size:15px;line-height:1}.mk-tx{font-size:13px;line-height:1.12;min-height:29px}
+  .mk-sk{min-height:66px}.mk-cn{font-size:14px}.mk-top{margin-bottom:2px;gap:0}.mk-pq{min-height:35px;padding:1px 2px}.mk-sb{width:33px;height:33px}.mk-n{font-size:22px;min-width:20px}.mk-ps{font-size:13.5px}.mk-sold b{font-size:15px}.mk-sold{top:5px;padding:2px 2px 2px 7px}
   .mk-me{padding:5px 10px 5px;gap:2px;border-radius:18px}.mk-lsv{width:18px;height:24px}.mk-m{width:14px;height:14px}.mk-m.in::after{inset:3px;box-shadow:inset 2px -1px 0 rgba(255,255,255,.92)}.mk-ln{gap:2px}.mk-g{font-size:32px}.mk-gb{min-width:58px}.mk-tl b{font-size:14.5px}.mk-tl span{display:none}
   .mk[data-l="2"]{--it:46px}.mk[data-l="2"] .mk-st{gap:12px;padding:0 8px}
   .mk[data-l="4"]{--it:32px;--ch:2.6px}.mk[data-l="4"][data-s=bid]{--cw:25px;--ch:4px}.mk[data-l="4"] .mk-aw{height:14px}.mk[data-l="4"] .mk-hd{gap:5px;padding:5px 5px 0;min-height:52px}.mk[data-l="4"] .mk-tx{line-height:1.1}.mk[data-l="4"] .mk-sk{min-height:66px}.mk[data-l="4"] .mk-pq{min-height:32px}.mk[data-l="4"] .mk-sb{width:30px;height:30px}.mk[data-l="4"] .mk-sold{bottom:-40px;padding:3px 6px}
@@ -119,3 +119,6 @@
   .mk[data-l="4"]{--it:34px}
   .mk.mini{display:flex}
 }
+/* the title card keeps its own sizes on every phone */
+.mk.mk-dm{--cw:18px;--ch:4px;--it:34px;display:flex;gap:0}.mk.mk-dm .mk-st{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 4px}.mk.mk-dm .mk-sold{top:calc(var(--it)*.36)}
+@media (max-height:700px) and (orientation:portrait){.mk.mk-dm{--it:27px;height:106px}.mk.mk-dm .mk-sk{min-height:50px}.mk.mk-dm .mk-dps{gap:5px}}

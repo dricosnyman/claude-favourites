@@ -24,7 +24,7 @@
     treats: { hue: ['#52cfd6', '#1d5a50'], say: n => '+' + n.treatsBond + ' Bond for the creature' },
     oil: { hue: ['#ff9a3d', '#8a3210'], say: n => n.oil + ' Glow, on the spot' },
     key: { hue: ['#86a8ff', '#27336e'], say: n => plural(n.keyUses, 'Passage use') + ' and ' + plural(n.keySparks, 'Spark') },
-    sealed: { hue: ['#cdb38a', '#4a3a2a'], say: n => 'Roll for herbs, a potion, a gold spell or ' + n.sealedGlow + ' Glow', more: n => 'Sealed Crate, on two dice: 2–5 herbs · 6–8 a potion · 9–11 a gold spell · 12 is ' + n.sealedGlow + ' Glow' }
+    sealed: { hue: ['#cdb38a', '#4a3a2a'], say: n => 'Roll for herbs, a potion, a gold spell or ' + n.sealedGlow + ' Glow', more: n => 'Sealed Crate, on two dice: 2–\u20605 herbs · 6–\u20608 a potion · 9–\u206011 a gold spell · 12 is ' + n.sealedGlow + ' Glow' }
   };
   const lot = id => LOT[id] || LOT.sealed;
   /** the whole rule of a Lot in one line, for the line above the board */
@@ -142,7 +142,7 @@
       open(A, ro) { api.stage('open'); api.bids(A); api.lead(); if (ro && Object.keys(ro).length) api.dice(ro); for (const p of riv) seat[p].k.textContent = bud - sum(api.stake(p)); const out = api.stake(), pay = sum(out), mine = sum(A[me] || []); api.purse(out); api.text(pay ? 'You stand to pay ' + pay : mine ? 'Outbid everywhere: all ' + bud + ' come home' : 'Your purse stayed shut', pay ? (mine > pay ? plural(mine - pay, 'Moonbeam') + ' outbid and on the way home' : booth.some(b => b.top.length > 1 && b.top.includes(me)) ? 'if the dice fall your way' : 'when the hammer falls') : 'Every two you keep light 1 Glow', 'Glow at least'); },
       /** the stalls after the hammer. wins: [{lot, p, bid}] */
       sold(A, wins, kept, glow) { api.stage('sold'); if (A) api.bids(A); const out = lots.map(() => 0); booth.forEach((b, i) => { const w = wins.find(x => x.lot === b.id) || null; api.sell(i, w, true); if (w && isMe(w.p)) out[i] = w.bid; }); api.finish(out, wins, kept, glow); },
-      finish(out, wins, kept, glow) { api.purse(out, true); api.keeps(kept, glow); const mine = wins.filter(w => isMe(w.p)), g = glow && glow[me] != null ? glow[me] : glowOf(api.kept); pu.big.textContent = g; api.text(api.kept + ' kept: +' + g + ' Glow', mine.length ? 'and the ' + join(mine.map(w => lotName(w.lot))) : 'No Lot for you tonight', 'Glow'); },
+      finish(out, wins, kept, glow) { api.purse(out, true); api.keeps(kept, glow); const mine = wins.filter(w => isMe(w.p)), g = glow && glow[me] != null ? glow[me] : glowOf(api.kept); pu.big.textContent = g; api.text(api.kept + ' kept: +' + g + ' Glow', mine.length ? 'and ' + join(mine.map(w => 'the ' + lotName(w.lot))) : 'No Lot for you tonight', 'Glow'); },
       dieEl: (p, ref) => { const m = /^o:l(\d+)$/.exec(ref || ''), c = m && booth[+m[1]] && booth[+m[1]].col[p]; return (c && c.die) || null; },
       update(v2) { api.locks(v2); },
       sync(v2) {
@@ -229,7 +229,7 @@
       }
       await b.wait(t0 + L * st + 120); B.stage('sold'); B.finish(out, e.wins, e.kept, aw ? glow : null); const sc = b.find('sealed-crate'); if (sc) B.crate(sc);
       const myBids = sum((B.all || {})[me] || []); for (const l of B.lamps) if (l.classList.contains('on')) { const q = at(l); Art.fx.sparkle(q.x, q.y, { color: '#ffe08a', count: 4 }); }
-      T.say(mine.length ? (mine.length === 1 ? 'The ' + lotName(mine[0].lot) + ' is yours for ' + mine[0].bid : 'Yours: the ' + join(mine.map(w => lotName(w.lot)))) : myBids ? 'Outbid everywhere: every Moonbeam flies home' : 'You kept your purse shut');
+      T.say(mine.length ? (mine.length === 1 ? 'The ' + lotName(mine[0].lot) + ' is yours for ' + mine[0].bid : 'Yours: ' + join(mine.map(w => 'the ' + lotName(w.lot)))) : myBids ? 'Outbid everywhere: every Moonbeam flies home' : 'You kept your purse shut');
       if (mine.length) { snd('success'); buzz(H.surge); } else snd('count', { vol: .6 }); b.hurry(); await b.wait(3900);
     }
   };

@@ -1,59 +1,58 @@
-# Handoff: the finale screens (Long Bell, Reckoning, Chronicle)
+# Handoff: the finale screens (Long Bell, Reckoning, Cup, Chronicle)
 
-**State.** The game builds and plays to the end, but the finale and the ending still use the plain generic renderer (`GEN.*` in
-`src/41_table.js`; see `dev/shots/22-finale-generic-commit.jpg`). `src/43_finale.js` does **not exist yet**: only step 1 of 4 is finished.
+**State: finished and tested in local mode.** `src/43_finale.js` and `src/43_finale.css` register the phases `finale` and `over`.
+Nothing here is half done. The generic finale and ending in `41_table.js` (`GEN.steps.commit`, `GEN.beats.strike`, `GEN.over`) are
+now only a fallback.
 
-## Finished (step 1)
-- **"Selection lost" on refresh at the dice step (`commit`): not a real bug.** `T.sel` is `{}` for about 0.2–0.4 s after a reload, until the
-  step opens; then the saved choice returns. The old test read it too early. Checked with `dev/screens/commit.js` (refresh right at opening
-  and after a choice) and `dev/finale/refresh_commit.js` (early, touched, again): kept every time, no console errors.
-- Real bug found on the way and fixed: drafts were stored under `mc.draft.[object Object]…`, the same key in every room, so a tab that
-  changed rooms could pick up an old choice. The key now uses the room code (`draftKey` in `41_table.js`).
-- "Now the brightest" is now a tag on the row's edge and no longer covers the winner's name (`dev/shots/20-brightest-tag.jpg`; style `.rs-b`).
-- The Ambition card shows `v.you.ambition.text` (`dev/shots/21-ambition-card.jpg`).
+## What the player sees
+- **The Long Bell.** The Heart is a bronze bell (drawn in SVG) hanging over the villain's painting, with the Heart number on it.
+  It swings when struck, cracks open as the Heart falls, and loses a piece from its lip for each Bell Shard. Under it, everybody's
+  seat: a pouch while choosing, then a column of Moon dice and a damage number. The rule of tonight's villain is a chip at the top
+  (tap it for the rule sheet).
+- **Choosing.** Your own Moon dice lie on velvet: tap a die, or − and +, to decide how many to hurl. Rerolls show your dice large,
+  with Eclipses dark, iron-plated faces struck through, and Full Moons ringed.
+- **A toll.** Omen card (3 s), pouches shake and open (3 s), dice tumble into the columns (6 s), then the strike (5 s): rerolls and
+  spells, blows fly into the bell smallest first, the Heart counts down, a Shard goes to the hardest striker.
+- **The ending**, one show on the shared clock (about 22 s at 4 players, with a personal Skip): the bell breaks into twelve pieces
+  and dawn comes, or the bell tolls on and the villain endures; the Reckoning, where each lantern climbs its own lane as Valour,
+  Last Light, unspent dice, Keeper's Pride and each Ambition are added; a hush; then the Cup with the standings.
+- **The Chronicle**: seven pages behind the Cup (title, where the Glow came from, headlines, moments and recipes, the bell toll by
+  toll, Ambitions and titles, the halfway standings). The host has "Another evening" and "Play this exact term again".
 
-Shared files changed: `src/41_table.js` only (those three small edits). `src/43_finale.css` holds just `.rs-b`; put the finale styles below it.
+## How it is built (read with the header of `43_finale.js`)
+- The last strike, the awards, Ambitions and the winner are one action, so the phase is `over` at once. The strike plays in its
+  beat; the ending is a list of cues timed from the end of that beat (`v.timeline`, else the `winner` event + 5.6 s). A phone that
+  arrives late runs the cues it missed silently, so a refresh lands in the right act.
+- The ending counts the lanterns itself: `UI.registerPhase('over', { render, holdsGlow: true })` makes `syncHud` in `41_table.js`
+  leave the Glow numbers alone, and the show sets them with `T.setGlow`. That flag is the only change to shared code.
+- The strike beat must fit `A_STRIKE` (5 s): the blows share out whatever time the spells leave, and the beat stops touching the
+  board once the script has moved on (`live()`).
+- The bell moves only with transform and opacity. The WebGL draft that used to be in `dev/finale/draft/` was not used and is
+  deleted (it is in git history at `fd54466`).
+- New sounds in `50_audio.js`: `toll`, `shatter`, `fanfare`. Nobody has heard them: see below.
+- Small phones and landscape have their own rules at the end of each part of `43_finale.css`. At 360×640 the pouch moves beside
+  the avatar while choosing, and while rerolling with spells on offer the bell gives way to a "Heart N" chip.
 
-## Partial: a draft that has NEVER been run (`dev/finale/draft/`, not in the build)
-Only `node --check` was done on the two files joined. No shader has been compiled, no CSS exists for any `fn-*`/`fp-*`/`fr-*` class, and there
-is no `UI.registerPhase` call. Use it, or throw it away.
-- `1_belfry.js`: one WebGL canvas behind the table: the villain's painting (breathes, flinches, burns away) and a turning bronze bell, the
-  Heart, whose cracks open with damage. API: `Bel.get(villainId)` → `at.{crack,heat,rage,gain,burn,burst,fade,rays,bx,by,bs…}`, `toll() hit() shard() gone()`,
-  `Bel.drop()`. Fallback without WebGL: the painting plus `bellSVG()`.
-- `2_board_and_choosing.js`: `VIL` (colours, focal points, one-line rules, words for both endings), `ruleSheet()`, `mount` (sky, seats with a dice
-  pouch and a dice column), `steps.commit/peek/tweak` (lift your Moon dice off the velvet). Its first file opens an IIFE: close it with `})();`.
+## Tested (local mode, headless Chromium, 29–30 December)
+| What | Result |
+|---|---|
+| Whole finales by touch on one phone, bots on the others: 2, 4, 5 and 6 players; all five villains; bell broken in toll 2 and 3, villain enduring; a Long Night of 4 tolls | 0 console errors, nobody stuck |
+| 360×640 at 4 and 6 players, 915×412 at 4 and 6 players, reduced motion | 0 errors; every step and the Cup's buttons fit without scrolling, looked at in screenshots |
+| `dev/finale/refresh.js`: reload in every step and beat and five times in the ending | 13 reloads, 0 errors, right act each time, dock Glow right |
+| `dev/finale/rare.js`: Second Look step, guest view, all Chronicle pages, a tie broken by the roll-off, Skip | 12 checks pass |
+| `tools/test.js`, `tools/build.js`, `tools/e2e.js` (four phones, local) | 474 pass, build clean, 28 checks pass |
 
-## Not started
-The beats `omen`, `reveal`, `roll`, `strike`; the villain's fall and its survival; the Reckoning; the Chronicle; the rematch screen. None of the
-finale test matrix (five villains, both outcomes, 2/4/6 players, refresh in every step, time-out, 360×640, 915×412, reduced motion) has been run.
+## Not verified
+- No real phone: touch feel, frame rate and the three new sounds are untested. Headless Chromium has no speakers.
+- No test on the live servers (`--live`).
+- A phone that loads during the very last strike has no board: it shows a plain banner for those seconds, then the ending.
+- The Second Look in the finale (Owlsight) and the roll-off were only reached with made-up data (`rare.js`), not in a played game.
+- The Chronicle has no single summary image to share (RULES §17 asks for one); the pages are meant to be screenshotted.
 
-## Design plan
-- Files: `UI.registerPhase('finale', {mount, steps, beats})` and `UI.registerPhase('over', {render})`. The toolbox `T = UI.Table` is documented at the top of
-  `41_table.js`, the rules in `RULES.md` §10, §13, §16 (feel script), §17 (Chronicle contents), the state in `VIEW.md`.
-- A toll: omen 3 s (bell swings, rule line) → sealed pouches while choosing → reveal 3 s (pouches shake, burst open, dice columns rise) → roll 6 s
-  (dice fly to the bell and rain down; Eclipses go dark, Full Moons flare) → tweak → strike 5 s (blows smallest first, each a comet into the bell,
-  number falls, crack grows; the last blow waits a beat; the Bell Shard spins to the top striker).
-- The last strike, Last Light or survival, Keeper's Pride, Ambitions and the winner all happen in **one** action, and the phase is `over` at once. So
-  play the strike in its beat, then run the rest inside `over.render` as one show timed from the log's `winner` event (`at` + 600 + 5000 ms), so
-  that a refresh lands in the right act. Allow a personal Skip.
-- Win: silence, the bell shatters in slow motion, the villain burns away, dawn. Survival: three tolls, lanterns go out, one flame stays lit.
-- Reckoning: each player's lantern climbs its own lane to the height of its Glow; add Valour, Shards, Last Light, unspent dice and Keeper's Pride,
-  then flip Ambitions one at a time (lowest Glow first), so overtaking is visible. Ties: show the deciding tie-break or `result.rolloff` (d12s).
-  Dim everyone, drum roll, then the winner with the Cup.
-- Chronicle: screens that each make a good screenshot, from `v.result.chronicle` plus `Net.state.log` (`hex`, `fizzle.forfeit`, `awards`, `strike`).
-
-## Things to know
-- On a refresh during the last strike `T.board` is null (the phase is already `over`): the beat must cope. A beat is cut off after `b.ms`.
-- The engine accepts `rematch` from any seated player; only the current screen limits it to the host.
-- No new engine or `view()` faults found. `UI`, `Net`, `Art` are top-level consts, not on `window`. `h()` drops CSS variables in style objects: use `Art.vars(el, {...})`.
-- For new sounds (deep toll, shatter, fanfare) add entries to `SFX` in `src/50_audio.js`; none were added.
-
-## Test tools (`dev/finale/`)
-`gen.js` plays a whole evening in Node with bots; `scene.js` opens browser pages on any moment of it (`open`, `until`, `film`, and stops `at.commit(n)`,
-`at.tweak(n)`, `at.over()`), so the finale is seconds away instead of minutes. Playwright is expected at the path in `dev/screens/lib.js`.
-
-## Next step
+## Test tools (`dev/finale/`), all local
     cd mistlecroft && export MC_OUT=/tmp/mc-finale && node tools/build.js --out $MC_OUT/dist --art art
-    node dev/finale/refresh_commit.js        # proves the tools work (about 40 s)
-    { cat dev/finale/draft/1_belfry.js dev/finale/draft/2_board_and_choosing.js; echo "  UI.registerPhase('finale', { mount, steps });"; echo '})();'; } > src/43_finale.js
-Rebuild, open `at.commit(1)` with `scene.js`, fix the shaders, write the `.fn*` CSS, then do the beats. Until `beats` exist, the generic ones run.
+    node dev/finale/cap.js --n 4 --villain gloam --seed 7 --from 1 --ending 40     # stills and film strips in $MC_OUT/shots/gloam4
+    node dev/finale/cap.js --n 6 --villain choir --seed 11 --vp 360x640 --dsf 2 --out small6
+    node dev/finale/refresh.js ; node dev/finale/rare.js ; node dev/finale/refresh_commit.js
+`gen.js` plays an evening in Node with bots (`node dev/finale/gen.js` lists outcomes by seed); `scene.js` opens pages on any moment
+of it. Played live from the stopping point the dice differ, so the seed does not fix how the finale ends. Pictures: `dev/shots/23`–`30`.

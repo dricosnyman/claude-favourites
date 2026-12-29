@@ -31,11 +31,11 @@
 
   /* ================================================================== 1. VILLAINS AND WORDS */
   const VIL = {
-    gloam: { glow: '#9a6cff', hot: '#ffb070', come: 'It has come for the brightest flame.', short: 'Most dice thrown: your 2s go dark too', fall: ['The Gloam comes apart', 'Every shadow in the school lets go at once.'], stay: ['The Gloam takes the night', 'It carries the bell off into the dark, humming.'] },
-    choir: { glow: '#9cc6ee', hot: '#ffe9b0', come: 'They have come for every voice.', short: 'The hardest striker cannot cast next toll', fall: ['The Hollow Choir falls silent', 'One by one, the stolen voices come home.'], stay: ['The Hollow Choir sings on', 'Nobody in Mistlecroft will sleep tonight.'] },
-    warden: { glow: '#e0843e', hot: '#ffc266', come: 'It has come to lock the last door.', short: 'Moon dice showing 2, 3 or 4 deal nothing', fall: ['The Rust Warden falls to pieces', 'A thousand keys ring on the stones, and every door swings open.'], stay: ['The Rust Warden locks up', 'Every door in the school clicks shut behind it.'] },
-    moth: { glow: '#e6cc86', hot: '#fff0b4', come: 'She has come to drink the last light.', short: 'Fewest dice thrown: she eats one you saved', fall: ['The Moth Queen turns to dust', 'Moonlight drifts down over the roofs like snow.'], stay: ['The Moth Queen drinks deep', 'She leaves the lamps dry and the windows cold.'] },
-    crown: { glow: '#ff6d2e', hot: '#ffc75e', come: 'It has come to collect what it is owed.', short: 'Every Ash you hold darkens one more face', fall: ['The Ashen Crown goes out', 'Its bargains crumble. Nobody owes it anything.'], stay: ['The Ashen Crown keeps the change', 'It counts its cinders and settles down to wait.'] }
+    gloam: { glow: '#9a6cff', hot: '#ffb070', come: 'It has come for the brightest flame.', short: 'Most dice thrown: 2s go dark too', fall: ['The Gloam comes apart', 'Every shadow in the school lets go at once.'], stay: ['The Gloam takes the night', 'It carries the bell off into the dark, humming.'] },
+    choir: { glow: '#9cc6ee', hot: '#ffe9b0', come: 'They have come for every voice.', short: 'Top striker: no spells next toll', fall: ['The Hollow Choir falls silent', 'One by one, the stolen voices come home.'], stay: ['The Hollow Choir sings on', 'Nobody in Mistlecroft will sleep tonight.'] },
+    warden: { glow: '#e0843e', hot: '#ffc266', come: 'It has come to lock the last door.', short: 'Faces 2, 3 and 4 deal nothing', fall: ['The Rust Warden falls to pieces', 'A thousand keys ring on the stones, and every door swings open.'], stay: ['The Rust Warden locks up', 'Every door in the school clicks shut behind it.'] },
+    moth: { glow: '#e6cc86', hot: '#fff0b4', come: 'She has come to drink the last light.', short: 'Fewest thrown: lose a saved die', fall: ['The Moth Queen turns to dust', 'Moonlight drifts down over the roofs like snow.'], stay: ['The Moth Queen drinks deep', 'She leaves the lamps dry and the windows cold.'] },
+    crown: { glow: '#ff6d2e', hot: '#ffc75e', come: 'It has come to collect what it is owed.', short: 'Each Ash darkens one more face', fall: ['The Ashen Crown goes out', 'Its bargains crumble. Nobody owes it anything.'], stay: ['The Ashen Crown keeps the change', 'It counts its cinders and settles down to wait.'] }
   };
   const TOLL = ['', 'The First Toll', 'The Second Toll', 'The Third Toll', 'The Fourth Toll'];
   const vil = v => v.term.villain, VL = v => C.villains[vil(v)] || {}, VI = v => VIL[vil(v)] || VIL.gloam;
@@ -149,7 +149,7 @@
   function mount(TT, v) {
     const n = v.players.length, id = vil(v), bell = makeBell(id), S = {}, f0 = v.fin;
     const rule = tapOn(h('button.fn-rule', { 'aria-label': (VL(v).finale || 'The rule') + ': ' + (VL(v).finaleText || '') }, sigil(id, 26), h('span', null, h('b', null, VL(v).finale || ''), h('i', null, VI(v).short)), h('u', { html: Art.icon('help', 16) })), ruleSheet);
-    const pips = h('div.fn-pips', { 'aria-hidden': 'true' }), sky = h('div.fn-sky', null, bell.el), seats = h('div.fn-seats'), el = vars(h('div.fn', { 'data-n': n, 'data-v': id }, h('div.fn-top', null, rule, pips), sky, seats), { '--n': n, '--vg': VI(v).glow, '--vh': VI(v).hot });
+    const fl = [30, 70, 50].map(x => h('i.fn-fl', { style: { left: x + '%' } })), pips = h('div.fn-pips', { 'aria-hidden': 'true' }), hp2 = h('b.fn-hp2', { 'aria-hidden': 'true' }), sky = h('div.fn-sky', null, bell.el, fl), seats = h('div.fn-seats'), el = vars(h('div.fn', { 'data-n': n, 'data-v': id }, h('div.fn-top', null, rule, hp2, pips), sky, seats), { '--n': n, '--vg': VI(v).glow, '--vh': VI(v).hot });
     for (const p of T.order()) {
       const s = S[p.id] = { faces: null, lk: null };
       s.dmg = h('b.fn-dmg'); s.dice = h('div.fn-dice'); s.pouch = h('div.fn-pouch', { html: pouchSVG }); s.seal = h('span.fn-seal'); s.pouch.appendChild(s.seal); s.tag = h('span.fn-tag');
@@ -160,13 +160,13 @@
     let sig = '', size = 30;
     const wrap = (f, p, cls) => { const d = T.die(f, { size, type: 'd12', yaw: .12 }), w = h('span.fn-d' + (cls ? '.' + cls : ''), { 'data-f': f }, d); w.die = d; return w; };
     const B = {
-      el, seats: S, hidesRivals: true, bell, popY: '30%',
+      el, seats: S, hidesRivals: true, bell, popY: '30%', fl,
       /** the Heart: number and cracks */
-      heart(x, max, ms) { bell.hp(x, ms); bell.set(1 - clamp(x / Math.max(1, max), 0, 1)); },
+      heart(x, max, ms) { bell.hp(x, ms); bell.set(1 - clamp(x / Math.max(1, max), 0, 1)); hp2.textContent = 'Heart ' + Math.max(0, Math.round(x)); },
       pips(f) { pips.replaceChildren(...Array.from({ length: f.tolls }, (_, i) => h('i' + (i + 1 < f.toll || f.over ? '.did' : i + 1 === f.toll ? '.now' : '')))); },
       /** the size of die at which `max` dice fit a seat's column */
       fit(max) {
-        const cw = Math.max(40, (seats.clientWidth || 340) / n - (n > 4 ? 6 : 12)), ha = clamp((innerHeight || 640) * (innerHeight < 501 ? .26 : .125), 58, 124); size = 14;
+        const cw = Math.max(40, (seats.clientWidth || 340) / n - (n > 4 ? 6 : 12)), ha = clamp((innerHeight || 640) * (innerHeight < 501 ? .16 : innerHeight < 700 ? .085 : .125), 46, 124); size = 14;
         for (let z = n < 3 ? 40 : 34; z >= 14; z -= 2) { const per = Math.max(1, Math.floor((cw + 2) / (z + 2))); if (Math.ceil(max / per) * (z + 2) <= ha) { size = z; break; } }
         vars(el, { '--ds': size + 'px', '--dh': Math.round(ha) + 'px' }); return size;
       },
@@ -220,9 +220,10 @@
   function pick(c, v, S, onChange) {
     const N = c.resolve, last = v.fin.toll >= v.fin.tolls, big = h('b'), rest = h('span'), row = h('div.fp-row', { role: 'group', 'aria-label': 'Your Moon dice' }), D = [], guess = h('p.fp-g');
     const dec = h('button.fp-b.fn-dec', { 'aria-label': 'One die fewer', html: Art.icon('minus', 22) }), inc = h('button.fp-b.fn-inc', { 'aria-label': 'One die more', html: Art.icon('plus', 22) });
-    const el = h('div.fp', { 'data-m': N > 6 ? 'two' : 'one' }, h('div.fp-h', null, dec, h('div.fp-t', null, big, rest), inc), row, guess);
-    const land = innerHeight < 501, per = N > 6 ? Math.ceil(N / 2) : Math.max(N, 1), sz = clamp(Math.floor((Math.min(innerWidth, 560) * (land ? .55 : 1) - 56) / per) - 8, 30, land ? 38 : N > 6 ? 44 : 52);
-    vars(row, { '--ps': sz + 'px', '--pn': per });
+    const el = h('div.fp', null, h('div.fp-t', null, big, rest), h('div.fp-h', null, dec, row, inc), guess);
+    /* the dice lie in a fan: side by side when there is room, overlapping when there are many */
+    const land = innerHeight < 501, sz = land ? 38 : innerHeight < 700 ? 42 : 50, room = Math.max(120, ((T.stage && T.stage.clientWidth) || Math.min(innerWidth, 560)) - 24 - 22 - 88 - 20), step = N > 1 ? Math.min(sz + 8, (room - sz) / (N - 1)) : 0;
+    vars(row, { '--ps': sz + 'px', '--po': (step - sz).toFixed(1) + 'px' });
     const paint = () => {
       const n = S.dice, r = N - n; big.textContent = N === 0 ? 'No dice left' : n ? 'Hurl ' + n : 'Hold back';
       rest.textContent = N === 0 ? '' : r ? (last ? 'keep ' + r : 'save ' + r + ' for later') : 'everything you have';
@@ -251,10 +252,11 @@
     tweak(TT, c, v, B) {
       const r = v.fin.rd && v.fin.rd.rolls[v.me], hunted = (v.fin.rd && v.fin.rd.hunted) || [], D = [];
       const row = h('div.ft-row'), el = h('div.ft'), note = h('p.fp-g'); el.append(row, note);
-      (c.dice || []).forEach((d, i) => { const die = T.die(d.v, { size: c.dice.length > 5 ? 44 : c.dice.length > 3 ? 54 : 66, type: 'd12', yaw: i % 2 ? -.14 : .14 }), kk = kindOf(v, d.v, true, ecl(v, v.me, hunted)), b = h('button.ft-d' + (kk ? '.' + kk : ''), { 'data-pick': d.ref, 'aria-label': 'Reroll the ' + d.v }, die); row.appendChild(b); D.push({ ref: d.ref, el: die, hit: b }); });
-      const x = T.tweakCtl(c, { dice: D, title: c.sparks ? 'Tap a die to roll it again for a Spark' : 'Any last-moment magic?' });
-      if (!r) { T.say((c.casts || []).length ? 'You held back. Any last-moment magic?' : 'You held back. Watching the others…'); note.textContent = ''; }
-      else { const w = worth(v, v.me, r, ecl(v, v.me, hunted)); note.textContent = w.dark ? 'An Eclipse halves your throw: it stands at ' + w.n + '.' : 'Your throw stands at ' + w.n + '.'; }
+      const n = (c.dice || []).length, tight = innerHeight < 700, sz = tight ? (n > 5 ? 38 : n > 3 ? 46 : 52) : n > 5 ? 44 : n > 3 ? 54 : 66;
+      (c.dice || []).forEach((d, i) => { const die = T.die(d.v, { size: sz, type: 'd12', yaw: i % 2 ? -.14 : .14 }), kk = kindOf(v, d.v, true, ecl(v, v.me, hunted)), b = h('button.ft-d' + (kk ? '.' + kk : ''), { 'data-pick': d.ref, 'aria-label': 'Reroll the ' + d.v }, die); row.appendChild(b); D.push({ ref: d.ref, el: die, hit: b }); });
+      const x = T.tweakCtl(c, { dice: D }), magic = (c.casts || []).length > 0; T.say(null);
+      if (!r) note.textContent = magic ? 'You held back. Any last-moment magic?' : 'You held back. Watching the others…';
+      else { const w = worth(v, v.me, r, ecl(v, v.me, hunted)); note.textContent = (w.dark ? 'An Eclipse halves your throw: it stands at ' + w.n + '.' : 'Your throw stands at ' + w.n + '.') + (c.sparks ? ' Tap a die to roll it again for a Spark.' : magic ? ' Any last-moment magic?' : ''); }
       if (x.el) el.appendChild(x.el); x.el = D.length || x.el ? el : null; return x;
     }
   };
@@ -323,7 +325,7 @@
       for (let i = 0; i < blows.length; i++) {
         const x = blows[i], big = x.dmg / top, lastOne = i === blows.length - 1; if (lastOne && blows.length > 1 && gap > 200) await b.sleep(300);
         const to = B.bell.point(), from = at(S[x.p].dmg); S[x.p].el.classList.add('struck'); if (!quick) await comet(S[x.p].dmg, to, color(x.p).l, big); if (!live()) return;
-        heart -= x.dmg; B.heart(Math.max(0, heart), max, 320); B.bell.hit(big, from.x < to.x ? 1 : -1); T.float(B.bell.el, '−' + x.dmg, 'gold');
+        heart -= x.dmg; B.heart(Math.max(0, heart), max, 320); B.bell.hit(big, from.x < to.x ? 1 : -1); T.float(B.fl[i % 3], '−' + x.dmg, 'gold');
         snd('hit', { vol: .45 + .45 * big, pitch: .8 + i * .1 }); buzz(lastOne ? H.thud : 10); Art.fx.burst(to.x, to.y, { color: V.hot, radius: 40 + 80 * big, count: Math.round(6 + 14 * big) });
         if (gap > 20) await b.sleep(gap);
       }
@@ -447,7 +449,9 @@
       cues.forEach((c, i) => { const nx = cues[i + 1]; if (nx && t >= nx.at) run(c); else if (t >= c.at) { quiet = t - c.at > 500; run(c); quiet = false; } else { quiet = false; timers.push(setTimeout(() => run(c), c.at - t)); } });
     };
     tapOn(skip, () => { quiet = false; rest(); });
-    hud(); T.showRivals(false); stage.appendChild(fall); requestAnimationFrame(() => { if (alive()) seek(); });
+    let ro = null; const fitH = () => { if (alive()) el.style.height = Math.max(280, T.stage.clientHeight - 18) + 'px'; else if (ro && !el.isConnected && rested) ro.disconnect(); };
+    if (window.ResizeObserver) { ro = new ResizeObserver(fitH); ro.observe(T.stage); } else window.addEventListener('resize', fitH);
+    hud(); T.showRivals(false); stage.appendChild(fall); requestAnimationFrame(() => { if (alive()) { fitH(); seek(); } });
     return el;
 
     /* ================================================================== 8. THE CHRONICLE: pages that each make a good screenshot */

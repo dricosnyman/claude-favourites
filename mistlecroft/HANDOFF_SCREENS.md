@@ -1,4 +1,12 @@
-# Handoff: SCREENS (paused to save usage)
+# Handoff: SCREENS (the frame, arrival, Corridor, results)
+
+**Corrected 30 December.** This note was written before the files were committed and was out of date in four places:
+- Everything is committed. `src/41_table.js` is edited directly. The scratch folder, `parts/` and `build.sh` no longer exist as
+  sources: ignore `dev/screens/parts/` and never run `dev/screens/build.sh`.
+- The finale and the ending now have their own screens (`src/43_finale.*`, see `HANDOFF_FINALE.md`).
+- Both "known bugs" below are closed: the lost selection was the test reading too early, and the brightest tag was moved.
+- The scripts in `dev/screens/` still point at the old scratch folder; `dev/challenges/` and `dev/finale/` hold working tools.
+The rest is kept as written, for the registry notes and the list of what was never re-tested.
 
 Scratch = /tmp/claude-0/s/935337507796/scratchpad/screens (can be cleared; the repo copy is complete).
 My files: src/41_table.js (new), src/shell.html, src/30_art.js, src/40_screens.js, src/50_audio.js. Nothing committed.
@@ -31,7 +39,7 @@ If Scratch is gone, edit src/41_table.js and the TABLE:BEGIN/END block in shell.
 - Beat: async (T,b,board), b = { t, at, ms, events, main, ch, find, all, wait(ms), sleep(ms), hurry() }.
   Use b.ch, not T.v.ch. Anything left out falls back to the generic version.
 
-## Known bugs
+## Known bugs (both closed, see the top)
 - OPEN, cause unknown: the final refresh sweep logged once "commit: selection LOST {"dice":2} -> {}" on the finale's dice
   step (kept in the sweep before). It may be the test reading too early. Scratch/commit.js checks it; stopped before a result.
 - "Now the brightest" briefly covers the winner's name on the results screen.

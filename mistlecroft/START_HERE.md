@@ -35,7 +35,7 @@ This note is for a Claude session that takes over with only this repository. Rea
 - **Vercel** project `mistlecroft` (`prj_MtSwo0wusmilzcd0UlVqrbQPCnWM`, team `team_tn45WJ0FpcwL8ifGNIy7hRt8`). Pushing does NOT publish. To publish, create a production deployment with the Vercel tools: `gitSource` = github, org `dricosnyman`, repo `claude-favourites`, this branch, `project: mistlecroft`, `target: production`. Settings are in `vercel.json`. Then open the site and check it.
 - A cloud session needs these hosts allowed: `dczcuklexllvrnoniecw.supabase.co`, `mistlecroft.vercel.app`.
 
-## Resume here (kept current; last updated 29 December 2026, 15:58 UTC)
+## Resume here (kept current; last updated 29 December 2026, 15:45 UTC)
 The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests and the build pass before every push.
 **The live site is behind this branch** (it shows `9f31f94`). The owner publishes; a session does not.
 
@@ -46,19 +46,12 @@ The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests a
 - Balance: `BALANCE.md` rewritten from 93,400 games. The villain's health is settled: the owner keeps 6.5 (BALANCE.md §4).
 - Test tools: `dev/finale/` (finale), `dev/challenges/` (one challenge), `dev/qa/whole.js` (a whole evening, local or `--live`).
 
-**Half done, and where**
-- Challenge screens still being built by helpers: `spire`, `pantry`, `beast`, `rune`, `tug`.
-  Each lives in two new files, `src/42x_<id>.js` and `src/42x_<id>.css`, on a helper's own local branch
-  (`worktree-agent-…`, see `git worktree list`). **Those branches are not pushed.** If the machine was replaced, they are gone:
-  a challenge is finished only if its two files are on this branch. Any that is missing still plays on the plain shared screen.
-- **Unfinished safety copies** of those helpers' files, as they stood at 13:10 UTC (all seven, after a usage-limit pause), are in `dev/challenges/wip/` (not built, may not
-  run). Each copy is deleted when its real screen is merged; start from the copy rather than from nothing.
-- To build a missing one: give a helper `dev/challenges/BRIEF.md` and the challenge id, in its own worktree started from this
-  branch's tip; look at its pictures; then copy its two files in, run `node tools/test.js`, build, play it once with
-  `node dev/challenges/cap.js --ch <id> --n 4`, commit and push. At most two or three helpers at a time.
+**Half done**
+- Nothing. All eleven challenges have their own screen on this branch; the helpers' branches and the safety copies are no longer needed.
+- To rebuild or replace a challenge screen later: `dev/challenges/BRIEF.md` is the brief a helper needs.
 
 **Next steps, in order**
-1. Finish and merge the seven screens above.
+1. Done: all eleven challenge screens are merged.
 2. Final QA by a fresh, critical reviewer, local first: whole evenings at 2, 4 and 6 players (`dev/qa/whole.js`, with `--refresh`
    and `--drop`), 360×640, landscape, reduced motion; every new screen's texts against the engine; fix what it finds.
 3. The live tests, which the owner approved on 29 December (a small number of temporary rooms; delete nothing, change no

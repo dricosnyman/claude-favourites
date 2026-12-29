@@ -93,3 +93,9 @@ The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests a
 2. Balance and `BALANCE.md`: done. The owner decided to keep the villain's health at 6.5.
 3. Final QA by a fresh, critical reviewer: done in local mode and against the real database (see "Resume here"). Not done: real phones, and the published site.
 4. Publish, check the live site, and give the client the link with a one-minute guide for the family.
+
+## Practice mode (added 29 December 2026)
+"Practise against bots" at the gatehouse opens `?practice=1`: one person against one to three bots on their own phone, with coach tips and no timers. Nothing goes to the server.
+- `src/44_practice.js/.css`: setup screen and tips. Check the tip texts against `RULES.md` whenever a rule changes.
+- `src/20_net.js`: `PRACTICE`, `isBot`, `botTurn`, `seatBots` (local backend, no timeouts, bots play as themselves through `Engine.bot`). `src/40_screens.js`: the button, routing and settings line. `src/41_table.js`: no fuse in practice.
+- Test: `node dev/qa/practice.js --n 3` (a whole game by touch, with a refresh and 20 s offline) and `--wait 45` (nobody moves on while the player thinks).

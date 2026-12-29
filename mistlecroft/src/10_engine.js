@@ -112,7 +112,7 @@
       glimmerward: { name: 'Glimmerward', rarity: 'common', timing: 'P', fx: 'glimmer', base: { spark: 1 }, gold: { spark: 1, rebound: true }, text: 'Hexes aimed at you this challenge fail; gain 1 Spark per failed hex.', goldText: 'Each failed hex also rebounds onto its caster.' },
       sparkwell: { name: 'Sparkwell', rarity: 'common', timing: 'C', fx: 'sparks', base: { n: 1 }, gold: { n: 2 }, text: 'Gain 1 Spark.', goldText: 'Gain 2 Sparks.' },
       greenthumb: { name: 'Greenthumb', rarity: 'common', timing: 'C', fx: 'ings', base: { n: 0, rand: 1 }, gold: { n: 1, rand: 1 }, text: 'Gain 1 random ingredient.', goldText: 'Gain 1 ingredient of your choice and 1 random.' },
-      hearthbond: { name: 'Hearthbond', rarity: 'common', timing: 'C', fx: 'bond', base: { bond: 2 }, gold: { bond: 3 }, text: '+2 Bond.', goldText: '+3 Bond.' },
+      hearthbond: { name: 'Hearthbond', rarity: 'common', timing: 'C', fx: 'bond', base: { bond: 1 }, gold: { bond: 2 }, text: '+1 Bond.', goldText: '+2 Bond.' },
       lowlight: { name: 'Lowlight', rarity: 'common', timing: 'P', fx: 'lowlight', base: { glow: 3, sparks: 0 }, gold: { glow: 4, sparks: 1 }, text: 'If you place in the bottom half, gain 3 Glow.', goldText: '4 Glow and 1 Spark.' },
       steadfast: { name: 'Steadfast', rarity: 'common', timing: 'Q', fx: 'steadfast', base: { faces: [1], to: 4 }, gold: { faces: [1, 2], to: 5 }, text: 'In one roll your 1s count as 4 (Dive 1s too; in the finale Eclipses count 4 and do not halve).', goldText: '1s and 2s count as 5.' },
       dawnflare: { name: 'Dawnflare', rarity: 'common', timing: 'C', fx: 'dawn', base: { dusk: 1, sparks: 1 }, gold: { dusk: 2, sparks: 1 }, text: 'Dusk −1 and gain 1 Spark.', goldText: 'Dusk −2 and gain 1 Spark.' },
@@ -141,7 +141,7 @@
       quillsquid: { name: 'Quillsquid', fav: 'frostfern', text: 'A pocket squid that writes in glowing ink.', young: 'At each Workshop\'s start, see one rival\'s spellbook.', grown: 'PREPARED, once per challenge: a free Kindlewink (base side).', mighty: 'You may cast 1 extra spell per challenge. Finale: each of your QUICK spells may be cast twice.' }
     },
     villains: {
-      gloam: { name: 'The Gloam', color: '#3b2f6b', sigil: 'eye', instrument: 'bowed glass', text: 'A living dusk that seeped out of the Old Bell Tower and hunts the brightest flame.', evening: 'Darkened Door', eveningText: 'Each Corridor, one random non-Library door is Darkened: its visitors each take the full lone reward, a lone visitor takes it twice, and Dusk +1 per visitor.', finale: 'The Hunt', finaleText: 'Each toll, whoever commits the most dice is Hunted: their Eclipses are 1 and 2.' },
+      gloam: { name: 'The Gloam', color: '#3b2f6b', sigil: 'eye', instrument: 'bowed glass', text: 'A living dusk that seeped out of the Old Bell Tower and hunts the brightest flame.', evening: 'Darkened Door', eveningText: 'Each Corridor, one random non-Library door is Darkened: its visitors each take the full lone reward, a lone visitor takes it twice, and if anyone comes, Dusk +1.', finale: 'The Hunt', finaleText: 'Each toll, whoever commits the most dice is Hunted: their Eclipses are 1 and 2.' },
       choir: { name: 'The Hollow Choir', color: '#6b7380', sigil: 'mouth', instrument: 'wordless voices', text: 'Grey ghosts in choir robes who sing the voices out of the living.', evening: 'Stolen Voices', eveningText: 'After each challenge, the last-placed player Shushes one rival until the end of the next challenge.', finale: 'Requiem', finaleText: 'In tolls 2 and 3, whoever dealt the most damage in the previous toll cannot cast spells.' },
       warden: { name: 'The Rust Warden', color: '#8a5a32', sigil: 'key', instrument: 'clock ticks and chains', text: 'An empty suit of armour that walks the bridges with a ring of a thousand keys.', evening: 'Lockdown', eveningText: 'One fewer extra door each Corridor; everyone has 3 Passage uses; 3 or more at one door: Dusk +1.', finale: 'Iron Plate', finaleText: 'Moon dice showing 2–4 deal 0. The Heart is a little smaller.' },
       moth: { name: 'The Moth Queen', color: '#9c8a5a', sigil: 'moth', instrument: 'rustling strings', text: 'A moth the size of a chapel, made of dust and moonlight, who drinks bottled magic.', evening: 'Hunger', eveningText: 'At the end of each Workshop, everyone holding 2 or more potions loses one of their choice; Dusk +1 per potion eaten.', finale: 'Swarm', finaleText: 'At each toll\'s reveal, whoever committed the fewest dice loses 1 unspent Resolve die.' },
@@ -290,7 +290,7 @@
   }
 
   /* ------------------------------------------------------------------ lobby */
-  function defaultOptions() { return { length: 'standard', pace: 'normal', forfeits: false }; }
+  function defaultOptions() { return { length: 'long', pace: 'normal', forfeits: false }; }
   function lobby(room) {
     room = room || {};
     return { v: 1, phase: 'lobby', room: { code: room.code || null, seed: Number(room.seed) || 0, id: room.room || room.id || null }, seq: 0, at: 0, players: [], host: null, options: defaultOptions(), taps: {}, step: null, stepN: 0, g: null, log: [], lastError: null, games: 0, paused: null, winner: null };
@@ -437,7 +437,7 @@
     };
     S.g = g; g.now = S.at; g.seq = S.seq;
     const k = kOf(g);
-    g.nch = opts.challenges || k.LENGTH[opts.length] || 5;
+    g.nch = opts.challenges || k.LENGTH[opts.length] || k.LENGTH.long;
     g.villain = opts.villain || RS.pick(Object.keys(CONTENT.villains).filter(v => !(N === 2 && v === 'choir')));
     g.creature = opts.creature || RS.pick(Object.keys(CONTENT.creatures));
     g.modifier = opts.modifier === 'none' ? null : (opts.modifier || RS.pick(Object.keys(CONTENT.modifiers)));
@@ -445,7 +445,7 @@
     g.nch = g.timetable.length;
     g.dusk = k.DUSK_START;
     g.deck = RS.shuffle(buildDeck(k));
-    const houses = Object.keys(CONTENT.houses), ambs = Object.keys(CONTENT.ambitions);
+    const houses = Object.keys(CONTENT.houses), ambs = Object.keys(CONTENT.ambitions).filter(a => !(a === 'shadow' && g.villain === 'gloam'));   // the Darkened Door draws a crowd
     for (const pid of pids) {
       const P = newPlayer(k);
       if (g.villain === 'warden') P.passes = k.WARDEN_PASSAGES;
@@ -2189,7 +2189,7 @@
       if (d === 'crown') {
         for (const p of V) { grantLone(S, g, p, st.sub[p].crown, false, R, 'crown'); g.P[p].ash += k.CROWN_ASH; changeDusk(S, g, k.CROWN_DUSK, null, 'crown'); ev(S, 'crown-bargain', { p, door: st.sub[p].crown, ash: g.P[p].ash }); }
       } else if (d === cor.dark) {
-        V.forEach((p, i) => { grantLone(S, g, p, d, i === 0, R, 'dark'); if (V.length === 1) grantLone(S, g, p, d, false, R, 'dark'); changeDusk(S, g, k.GLOAM_DUSK, null, 'darkened'); });
+        V.forEach((p, i) => { grantLone(S, g, p, d, i === 0, R, 'dark'); if (V.length === 1) grantLone(S, g, p, d, false, R, 'dark'); }); changeDusk(S, g, k.GLOAM_DUSK, null, 'darkened');   // once per Corridor, however many came (v2.1)
       } else if (V.length === 1) grantLone(S, g, V[0], d, true, R);
       else grantShared(S, g, d, V, R);
     }

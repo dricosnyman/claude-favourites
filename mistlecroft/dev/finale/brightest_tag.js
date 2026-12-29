@@ -1,0 +1,6 @@
+const X = require('./scene.js');
+(async () => {
+  for (const seed of [21, 12, 13, 14, 15, 16]) { const o = { code: 'ZZZZ', n: 4, seed, start: { pace: 'normal' } }; let last = 0, br = null, br2 = null; X.gen({ ...o, stop: S => { if (!S.g) return false; if (S.log.some(e => e.t === 'awards')) { br2 = X.E.view(S, S.players[0].id).term.brightest; return true; } last = S.seq; br = X.E.view(S, S.players[0].id).term.brightest; return false; } }); if (br2.join() === br.join() || br.includes(br2[0])) { console.log(seed, 'same', br, br2); continue; }
+    const g = X.gen({ ...o, stop: S => S.seq >= last }); const G = await X.open({ G: g, pages: 'all', delay: [100, 300], ago: 0, dsf: 1.5 }), p = G.pages[0]; await X.until(p, () => !!document.querySelector('.rs-b'), 40000); await X.film(G.ctx, p, 1600, 400, "bright", { cols: 4, h: 800 });
+    await p.evaluate(() => __D.on = false); await X.until(p, () => UI.Table.ctl && !UI.Table.playing, 40000); await p.evaluate(() => { const e = [...document.querySelectorAll('.tb .dock *')].find(x => x.className && /lan|me/.test(String(x.className.baseVal || x.className))); (e || document.body).click(); }); await X.sleep(700); await p.screenshot({ path: X.S + '/shots/me.png' }); console.log('ok', seed, G.errors); await G.close(); break; }
+})().catch(e => { console.error(e); process.exit(1); });

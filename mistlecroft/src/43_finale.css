@@ -1,0 +1,2 @@
+/* ================================================================== small shared fix: the brightest tag on the results rows (41_table.js) */
+.rs-b{position:absolute;right:14px;top:-11px;z-index:2;padding:4px 11px;border-radius:99px;font:700 13px/1 var(--f-body);color:#ecd9ff;background:linear-gradient(180deg,#4b2a74,#2a1548);box-shadow:0 0 0 1px rgba(200,150,255,.55),0 4px 14px rgba(90,30,150,.6);pointer-events:none;white-space:nowrap}

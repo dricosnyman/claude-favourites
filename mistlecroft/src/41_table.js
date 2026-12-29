@@ -411,7 +411,7 @@
   function meSheet() {
     const v = T.v, y = v.you; if (!y) return; const a = y.ambition, hs = y.house && C.houses[y.house];
     UI.sheet(h('div.sh', null, h('div.row.center', { style: { gap: '16px' } }, Art.lantern({ color: P(v.me).color, value: shown.glow[v.me], max: 45, size: 74 }), h('div', null, h('div.t-h2', null, P(v.me).name), h('div.t-body', null, plural(shown.glow[v.me], 'Glow', 'Glow') + (shown.bright.includes(v.me) ? ', the brightest' : '')))),
-      a ? h('div.amb', null, h('span.lbl', null, 'My Ambition, secret'), h('b', null, nameOf('ambition', a.id)), h('span', null, C.ambitions[a.id].text), h('div.ambp', null, Array.from({ length: Math.min(12, a.need) }, (_, i) => h('i' + (i < (a.need > 12 ? Math.floor(a.have / a.need * 12) : a.have) ? '.on' : ''))), h('em', null, a.failed ? 'out of reach' : Math.min(a.have, a.need) + ' of ' + a.need))) : null,
+      a ? h('div.amb', null, h('span.lbl', null, 'My Ambition, secret'), h('b', null, nameOf('ambition', a.id)), h('span', null, a.text || C.ambitions[a.id].text), h('div.ambp', null, Array.from({ length: Math.min(12, a.need) }, (_, i) => h('i' + (i < (a.need > 12 ? Math.floor(a.have / a.need * 12) : a.have) ? '.on' : ''))), h('em', null, a.failed ? 'out of reach' : Math.min(a.have, a.need) + ' of ' + a.need))) : null,
       hs ? h('div.fact', null, h('span.hs', null, houseEl(y.house, 40)), h('div', null, h('b', null, hs.powerName + (y.crest > 0 ? '' : ', used')), h('span', null, HOUSE_SHORT[y.house] || hs.text))) : null,
       Object.keys(y.by).some(x => y.by[x]) ? h('div.srcs', null, Object.keys(y.by).filter(x => y.by[x]).map(x => h('div', null, h('span', null, SRC[x] || x), h('b', null, signed(y.by[x]))))) : h('p.t-body.center', null, 'Glow wins the Cup. Challenges, doors and dares all pay in Glow.'),
       h('div.row.center', null, h('button.btn.small.glass', { onclick: () => UI.settings() }, 'Settings'))));
@@ -780,7 +780,7 @@ const pop = h('div.whp', { role: 'dialog', 'aria-label': 'Whispers' }, C.whisper
   }
 
   /* ================================================================== THE STEP SYSTEM */
-  const draftKey = v => 'mc.draft.' + v.room + '.' + (v.games || 0) + '.' + v.step.id;
+  const draftKey = v => 'mc.draft.' + ((v.room && (v.room.code || v.room.id)) || v.room) + '.' + (v.games || 0) + '.' + v.step.id;
   const saveSel = () => { try { sessionStorage.setItem(draftKey(T.v), JSON.stringify(T.sel)); } catch (e) {} };
   /** remember the half-made selection (T.changed does it too) */
   T.keep = () => { if (T.v && T.v.step) saveSel(); };
@@ -1042,7 +1042,7 @@ const pop = h('div.whp', { role: 'dialog', 'aria-label': 'Whispers' }, C.whisper
     const old = Object.assign({}, shown.glow), step = Math.min(620, 1900 / rows.length); snd('drumroll', { vol: .3 }); await b.wait(250);
     for (let i = 0; i < rows.length; i++) { const r = rows[i], row = R[r.p], first = r.pos === 1; if (first && i && rows[i - 1].pos !== 1) await b.sleep(420); row.classList.remove('hid'); anim(row, first ? [{ transform: 'scale(.8) translateY(20px)', opacity: 0 }, { transform: 'scale(1.05)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }] : [{ transform: 'translateX(-40px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: first ? 620 : 420 }); snd(first ? 'success' : 'land', { vol: first ? .9 : .4, pitch: 1 + i * .08 }); if (first) { const p = Art.fx.center(row); Art.fx.burst(p.x, p.y, { color: '#ffd27a', count: 26, radius: 150 }); if (isMe(r.p)) buzz(H.surge); } else if (isMe(r.p)) buzz(12);
       if (row.total) T.flyGlow(row.g, r.p, row.total, { }); await b.sleep(step); }
-    b.hurry(); void old; void top; await b.sleep(400); const br = v.term.brightest, was = shown.bright; if (br.join() !== was.join()) { const c = br[0]; if (c && !was.includes(c) && R[c]) { T.float(R[c], isMe(c) ? 'It sees you now' : 'Now the brightest', 'gloam'); snd('whisper'); } } await b.wait(b.ms + 1500);
+    b.hurry(); void old; void top; await b.sleep(400); const br = v.term.brightest, was = shown.bright; if (br.join() !== was.join()) { const c = br[0]; if (c && !was.includes(c) && R[c]) { const tag = h('span.rs-b', null, isMe(c) ? 'It sees you now' : 'Now the brightest'); R[c].appendChild(tag); anim(tag, [{ opacity: 0, transform: 'translateY(8px) scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,1.5,.4,1)' }); snd('whisper'); } } await b.wait(b.ms + 1500);
   } } };
 
   /* ================================================================== THE ARRIVAL */

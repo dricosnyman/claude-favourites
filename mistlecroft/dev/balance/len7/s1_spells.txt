@@ -1,0 +1,19 @@
+## --games 2000 --length long --mix expert --seed 9
+Completed 2000, stuck/crashed 0, bot actions refused 0, invariant violations 0. 13 games/s.
+ H10  3.4% / 41.9% / 44.8% / 7.2% 
+ H12  44.5%; 31.3% 
+## --games 2000 --length long --mix expert --seed 9 --set spells.thunderclap.base.n=2 --set spells.thunderclap.gold.n=3 --set spells.starfall.rarity="rare"
+Completed 2000, stuck/crashed 0, bot actions refused 0, invariant violations 0. 29 games/s.
+ H10  2.9% / 40.0% / 44.6% / 9.1% 
+ H12  43.8%; 28.5% 
+## --games 2000 --length long --mix expert --seed 9 --set spells.thunderclap.base.n=2 --set spells.thunderclap.gold.n=3 --set spells.brightspur.base.n=3 --set spells.brightspur.gold.n=5
+Completed 2000, stuck/crashed 0, bot actions refused 0, invariant violations 0. 30 games/s.
+ H10  4.2% / 40.6% / 44.9% / 7.3% 
+ H12  45.8%; 32.2% 
+DONE
+run 1
+starfall 35.2% · hearthbond 33.2% · greenthumb 31.0% · lowlight 28.9% · starlure 28.0% · moonlatch 26.3% · dawnflare 24.3% · glimmerward 24.0% · brightspur 23.0% · steadfast 22.8% · kindlewink 22.5% · sparkwell 22.3% · shroud 21.6% · tanglevine 21.4% · flitterbang 20.2% · thunderclap 19.8%
+run 2
+hearthbond 33.4% · starfall 33.3% · greenthumb 30.5% · starlure 30.0% · lowlight 29.6% · moonlatch 28.2% · shroud 25.6% · dawnflare 24.3% · steadfast 23.6% · glimmerward 23.3% · sparkwell 22.7% · brightspur 22.6% · kindlewink 22.3% · tanglevine 20.5% · flitterbang 20.2% · thunderclap 18.8%
+run 3
+starfall 34.0% · hearthbond 32.5% · greenthumb 31.2% · lowlight 29.8% · starlure 27.2% · glimmerward 26.4% · moonlatch 25.3% · kindlewink 24.3% · dawnflare 23.0% · brightspur 23.0% · steadfast 23.0% · sparkwell 22.7% · shroud 22.1% · tanglevine 21.4% · flitterbang 20.8% · thunderclap 19.0%

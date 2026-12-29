@@ -2,16 +2,20 @@
 
 **Version 2.1.** Version 2.0 (revised after CRITIQUE.md, under the lead's binding decisions) with numbers tuned by simulation. This is the source of truth for the engine, the UI and the simulations.
 
-## Changelog v2.0 → v2.1 (numbers only; no rule changed)
+## Changelog v2.0 → v2.1 (numbers, plus two small rule changes)
 Evidence for every line is in BALANCE.md. Where the older v2.0 list below names a different number, this list wins.
-- **Finale**: `HEART_PER_DIE` 5 → 6 (Rust Warden 4.5 → 5.5, Long Night 5.5 → 6.5), because the Heart fell in the first toll in a quarter of games.
+- **Rule change, the Gloam**: a Darkened Door raises Dusk by 1 per Corridor in which anyone opens it, not by 1 per visitor.
+- **Rule change, Shadow-walker** is not dealt under the Gloam, whose Darkened Door draws a crowd.
+- **Length**: a game is 7 challenges by default. The lobby calls the lengths Quick (3), Medium (5) and Full (7).
+- **Finale**: `HEART_PER_DIE` 5 → 6.5, plus a small step per villain (`VILLAIN_HEART`): Hollow Choir +0.5, Gloam 0, Rust Warden −0.5, Ashen Crown −0.5, Moth Queen −1; the Long Night adds +0.5. The Heart fell in the first toll in a quarter of games, and some villains were much harder to beat than others.
+- **Hearthbond**: +2 / +3 Bond → +1 / +2, because its owners won 37% of four-Expert games (a fair share is 25%).
 - **Dusk**: `DUSK_PER_CHALLENGE` 1 → 2, because most villains reached the finale with almost no Dusk.
 - **The Warding**: Craven −3 → −1, which turns "everyone gives the same" into a real decision. `WARD_BASE` is now set per player count: +4 / +3 / +2 / +0 / −2 for N = 2 / 3 / 4 / 5 / 6 (was +2 for all).
 - **Sulking Beast**: a Sniff finds 1 clue on 1–4 (was 1–3), 2 clues on 5, and 2 clues plus a Spark on 6.
 - **Creatures**: Keeper's Pride 2/4/6 → 1/2/3. The Mighty Lanterntoad no longer gives +1 Resolve.
-- **Ambitions**: Alchemist 3 → 2 potions, Beastfriend 6 → 7 Bond, Steady Hand 3 → 4 challenges, Gambler 2 → 1 Spark, Lightbringer 2 → 1 toll, Night Owl 30 → 33 damage, Dawnbringer 3 → 2 Dusk. Terms that are not 5 challenges long have their own numbers (§12).
-- **Timers**: most choice timers are longer (§4–§6, §10.2), so that nobody has to read a card in 12 seconds. The whole timer budget goes from 21 to 28 minutes. The step still ends as soon as everyone has locked.
-- **Term length**: Long is 7 challenges (was 6). The length estimates in §1 and §14 are corrected.
+- **Ambitions**: Alchemist 3 → 2 potions, Beastfriend 6 → 7 Bond, Steady Hand 3 → 4 challenges, Gambler 2 → 1 Spark, Lightbringer 2 → 1 toll, Night Owl 30 → 33 damage, Dawnbringer 3 → 2 Dusk. These are the 5-challenge numbers; every length has its own (§12).
+- **Timers**: most choice timers are longer (§4–§6, §10.2), so that nobody has to read a card in 12 seconds. The whole timer budget goes from 21 to 28 minutes at 5 challenges (38 at 7). The step still ends as soon as everyone has locked.
+- The longest term is 7 challenges (was 6). The length estimates in §1 and §14 are corrected.
 
 ## Changelog v1.0 → v2.0 (the delta for the engine builder)
 **Structure**
@@ -67,8 +71,8 @@ Conventions:
 You are first-year students at **Mistlecroft Academy**, which rises from a valley drowned in mist on a crown of rock threaded with stairways and bridges, its towers strung with hundreds of floating lanterns. Tonight is the **Lantern Cup**: one school term in one evening. Every challenge you win pours **Glow** into your lantern. A dark power, a different one each game, wakes beneath the school and grows as the night deepens. In **the Long Bell** it attacks the Bell Tower while every phone rolls at once. When the last bell has rung, the brightest lantern wins the Cup.
 
 ### The evening's arc
-1. **Arrival.** The Lantern Rite (your house), two starting spells, a secret Ambition, and the term reveal: the villain, the creature's egg, the modifier and the timetable of five challenges.
-2. **The term.** Five challenges, all on one skeleton: secret choice, reveal together, roll, score. Each is followed by a **Corridor** of doors, private passages, brewing, gilding, and feeding the creature, which grows.
+1. **Arrival.** The Lantern Rite (your house), two starting spells, a secret Ambition, and the term reveal: the villain, the creature's egg, the modifier and the timetable of seven challenges.
+2. **The term.** Seven challenges, all on one skeleton: secret choice, reveal together, roll, score. Each is followed by a **Corridor** of doors, private passages, brewing, gilding, and feeding the creature, which grows.
 3. **The Long Bell.** Everything converges: gold spells become Moon dice, hoarded potions and Sparks are spent, the creature fights for its Keeper, and the Dusk you allowed sets the villain's strength. Every toll has a prize, and the hardest blow in the breaking toll lands the **Last Light**.
 4. **The Reckoning and the Chronicle.** Ambitions are revealed one by one, the winner's lantern blazes, and the night's recap is ready to share.
 
@@ -81,12 +85,13 @@ You are first-year students at **Mistlecroft Academy**, which rises from a valle
 | 7:15–10:30 | Challenge 2 and Corridor 2. |
 | 10:30–13:45 | Challenge 3 and Corridor 3. Halfway: the Chronicle snapshots the standings. |
 | 13:45–17:00 | Challenge 4 and Corridor 4. |
-| 17:00–20:15 | Challenge 5 and the **Last Corridor**. |
-| 20:15–24:00 | The Long Bell: 3 tolls of about 1:00 each, then the Last Light. |
-| 24:00–25:30 | The Reckoning: finale awards, Keeper's Pride, Ambitions revealed one by one, the winner. |
-| 25:30–28:00 | The Chronicle, then "Play again" with the same room. |
+| 17:00–23:30 | Challenges 5 and 6, each with its Corridor. |
+| 23:30–26:45 | Challenge 7 and the **Last Corridor**. |
+| 26:45–30:30 | The Long Bell: 3 tolls of about 1:00 each, then the Last Light. |
+| 30:30–32:00 | The Reckoning: finale awards, Keeper's Pride, Ambitions revealed one by one, the winner. |
+| 32:00–34:30 | The Chronicle, then "Play again" with the same room. |
 
-This is a table that uses about 60% of each timer. If every timer ran out, the timed part would last 28 minutes instead of 19. With the lobby and the Chronicle, a standard 4-player evening runs **25–35 minutes**; a Long term of 7 challenges runs **32–45 minutes**. The number of players changes this by less than a minute, because everything is simultaneous.
+This is a table that uses about 60% of each timer. If every timer ran out, the timed part would last 38 minutes instead of 25. With the lobby and the Chronicle, a Full 4-player evening of 7 challenges runs **32–45 minutes**; a Medium one of 5 runs **25–35 minutes**. The number of players changes this by less than a minute, because everything is simultaneous.
 
 ---
 
@@ -129,7 +134,7 @@ One seeded RNG per game; the seed is stored, so any game can be replayed.
 1. **Villain**: 1 of 5 (at N = 2, the Hollow Choir is excluded).
 2. **Creature**: 1 of 6. It starts as an egg.
 3. **Term Modifier**: 1 of 10.
-4. **Timetable**: 5 of the 11 challenges in random order, with 1–2 from each family (Bluff & Read 3, Push Your Luck 3, Tactics 5). It is shown in full at the start, so players can plan the evening.
+4. **Timetable**: 7 of the 11 challenges in random order, with 1–3 from each family (Bluff & Read 3, Push Your Luck 3, Tactics 5). Medium has 5 challenges, 1–2 per family; Quick has 3, one per family. It is shown in full at the start, so players can plan the evening.
 5. **The Lantern Rite.** The students climb the Founders' Stair, where four great lanterns float unlit above the mist. Each phone privately offers **2 of the 4 houses**, each with its crest power. You secretly touch your wand to one. All phones reveal together: each lantern flares in its colours, and the avatars who chose it rise into its light. Houses may repeat.
 
 | House | Colours and crest | Crest power (once per game) |
@@ -140,10 +145,10 @@ One seeded RNG per game; the seed is stored, so any game can be replayed.
 | **Stormcrest** | indigo and silver, moth | *Tailwind*: in a Corridor, after doors resolve, also take the *shared* reward of any one other door on display. |
 
 6. **Starting spells**: each player is dealt 3 from the commons and uncommons and keeps 2. The rest return to the deck, which is shuffled.
-7. **Ambitions**: each player is dealt 2 of 14 and secretly keeps 1.
+7. **Ambitions**: each player is dealt 2 of 14 (13 under the Gloam, which leaves out Shadow-walker) and secretly keeps 1.
 8. **Random each Corridor**: door offers, Library spells, Greenhouse ingredients, each player's private passage, and the Gloam's Darkened door.
 
-**Distinct games**: 225 valid challenge sets give 27,000 ordered timetables. Multiplied by 5 villains, 10 modifiers and 6 creatures, that is **about 8.1 million term setups**, before drafts, Ambitions, doors and passages. The villain, the creature and the modifier each move a different lever (Dusk, the Bond race, one rule), so no setup plays like another.
+**Distinct games**: a Full term has 215 valid challenge sets, or 1,083,600 ordered timetables. Multiplied by 5 villains, 10 modifiers and 6 creatures, that is **about 325 million term setups**, before drafts, Ambitions, doors and passages. The villain, the creature and the modifier each move a different lever (Dusk, the Bond race, one rule), so no setup plays like another.
 
 ---
 
@@ -210,7 +215,7 @@ The top strip of every phone always shows the lanterns, Dusk (a creeping vignett
 
 ## 5. Between challenges: the Corridor
 
-After each challenge comes a Corridor (5 per game; the 5th is the **Last Corridor**). It is fully simultaneous, with a target length of 75 s.
+After each challenge comes a Corridor (7 per Full game; the last one is the **Last Corridor**). It is fully simultaneous, with a target length of 75 s.
 
 ### Step A: Doors (30 s to choose, 4 s reveal)
 Doors are shown face up with their offers. The **Library** is always present, plus `DOORS_EXTRA` other door types, all different (N = 2: 1; N = 3–4: 2; N = 5–6: 3). Each phone also privately shows **one Passage**, dealt at random for that player each Corridor. Choose a door, or your Passage if you have a use left. On the reveal, everyone sees who went through which door; Passage-takers show only as "slipped away".
@@ -258,7 +263,7 @@ There is no trading and no gifting.
 
 ---
 
-## 6. The challenge pool (11 challenges; 5 per game)
+## 6. The challenge pool (11 challenges; 7 per Full game)
 
 Unless stated otherwise, the challenge score becomes Glow through Standard Awards, and consolation, Bounty and Defiance apply. A "tie-break" splits equal challenge scores before awards are shared.
 
@@ -517,7 +522,7 @@ The contest ends after round 4, or when everyone has Settled or Boiled.
 | 4 | **Glimmerward** | C | P | Hexes aimed at you this challenge fail; gain 1 Spark per failed hex. | Each failed hex also rebounds onto its caster. |
 | 5 | **Sparkwell** | C | C | Gain 1 Spark. | Gain 2 Sparks. |
 | 6 | **Greenthumb** | C | C | Gain 1 random ingredient. | Gain 1 ingredient of your choice and 1 random. |
-| 7 | **Hearthbond** | C | C | +2 Bond. | +3 Bond. |
+| 7 | **Hearthbond** | C | C | +1 Bond. | +2 Bond. |
 | 8 | **Lowlight** | C | P | If you place in the bottom half, gain 3 Glow. | 4 Glow and 1 Spark. |
 | 9 | **Steadfast** | C | Q | In one roll your 1s count as 4. This covers Dive 1s, and in the finale Eclipses count 4 and do not halve. | 1s and 2s count as 5. |
 | 10 | **Dawnflare** | C | C | Dusk −1 and gain 1 Spark. | Dusk −2 and gain 1 Spark. |
@@ -580,11 +585,11 @@ One creature is drawn per term. It hatches from an egg and grows with the **tota
 ## 10. The finale and the villains
 
 ### 10.1 Dusk
-`DUSK_START` 0, then +2 after every challenge as night falls (so 10 at the finale before other changes). Villain rules, broken wards and Darkened doors raise it. Held wards, the Bell Rope, the Bell Loft and Dawnflare lower it. Range 0–15.
+`DUSK_START` 0, then +2 after every challenge as night falls (so 14 at the finale of a Full game before other changes). Villain rules, broken wards and Darkened doors raise it. Held wards, the Bell Rope, the Bell Loft and Dawnflare lower it. Range 0–15.
 
 ### 10.2 The Long Bell
 - **Resolve** (your Moon dice for the whole finale) = `RESOLVE_BASE` 4 + 1 per gold spell (maximum 3) + **Underdog**: +1 per full `UNDERDOG_STEP` 6 Glow you trail the Brightest at the finale's start, maximum +2. Resolve is public.
-- **Heart** = `HEART_PER_DIE` 6 × (the total Resolve of all players) + N × Dusk. Example at 4 players: total Resolve 22 and Dusk 5 give 132 + 20 = **152**. Because the Heart scales with the table's dice, it self-balances whatever the Resolve inflation.
+- **Heart** = Heart per die × (the total Resolve of all players), rounded down, + N × Dusk. Heart per die is `HEART_PER_DIE` 6.5 plus the villain's `VILLAIN_HEART`: Hollow Choir +0.5, Gloam 0, Rust Warden −0.5, Ashen Crown −0.5, Moth Queen −1. Example at 4 players against the Gloam: total Resolve 22 and Dusk 5 give 143 + 20 = **163**. Because the Heart scales with the table's dice, it self-balances whatever the Resolve inflation.
 - **3 tolls.** Each toll:
   1. **Omen** (3 s): the villain's rule for this toll.
   2. **Choose** (40 s): commit 0 or more of your remaining Moon dice, and attach PREPARED potions (Owlsight, Hushwater). Glowdrop may be drunk.
@@ -604,7 +609,7 @@ One creature is drawn per term. It hatches from an egg and grows with the **tota
 Each villain has an **evening rule**, a **finale rule**, and the voice of the Warding.
 
 **1. The Gloam**, a living dusk that seeped out of the Old Bell Tower and hunts the brightest flame.
-- *Evening, Darkened Door*: each Corridor, one random non-Library door is Darkened. Its visitors do not split: each takes the full lone reward (duplicates are drawn fresh), and a lone visitor takes it twice. Dusk +1 per visitor.
+- *Evening, Darkened Door*: each Corridor, one random non-Library door is Darkened. Its visitors do not split: each takes the full lone reward (duplicates are drawn fresh), and a lone visitor takes it twice. If anyone opens it, Dusk +1 (once per Corridor).
 - *Finale, The Hunt*: in each toll, the player(s) who committed the most dice (at least 1) are Hunted: their Eclipse faces are 1–2 this toll.
 
 **2. The Hollow Choir**, grey ghosts in choir robes who sing the voices out of the living. Not used at N = 2.
@@ -613,7 +618,7 @@ Each villain has an **evening rule**, a **finale rule**, and the voice of the Wa
 
 **3. The Rust Warden**, an empty suit of armour that walks the bridges with a ring of a thousand keys.
 - *Evening, Lockdown*: each Corridor shows one fewer extra door (minimum: the Library plus 1). Everyone has 3 Passage uses. Each Corridor in which 3 or more players share a door: Dusk +1.
-- *Finale, Iron Plate*: Moon dice showing 2–4 deal 0. `HEART_PER_DIE` = 5.5 (Heart rounded down). Maths: the mean face falls from 6.42 to 5.67 (×0.88), and 6 × 0.88 ≈ 5.3, rounded up to 5.5 to keep a slight lean towards toll 3.
+- *Finale, Iron Plate*: Moon dice showing 2–4 deal 0. The mean face falls from 6.42 to 5.67, so the Warden's Heart per die is 0.5 smaller.
 
 **4. The Moth Queen**, a moth the size of a chapel, made of dust and moonlight, who drinks bottled magic.
 - *Evening, Hunger*: at the end of each Workshop, every player holding 2 or more potions loses one of their choice (12 s; the default is random). Dusk +1 per potion eaten.
@@ -630,7 +635,7 @@ Each villain has an **evening rule**, a **finale rule**, and the voice of the Wa
 1. **Harvest Moon**: the Greenhouse shows 6 ingredients, and SATCHEL_CAP is 8.
 2. **Exam Week**: Gilding costs 2 ingredients of any types, and every gild from any source also gives 1 Spark.
 3. **Comet Season**: Wand Surges have no chain limit, and each Wand bonus die adds +1.
-4. **The Long Night**: the finale has 4 tolls, everyone gets +1 Resolve, and `HEART_PER_DIE` is 6.5.
+4. **The Long Night**: the finale has 4 tolls, everyone gets +1 Resolve, and the Heart per die is 0.5 larger.
 5. **Open Corridors**: one extra door every Corridor.
 6. **Founders' Day**: crest powers can be used twice.
 7. **Thin Walls**: 3 Passage uses, and each Corridor shows you 2 Passages to choose from.
@@ -646,28 +651,28 @@ Each player is dealt 2 and keeps 1. Progress is tracked privately ("2 of 3"). To
 
 | Ambition | Condition |
 |---|---|
-| **Alchemist** | Brew 2 potions over the game. |
-| **Spellwright** | End with 2 or more gold spells. |
-| **Beastfriend** | End with 7 or more Bond. |
-| **Champion** | Place 1st (ties count) in 2 or more challenges. |
-| **Steady Hand** | Place in the top half in 4 or more challenges. |
+| **Alchemist** | Brew 3 potions over the game. |
+| **Spellwright** | End with 3 or more gold spells. |
+| **Beastfriend** | End with 9 or more Bond. |
+| **Champion** | Place 1st (ties count) in 3 or more challenges. |
+| **Steady Hand** | Place in the top half in 5 or more challenges. |
 | **Comeback** | Place last in a challenge and 1st in a later one. |
-| **Shadow-walker** | Be alone at your door or take a Passage in 4 of the 5 Corridors. |
+| **Shadow-walker** | Be alone at your door or take a Passage in 4 of the 7 Corridors. Not dealt under the Gloam. |
 | **Gambler** | Place 1st (ties count) in a challenge in which you spent a Spark. |
 | **Lightbringer** | Deal the most damage (ties count) in a toll of the finale. |
 | **Collector** | End any Workshop holding 5 different ingredient types. |
-| **Daredevil** | Surge 3 or more times (Wand Surges, bonus dice included, and finale Full Moons count). |
-| **Bounty Hunter** | Claim 2 or more Bounties. |
+| **Daredevil** | Surge 4 or more times (Wand Surges, bonus dice included, and finale Full Moons count). |
+| **Bounty Hunter** | Claim 3 or more Bounties. |
 | **Night Owl** | Deal 33 or more damage in a single toll. |
-| **Dawnbringer** | Lower Dusk by 2 or more yourself (Bell Rope lone, Bell Loft, held ward waves you committed to; Dawnflare counts at most 1). |
+| **Dawnbringer** | Lower Dusk by 3 or more yourself (Bell Rope lone, Bell Loft, held ward waves you committed to; Dawnflare counts at most 1). |
 
-These are the numbers for a standard term of 5 challenges. In other lengths the card shows these instead (all others stay the same):
+These are the numbers for a Full term of 7 challenges. In shorter terms the card shows these instead (all others stay the same):
 
 | Challenges | Alchemist | Spellwright | Beastfriend | Champion | Steady Hand | Shadow-walker | Collector | Daredevil | Bounty Hunter | Dawnbringer |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 3 (Short) | 1 | 1 | 5 | 1 | 2 | 3 of 3 | 4 | 2 | 1 | 2 |
-| 5 (Standard) | 2 | 2 | 7 | 2 | 4 | 4 of 5 | 5 | 3 | 2 | 2 |
-| 7 (Long) | 3 | 3 | 9 | 3 | 5 | 4 of 7 | 5 | 4 | 3 | 3 |
+| 3 (Quick) | 1 | 1 | 5 | 1 | 2 | 3 of 3 | 4 | 2 | 1 | 2 |
+| 5 (Medium) | 2 | 2 | 7 | 2 | 4 | 4 of 5 | 5 | 3 | 2 | 2 |
+| 7 (Full) | 3 | 3 | 9 | 3 | 5 | 4 of 7 | 5 | 4 | 3 | 3 |
 
 ---
 
@@ -721,9 +726,9 @@ There is always exactly one winner. Nobody is eliminated, and the villain enduri
 | Warding Strength | 1d6+4 | 2d6+3 | 3d6+2 | 4d6 | 5d6−2 |
 | Tug centre C | 14 | 21 | 28 | 35 | 42 |
 | Creature thresholds (total Bond) | 3/6/10 | 3/7/12 | 4/9/15 | 5/11/18 | 6/13/21 |
-| Typical Heart (5.5 Resolve each, Dusk 5) | 76 | 114 | 152 | 190 | 228 |
-| Expected length, Standard (5 challenges) | 24–34 min | 24–34 | 25–35 | 25–35 | 25–36 |
-| Expected length, Long (7 challenges) | 31–43 min | 31–44 | 32–45 | 32–45 | 32–46 |
+| Typical Heart (Gloam, 5.5 Resolve each, Dusk 5) | 81 | 122 | 163 | 203 | 244 |
+| Expected length, Medium (5 challenges) | 24–34 min | 24–34 | 25–35 | 25–35 | 25–36 |
+| Expected length, Full (7 challenges) | 31–43 min | 31–44 | 32–45 | 32–45 | 32–46 |
 
 **Two players** play a "duet" of the same rules. Duel of Lanterns targets are automatic, the Bounty becomes "beat the leader", and the Hollow Choir is not drawn.
 
@@ -747,7 +752,7 @@ There is always exactly one winner. Nobody is eliminated, and the villain enduri
 | `DOORS_EXTRA` | 1/2/2/3/3 for N = 2–6 | door and passage rewards: §5 |
 | `GILD_COST` | 3 ingredients of different types | Mosshorn Grown and Exam Week: 2 of any type |
 | Timers | Rite 30, Draft 60, Term 30, Brief 25, `T_CHOOSE` 30, Second Look 8, Reveal 3, Roll 6, `T_TWEAK` 12, Doors 30, Loot 25, `T_WORKSHOP` 45, `T_TALK` 45, Show 10, finale Choose 40 (s); each challenge's own Choose timer is in §6 | Relaxed ×1.5, Brisk ×0.75 |
-| Term length | Short 3, Standard 5, Long 7 challenges | The lobby starts on Long (client decision) and shows them as Quick, Medium and Full |
+| Term length | Quick 3, Medium 5, Full 7 challenges (ids `short`, `standard`, `long`) | The default is Full (client decision) |
 | Duel of Lanterns | volleys 3, `HIT` +3, `PARRY` +3 | |
 | Spire Race | laps 3, `GLIDE_BONUS` +2, Dive 1 = −3 | |
 | Pantry Raid | `SNORE_WAKE` 12, round cap 8 | |
@@ -761,7 +766,7 @@ There is always exactly one winner. Nobody is eliminated, and the villain enduri
 | Rune Weaving | rounds 4, runes N+1, patterns 3/7/6/9/12/15 | |
 | Creature | thresholds §9, Keeper's Pride 1/2/3 | |
 | Dusk | `DUSK_START` 0, +2 per challenge, range 0–15 | |
-| Finale | `RESOLVE_BASE` 4, `GOLD_RESOLVE_MAX` 3, `UNDERDOG_STEP` 6 (max +2), `HEART_PER_DIE` 6 (Warden 5.5, Long Night 6.5), `SHARD` 2, `LAST_LIGHT` 4, `VALOR_DIV` 8, unspent ±1, tolls 3 | |
+| Finale | `RESOLVE_BASE` 4, `GOLD_RESOLVE_MAX` 3, `UNDERDOG_STEP` 6 (max +2), `HEART_PER_DIE` 6.5, `VILLAIN_HEART` Choir +0.5 / Gloam 0 / Warden −0.5 / Crown −0.5 / Moth −1, Long Night +0.5, `SHARD` 2, `LAST_LIGHT` 4, `VALOR_DIV` 8, unspent ±1, tolls 3 | |
 | Content numbers | every spell, potion, lot and creature value in §5–§9 | |
 
 ### Bot strategies

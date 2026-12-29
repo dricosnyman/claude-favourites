@@ -1,0 +1,17 @@
+## --games 1500 --length long --mix all8
+Completed 1500, stuck/crashed 0, bot actions refused 0, invariant violations 0. 57 games/s.
+ H10  4.9% / 38.7% / 38.7% / 14.3% 
+ H12  44.8%; 33.4% 
+## --games 1500 --length long --mix expert
+Completed 1500, stuck/crashed 0, bot actions refused 0, invariant violations 0. 29 games/s.
+ H10  3.8% / 39.2% / 46.8% / 7.9% 
+ H12  43.8%; 32.0% 
+## --games 1500 --length long --mix balanced
+Completed 1500, stuck/crashed 0, bot actions refused 0, invariant violations 0. 157 games/s.
+ H10  2.4% / 61.7% / 26.9% / 7.8% 
+ H12  44.2%; 32.3% 
+## --games 1500 --length long --mix default
+Completed 1500, stuck/crashed 0, bot actions refused 0, invariant violations 0. 172 games/s.
+ H10  0.1% / 20.6% / 51.9% / 22.7% 
+ H12  46.3%; 33.4% 
+DONE

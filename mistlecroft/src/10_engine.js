@@ -151,7 +151,7 @@
       harvest: { name: 'Harvest Moon', text: 'The Greenhouse shows 6 ingredients, and your satchel holds 8.' },
       exam: { name: 'Exam Week', text: 'Gilding costs 2 ingredients of any types, and every gild also gives 1 Spark.' },
       comet: { name: 'Comet Season', text: 'Wand-die Surges have no chain limit, and each Wand bonus die adds +1.' },
-      longnight: { name: 'The Long Night', text: 'The finale has 4 tolls, everyone gets +1 Resolve, and the Heart is 6.5 per Resolve die.' },
+      longnight: { name: 'The Long Night', text: 'The finale has 4 tolls, everyone gets +1 Resolve, and the Heart is a little larger.' },
       open: { name: 'Open Corridors', text: 'Every Corridor shows one extra door.' },
       founders: { name: 'Founders\' Day', text: 'House crest powers can be used twice.' },
       thinwalls: { name: 'Thin Walls', text: 'Everyone has 3 Passage uses, and each Corridor shows you 2 Passages to choose from.' },

@@ -1,0 +1,8 @@
+## --games 1500 --length long --mix balanced
+Completed 1500, stuck/crashed 0, bot actions refused 0, invariant violations 0. 139 games/s.
+ H10  1.5% / 53.3% / 33.3% / 9.3% 
+ H12  44.0%; 31.9% 
+## --games 1500 --length long --mix all8
+Completed 1500, stuck/crashed 0, bot actions refused 0, invariant violations 0. 56 games/s.
+ H10  3.4% / 32.0% / 44.1% / 16.9% 
+ H12  44.4%; 33.6% 

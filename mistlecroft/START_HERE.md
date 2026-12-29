@@ -35,52 +35,61 @@ This note is for a Claude session that takes over with only this repository. Rea
 - **Vercel** project `mistlecroft` (`prj_MtSwo0wusmilzcd0UlVqrbQPCnWM`, team `team_tn45WJ0FpcwL8ifGNIy7hRt8`). Pushing does NOT publish. To publish, create a production deployment with the Vercel tools: `gitSource` = github, org `dricosnyman`, repo `claude-favourites`, this branch, `project: mistlecroft`, `target: production`. Settings are in `vercel.json`. Then open the site and check it.
 - A cloud session needs these hosts allowed: `dczcuklexllvrnoniecw.supabase.co`, `mistlecroft.vercel.app`.
 
-## Resume here (kept current; last updated 29 December 2026, 16:52 UTC)
+## Resume here (kept current; last updated 29 December 2026, 22:10 UTC)
 The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests and the build pass before every push.
 **The live site is behind this branch** (it shows `9f31f94`). The owner publishes; a session does not.
+
+**The work the owner asked for is finished.** Nothing is half done. What is left is the owner's: publish, then try it on real phones.
 
 **Done and pushed**
 - The Long Bell, the ending and the Chronicle (`src/43_finale.*`, `HANDOFF_FINALE.md`).
 - Own challenge screens, all 11: Duel of Lanterns (`41_table.js`), Gargoyle's Wager (`42_challenges.js`), and Midnight Market, Spire Race,
   Cauldron Contest, The Warding, Hall of Mirrors, Pantry Raid, The Sulking Beast, Rune Weaving and Stargazer's Tug (`src/42x_<id>.js`).
-- Rule texts corrected against the engine after a full review (commit `593472b`); `FAMILY_GUIDE.md`.
+- Rule texts corrected against the engine after a full review (commit `593472b`), and the texts of the nine `42x` screens
+  (17 faults, commit `f0e30e5`); `FAMILY_GUIDE.md`.
 - Balance: `BALANCE.md` rewritten from 93,400 games. The villain's health is settled: the owner keeps 6.5 (BALANCE.md §4).
+- Layout fixes from the look-and-play review (`dev/qa/FIX_SHARED.md`, `dev/qa/FIX_CHALLENGES.md`, both marked done; commits
+  `7c049d0`, `7fa7485`): with six players on a 360×640 phone every screen keeps the player's own dice, choices and the main
+  button in view.
+- A heat spell in the Cauldron used to offer rivals the engine then refused. The engine's list of targets (`paramSpec`) now
+  holds only the rivals it accepts; the rule itself is unchanged.
 - Test tools: `dev/finale/` (finale), `dev/challenges/` (one challenge), `dev/qa/whole.js` (a whole evening, local or `--live`).
 
-**Half done**
-- **Layout fixes from the look-and-play review.** The shared half is merged: `dev/qa/FIX_SHARED.md` (table, lobby, Duel,
-  results, Corridor, Rite, villain page, finale and ending) is done except the one item it says to skip. Still open:
-  `dev/qa/FIX_CHALLENGES.md` (the `42x` and Wager screens), where on a 360×640 phone with 5–6 players the player's own dice or
-  choices can sit below the visible area; a helper was working through it on a local branch when this was written (20:10 UTC).
-  Until it is merged, six-player evenings are best played on larger phones; with 4 players nothing blocks play.
-- A heat spell in the Cauldron used to offer rivals the engine then refused ("Only a rival who Stirred or Added…"). The engine's
-  list of targets now holds only the rivals it accepts (`paramSpec`, the rule itself is unchanged).
+**Final QA (29 December, on the build of commit `7fa7485`; later commits change notes only)**
+- Engine tests: 474 pass. Simulations with rule checks after the Cauldron change: 2,300 games, none stuck, no action refused,
+  no rule broken.
+- Whole evenings in local mode, lobby to Cup, every phone ending on the same result, 0 console errors, nobody stuck: 6 players
+  at 360×640 (7 challenges, 450 moves, refreshes and a dropout), 6 players at 412×915 (7, 487, refreshes and a dropout), 6
+  players in landscape 915×412 (5, 330), 5 players at 360×640 (5, 256, a dropout), 4 players (7, 278, refreshes and a
+  dropout), 4 players in landscape (7, 303), 4 players in reduced motion (5, 254), 2 players (7, 135, refreshes).
+- `tools/e2e.js` local: 28 checks pass. Finale: 14 reloads at every kind of moment, 0 failures (`dev/finale/refresh.js`); rare
+  cases (Second Look, guest view, Chronicle pages, tie roll-off, Skip) all pass (`dev/finale/rare.js`).
+- Every challenge replayed by touch in landscape with spells in hand (14 runs) and, by the helpers, at 360×640 with 6 players
+  and at 412×915 with 4: 0 errors. The only "stuck" entry is the test's own: its touch driver cannot give a spell back when a
+  full book takes a new one in the Market.
+- Look-and-play review by a fresh reviewer (61 challenge runs, 5 finales): no errors, nothing stuck, no resemblance to any
+  existing franchise; its layout faults are the ones fixed above.
+- **Live tests** (approved by the owner on 29 December: a few temporary rooms, delete nothing). These use the real database
+  with the page built from this branch, not the published site. On the final build: `tools/e2e.js --live` passed, 30 checks in
+  183 s (room `LRRL`), a move reached the other phones in 0.60 s (median); whole evenings passed at 2 players (room `JFSU`,
+  7 challenges, 141 moves, with refreshes) and at 6 players (room `WSEK`, 7 challenges, 398 moves, refreshes and a dropout).
+  An earlier run on commit `9299518` made room `XRKA`. Four test rooms in all remain in the database; nothing was deleted.
 
-**Final QA so far (29 December, local mode, commit `9299518`)**
-- Whole evenings from lobby to Cup, every phone ending on the same result, 0 console errors, nobody stuck: 2 players (7
-  challenges, 148 moves), 4 players at 360×640 (7, 285 moves) and at 915×412 (7, 285), 4 players in reduced motion (5), 5 players
-  (5, with a dropout), 6 players (7, 418 moves, refreshes and a dropout). `tools/e2e.js` local: 28 checks pass. Engine tests: 474.
-- Texts of the nine `42x` screens against the engine: 17 faults found (odds that ignored Surges, rules left out, a winner
-  announced wrongly in rare ties) and all corrected.
-- Look-and-play review, 61 challenge runs and 5 finales at 360×640, 412×915 and 915×412: 0 errors, nothing stuck, no
-  resemblance to any existing franchise. Faults found: (A) at 360×640 with 6 players the player's own dice or choices fall below
-  the fold in Pantry, Duel, Wager, Spire, Mirrors and Market; the last results row is cut; the "more below" arrow covers text.
-  (B) villain introduction too fast and cut on small phones; finale Full Moon ring misplaced on small dice; "Another evening"
-  has no confirmation; a Spark offered to players with none; lobby start button below the fold; landscape title-card demos.
-- Live tests (approved by the owner on 29 December; a few temporary rooms, delete nothing): `tools/e2e.js --live` passed on
-  commit `9299518`: 30 checks in 214 s, room `XRKA`; a move reached the other phones in 0.63 s (median), a refresh and a reopened
-  tab rejoined the same seat. Still to run: `node dev/qa/whole.js --live --n 2` and `--n 6` (one room each).
+**Not verified anywhere**
+- Real phones: touch, frame rate, Safari, and sound by ear. Everything above ran in headless Chromium.
+- The published site with this version, because it has not been published yet.
 
-**Next steps, in order**
-1. Done: all eleven challenge screens are merged.
-2. Finish the layout fixes (see "Half done"). The rest of the final QA, local first: whole evenings at 2, 4 and 6 players (`dev/qa/whole.js`, with `--refresh`
-   and `--drop`), 360×640, landscape, reduced motion; every new screen's texts against the engine; fix what it finds.
-3. The live tests, which the owner approved on 29 December (a small number of temporary rooms; delete nothing, change no
-   database setup): `node tools/e2e.js --live` and `node dev/qa/whole.js --live --n 2` and `--n 6`. Report the rooms created.
-4. Bring `HANDOFF_CHALLENGES.md` and this note to the final state; report to the owner in plain language.
+**Known and left**
+- Small things listed in `HANDOFF_CHALLENGES.md` ("Known faults in shared code", "Below the standard"): for example a short
+  Tweak window for a player with nothing to do, the Market "find" picker needing a scroll on small phones, and vector
+  drawings next to painted backdrops.
+
+**Next steps**
+1. The owner publishes this branch (see "Services") and checks the live site.
+2. One evening on real phones, with sound. Note what feels wrong and fix that.
 
 ## Order of work
-1. Finish the bespoke challenge screens (see "Resume here"). The finale and ending are done. Anything without its own screen already works through the plain generic one.
+1. Bespoke screens for all eleven challenges, the finale and the ending: done.
 2. Balance and `BALANCE.md`: done. The owner decided to keep the villain's health at 6.5.
-3. Final QA by a fresh, critical reviewer: whole games at 2, 4 and 6 players on the live site, small phones (360×640), landscape, refresh and dropouts, rule texts matching the engine, and an originality check.
+3. Final QA by a fresh, critical reviewer: done in local mode and against the real database (see "Resume here"). Not done: real phones, and the published site.
 4. Publish, check the live site, and give the client the link with a one-minute guide for the family.

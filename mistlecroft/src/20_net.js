@@ -6,6 +6,7 @@
    Public (ARCH):  Net.init  createRoom  joinRoom  leave  send  on  state  me  online
    Additions:      Net.off  now()  status  room  roomId  seed  seq  log  invite  backend
                    ghosts  referee  seats()  seated()  view()  lastRoom()  rejoin()
+                   practice  seatBots(list)
                    watch(code)  shareUrl()  hash()  debug()  config
    Events:         'state' (state, {actions, replay, seq})   'presence' (online, {ghosts, referee})
                    'error' ({message, code, ...})              'status' ('idle'|'connecting'|'live'|'reconnecting'|'offline')
@@ -37,6 +38,9 @@
 
   const Q = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
   const DEBUG = /^(1|true|yes|net|all)$/i.test(Q.get('debug') || '');
+  /* ?practice=1: a game against bots on this phone alone. Local backend, no timeouts; every seat whose id starts with "bot-" is
+     online and played by Engine.bot, sent as that player. The setup screen and the tips are in 44_practice.js. */
+  const PRACTICE = Q.get('practice') === '1', isBot = pid => PRACTICE && /^bot-/.test(pid);
   const dlog = DEBUG ? (...a) => console.log('%c[net ' + new Date().toISOString().slice(11, 23) + ']', 'color:#d4a73c', ...a) : () => {};
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const hidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
@@ -125,7 +129,7 @@
     emit('error', e);
   }
   function setStatus(s) { if (S.status === s) return; S.status = s; Net.status = s; dlog('status', s); emit('status', s); }
-  function isOffline() { return S.simOffline || navOffline(); }
+  function isOffline() { return S.simOffline || (navOffline() && !PRACTICE); }
   function recomputeStatus() {
     if (!S.room) return setStatus('idle');
     if (isOffline()) return setStatus('offline');
@@ -135,7 +139,7 @@
 
   /* ---------- clock: server time = Date.now() + off ---------- */
   function clockSample(at, t0, t1) {
-    if (!at) return;
+    if (!at || PRACTICE) return;                                // this phone is the server, and its samples must not reach real games
     const unc = Math.max(1, (t1 - t0) / 2), off = at - (t0 + t1) / 2, c = S.clock;
     const aged = c.unc + (Date.now() - (c.t || 0)) / 2000;    // trust in an old sample decays (0.5 ms/s)
     if (unc <= aged || c.n < 1) { c.off = off; c.unc = unc; c.t = Date.now(); }
@@ -144,6 +148,7 @@
     Store.set('net.clock', { off: c.off, unc: c.unc, t: c.t });
   }
   function clockLowerBound(at, recv) {           // a live event cannot be stamped after we received it
+    if (PRACTICE) return;
     const lb = at - recv; if (lb > S.lb) S.lb = lb;
     if (S.clock.off < S.lb - 5) { S.clock.off = S.lb; }
   }
@@ -235,7 +240,7 @@
   }
   function refInfo() {
     const seat = seats();
-    const cand = seat.filter(pid => Net.online.has(pid));
+    const cand = seat.filter(pid => Net.online.has(pid) && !isBot(pid));
     cand.sort((a, b) => (visOf(b) - visOf(a)) || (seat.indexOf(a) - seat.indexOf(b)));   // awake phones first, then seat order
     return { seat, cand, referee: cand[0] || null, rank: Net.me ? cand.indexOf(Net.me) : -1 };
   }
@@ -251,6 +256,7 @@
     const t = Date.now(), on = new Set();
     for (const pid of S.presMeta.keys()) if (t - (S.heard.get(pid) || 0) < CFG.staleAfter) on.add(pid);
     if (Net.me && S.subOk && !isOffline()) on.add(Net.me);
+    if (PRACTICE) for (const pid of seats()) if (isBot(pid)) on.add(pid);
     if (setEq(on, Net.online)) return;
     for (const pid of Net.online) if (!on.has(pid)) S.offSince.set(pid, S.presMeta.has(pid) ? (S.heard.get(pid) || t) : t);  // silent: since last heard
     for (const pid of on) S.offSince.delete(pid);
@@ -621,6 +627,25 @@
     dlog('referee posts', kind, why, payload);
     send(kind, payload, { system: true }).catch(() => {});
   }
+  /* practice: a bot thinks for one to three seconds after a choice opens, then moves as itself */
+  function botTurn(pid, st, now) {
+    let a = null; try { a = Engine.bot(st, pid, 'balanced'); } catch (e) { console.error('[net] Engine.bot', e); }
+    if (!a || !a.kind) return false;
+    const key = 'P|' + pid + '|' + (st.step && st.step.id);
+    if (!S.need.has(key)) { S.need.set(key, Math.max(now, (st.step && st.step.opensAt) || 0) + 1000 + Math.random() * 2200); if (S.need.size > 300) S.need.delete(S.need.keys().next().value); }
+    if (now < S.need.get(key)) return false;
+    S.need.set(key, now + 700);                                // a Workshop takes several moves
+    S.refPosts++; send(a.kind, a.payload || {}, { system: true, as: pid }).catch(() => {});
+    return true;
+  }
+  /* practice: seat exactly n bots (only before a game) */
+  async function seatBots(list) {
+    if (!PRACTICE || !S.room || !Net.me) throw new Error('Not in a practice game');
+    const want = new Set(list.map(b => 'bot-' + b.id));
+    for (const pid of seats()) if (isBot(pid) && !want.has(pid)) await send('leave', {}, { system: true, as: pid });
+    for (const b of list) await send('join', { name: b.name, avatar: b.avatar }, { system: true, as: 'bot-' + b.id });
+    refreshOnline();
+  }
   function refTick() {
     if (!S.room || !S.synced || !Net.me || !S.subOk || isOffline()) return;
     presenceChanged(false);                                    // ghosts always reflect what the referee acts on
@@ -630,7 +655,7 @@
     const delay = ri.rank * CFG.backupStep, st = S.state, now = serverNow();
     let dl = null;
     try { dl = Engine.deadline(st); } catch (e) { dl = null; }
-    if (dl != null && isFinite(dl) && now >= dl + CFG.grace + delay) {
+    if (!PRACTICE && dl != null && isFinite(dl) && now >= dl + CFG.grace + delay) {
       const key = 'T|' + dl;
       if (refAllowed(key)) {
         let a = null; try { a = Engine.timeout(st, now); } catch (e) { console.error('[net] Engine.timeout', e); }
@@ -640,6 +665,7 @@
     if (Date.now() < (S.settleUntil || 0)) return;
     for (const pid of ri.seat) {
       if (pid === Net.me) continue;
+      if (isBot(pid)) { if (botTurn(pid, st, now)) return; continue; }
       const gone = !Net.online.has(pid) && offlineFor(pid) >= CFG.botAfter, idle = !gone && idleSeat(pid);
       if (!gone && !idle) continue;
       let a = null; try { a = Engine.bot(st, pid, 'default'); } catch (e) { console.error('[net] Engine.bot', e); }
@@ -1019,7 +1045,7 @@
     if (S.inited) return;
     S.inited = true;
     if (opts.config) Object.assign(CFG, opts.config);
-    const want = opts.backend === 'local' || (!opts.backend && Q.get('local')) ? 'local' : 'supabase';
+    const want = PRACTICE || opts.backend === 'local' || (!opts.backend && Q.get('local')) ? 'local' : 'supabase';
     S.beName = want; Net.backend = want;
     if (want === 'local' && !(opts.config && opts.config.hbEvery)) { CFG.hbEvery = 2000; CFG.staleAfter = 7000; }
     try { S.be = want === 'local' ? LocalBackend() : SupabaseBackend(); }
@@ -1042,6 +1068,7 @@
       window.addEventListener('pagehide', () => { try { if (S.sub && S.sub.bye) S.sub.bye(); } catch (e) {} });
       window.addEventListener('focus', () => { if (S.room && Date.now() - S.lastFetch > 3000) catchUp('focus'); });
     }
+    if (PRACTICE) S.clock = { off: 0, unc: 1, t: 0, n: 0 };
     ticker = setInterval(tick, 400);
     const code = normCode(Q.get('room'));
     if (code) {
@@ -1169,6 +1196,7 @@
     init, createRoom, joinRoom, leave, send: (kind, payload) => send(kind, payload), on, off,
     watch, resume, rejoin, lastRoom, shareUrl, view,
     seats, seated: pid => seats().includes(pid || Net.me), now: serverNow, hash, debug,
+    practice: PRACTICE, seatBots,
     config: CFG, status: 'idle', backend: null, room: null, roomId: null, seed: null, seq: 0, invite: null,
     online: new Set(), ghosts: new Set(), referee: null, asleep: false,
     _send: send, _simOffline: simOffline

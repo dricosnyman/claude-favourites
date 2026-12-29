@@ -176,6 +176,7 @@ Object.assign(UI, (function () {
     b.appendChild(Art.avatar(fullAvatar(), { size: 34, color: 'amber' })); b.appendChild(h('span', { style: { maxWidth: '150px', overflow: 'hidden', textOverflow: 'ellipsis' } }, L.name)); return b;
   }
   function gatehouse() {
+    if (Net.practice) return UI.practice.setup(kit);
     let last = null; try { last = Net.lastRoom && Net.lastRoom(); } catch (e) {}
     show('gatehouse', () => {
       const create = h('button.btn.block.big', { onclick: () => createRoom(create) }, h('span', { html: Art.icon('lantern', 24) }), 'Create a room');
@@ -183,6 +184,7 @@ Object.assign(UI, (function () {
       const panel = Art.corners(h('div.panel.stack', { style: { gap: '14px', padding: '24px 20px 22px' } },
         h('div.panel-title', null, h('div.t-label', null, 'The Gatehouse'), h('div.t-h2', null, 'Gather your fellow students'), h('p.t-body', { style: { fontSize: '15.5px' } }, 'One phone each. Create a room and share the code, or join someone else’s.')),
         create, join,
+        h('button.btn.glass.block.gh-prac', { onclick: () => { tap(); UI.practice.open(); } }, h('span', { html: Art.icon('dice', 20) }), 'Practise against bots'),
         last && last.code ? h('button.btn.verd.block', { onclick: () => { tap(); rejoinLast(last); } }, h('span', { html: Art.icon('refresh', 20) }), 'Rejoin room ' + last.code) : null));
       const small = Art.logo({ animate: false }); small.style.width = 'min(68vw,300px)';
       return h('div', null, topbar(identityChip(), null, gear()),
@@ -373,6 +375,7 @@ Object.assign(UI, (function () {
       h('div.setting.stack', { style: { alignItems: 'stretch', gap: '2px' } }, h('div.t-h3', null, 'Effects'), slider(s.sfx, v => { Audio.set({ sfx: v }); Audio.play('chime', { vol: .6 }); })),
       h('div.setting', null, h('div', null, h('div.t-h3', null, 'Calm motion'), h('div.t-small', null, 'Fewer animations and particles')), sw(calm, on => { document.documentElement.classList.toggle('calm', on); Store.set('calm', on); })),
       h('div.setting', null, h('div', null, h('div.t-h3', null, 'Your name'), h('div.t-small', null, L.name || '—')), h('button.btn.small.glass', { onclick: () => { close(); nameStep(); } }, 'Change')),
+      Net.practice ? h('div.setting', null, h('div', null, h('div.t-h3', null, 'Practice'), h('div.t-small', null, 'Back to the gatehouse. This game is not kept.')), h('button.btn.small.danger', { onclick: () => UI.practice.leave() }, 'Stop')) :
       Net.room ? h('div.setting', null, h('div', null, h('div.t-h3', null, 'Room ' + Net.room), h('div.t-small', null, 'Leave and return later with the code')), h('button.btn.small.danger', { onclick: async () => { close(); if (await confirm('Leave room ' + Net.room + '?', { yes: 'Leave', danger: true })) { try { await Net.leave(); } catch (e) {} lobbyApi = null; gatehouse(); } } }, 'Leave')) : null,
       h('div.t-small.center', { style: { marginTop: '10px', opacity: .7 } }, 'Mistlecroft ' + (MC.version || '') + ' · an original game'));
     const close = sheet(body);
@@ -399,7 +402,8 @@ Object.assign(UI, (function () {
     const st = Net.state;
     if (inRoomSeated()) {
       const ph = st.phase || 'lobby';
-      if (ph === 'lobby') { if (cur !== 'lobby') lobby(); else if (lobbyApi) lobbyApi.update(); }
+      if (ph === 'lobby' && Net.practice) { if (cur !== 'practice') UI.practice.setup(kit); }
+      else if (ph === 'lobby') { if (cur !== 'lobby') lobby(); else if (lobbyApi) lobbyApi.update(); }
       else if (cur !== 'game') { if (L.opening) { /* the gold curtain is falling */ } else if (L.lastPhase === 'lobby') { L.opening = true; Art.transition('gold', () => { L.opening = false; if (inRoomSeated()) gameScreen(); }); } else gameScreen(); }
       else UI.Table.update(st);
       L.lastPhase = ph; return;
@@ -416,6 +420,7 @@ Object.assign(UI, (function () {
       if (cur === 'splash') { if (inRoomSeated()) { const wait = Math.max(0, 1400 - (performance.now() - L.splashAt)); setTimeout(() => { if (cur === 'splash' && inRoomSeated()) route(true); }, wait); } return; }
       if (['name', 'familiar', 'join'].includes(cur) && !inRoomSeated()) return;
       if (cur === 'invite' && !inRoomSeated()) { return; }
+      if (cur === 'practice' && !inRoomSeated()) return;
       route(false);
     } catch (e) { console.error('UI.render', e); }
   }
@@ -436,8 +441,11 @@ Object.assign(UI, (function () {
       Net.on('status', onStatus);
     } catch (e) { console.error('UI wiring', e); }
     window.addEventListener('beforeunload', () => {});
+    if (Net.practice) return afterSplash();                 // came from the gatehouse, or from a link: no title screen
     splash();
   }
+  /* what 44_practice.js needs of this file */
+  const kit = { show, topbar, back, gear, rule, tap, L, avatar: () => fullAvatar(), friendly, toast, corner: el => Art.corners(el) };
   function go(step, arg) { ({ splash, name: nameStep, familiar: familiarStep, gatehouse, join: joinStep, invite: invitation, lobby, game: gameScreen, settings, howto: howTo })[step](arg); }
   Object.defineProperty(UI, 'current', { get: () => cur, configurable: true });
   return { init, render, toast, sheet, confirm, settings, howTo, go, reconnecting };

@@ -366,7 +366,7 @@
   let lastTick = -1;
   function tick() {
     const v = T.v, st = v && v.step; if (!T.el) return;
-    if (!st || st.deadline == null || T.playing || v.paused || stepId !== st.id) { fuse.el.classList.remove('on', 'hot'); return; }
+    if (!st || st.deadline == null || Net.practice || T.playing || v.paused || stepId !== st.id) { fuse.el.classList.remove('on', 'hot'); return; }
     const t = now(), tot = Math.max(1, st.deadline - st.opensAt), left = st.deadline - t, f = clamp(left / tot, 0, 1), s = Math.max(0, Math.ceil(left / 1000));
     fuse.el.classList.add('on'); vars(fuse.el, { '--f': f.toFixed(4) });
     if (fuse.s !== s) { fuse.s = s; $('.fn', fuse.el).textContent = s; }

@@ -65,7 +65,9 @@
       row(T.die(1, { size: 34, type: 'd12' }), 'Eclipse', 'A 1 counts nothing and halves your whole throw.'),
       row('star', 'Bell Shard, +' + k('SHARD', 2) + ' Glow', 'For the hardest blow of a toll.'),
       row('flame', 'Last Light, +' + k('LAST_LIGHT', 4) + ' Glow', 'For the hardest blow of the toll that breaks the bell.'),
-      row('dice', 'Dice you never throw', 'Each is +1 Glow if the bell breaks, and −1 if it still rings.')));
+      row('dice', 'Dice you never throw', 'Each is +1 Glow if the bell breaks, and −1 if it still rings.'),
+      row('lantern', 'Valour', '1 Glow for every ' + k('VALOR_DIV', 8) + ' damage you deal over the whole Long Bell.'),
+      row('spell', 'Spells', 'Each after-roll spell works once in the whole Long Bell.')));
   }
 
   /* ================================================================== 2. THE BELL
@@ -228,13 +230,15 @@
       const n = S.dice, r = N - n; big.textContent = N === 0 ? 'No dice left' : n ? 'Hurl ' + n : 'Hold back';
       rest.textContent = N === 0 ? '' : r ? (last ? 'keep ' + r : 'save ' + r + ' for later') : 'everything you have';
       D.forEach((d, i) => { d.classList.toggle('up', i < n); d.setAttribute('aria-pressed', String(i < n)); }); dec.disabled = !n; inc.disabled = n >= N;
-      guess.textContent = N === 0 ? 'Your dice are spent. Cheer for the others.' : last && r ? (r === 1 ? 'The one you keep' : 'Each one you keep') + ': +1 Glow if the bell breaks, −1 if it rings on.' : n ? 'Worth about ' + Math.max(1, Math.round(n * (vil(v) === 'warden' ? 5.2 : 5.9))) + ' against a Heart of ' + c.heart + '.' : 'Nothing thrown, nothing won this toll.';
+      guess.textContent = N === 0 ? 'Your dice are spent. Cheer for the others.' : last && r ? (r === 1 ? 'The one you keep' : 'Each one you keep') + ': +1 Glow if the bell breaks, −1 if it rings on.' : n ? 'Worth about ' + about(v, n) + ' against a Heart of ' + c.heart + '.' : 'Nothing thrown, nothing won this toll.';
     };
     const set = (n, quiet) => { n = clamp(n, 0, N); if (n === S.dice || (T.ctl && T.ctl.locked)) return; const up = n > S.dice; S.dice = n; paint(); if (!quiet) { snd('spark', { vol: .45, pitch: .8 + n * .07 }); buzz(up ? 12 : 6); } onChange(); };
     for (let i = 0; i < N; i++) { const d = h('button.fp-d', { 'data-pick': i + 1, 'aria-label': 'Hurl ' + (i + 1), 'aria-pressed': 'false' }, T.die(12, { size: sz, type: 'd12', yaw: (i % 3 - 1) * .2 })); d.addEventListener('click', () => set(i < S.dice ? (i === S.dice - 1 ? i : i + 1) : i + 1)); D.push(d); row.appendChild(d); }
     dec.addEventListener('click', () => set(S.dice - 1)); inc.addEventListener('click', () => set(S.dice + 1));
     paint(); return { el, set };
   }
+  /* what n Moon dice deal on average: dark faces count nothing and one of them halves the throw; a Full Moon brings a bonus die */
+  const about = (v, n) => { const ef = ecl(v, v.me, []), iron = vil(v) === 'warden'; let mu = 0; for (let f = 1; f <= 12; f++) mu += ef.includes(f) || (iron && f >= 2 && f <= 4) ? 0 : f; mu = mu / 12 + (iron ? 5.2 : 5.9) / 12; const q = (12 - ef.length) / 12; return Math.max(1, Math.round(n * mu * (.5 + .5 * Math.pow(q, n - 1)))); };
   const startDice = (c, v) => Math.min(c.resolve, Math.ceil(c.resolve / Math.max(1, v.fin.tolls - v.fin.toll + 1)));
   const steps = {
     commit(TT, c, v) {
@@ -432,7 +436,7 @@
       if (i) return; anim(ft, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 0, transform: 'translateY(14px)', offset: .5 }, { opacity: 1, transform: 'none' }], { duration: 2600, fill: 'none' });
       [900, 2100].forEach(ms => timers.push(setTimeout(() => { if (alive() && !rested) { bell.toll(.9); sfx('toll', { vol: .8 }); hz(H.roll); } }, ms)));
     });
-    cue(900, i => { stage.replaceChildren(reck); el.dataset.act = 'reck'; bell.destroy(); for (const p of ids) place(p, true); lead(); caption('The Reckoning', 'The lanterns are counted', 'Every lantern stands at the Glow it carried into the Long Bell.'); if (!i) sfx('page'); });
+    cue(900, i => { stage.replaceChildren(reck); el.dataset.act = 'reck'; bell.destroy(); for (const p of ids) place(p, true); lead(); caption('The Reckoning', 'The lanterns are counted', 'Every lantern stands at its Glow after the last toll, Bell Shards included.'); if (!i) sfx('page'); });
     const val = Object.fromEntries(ids.map(p => [p, row(p).valor || 0])), VD = k('VALOR_DIV', 8);
     if (ids.some(p => val[p])) cue(1800, i => { caption('For blows on the bell', 'Valour', '1 Glow for every ' + VD + ' damage dealt to the Heart.'); give(val, i); });
     if (fallen && ids.some(p => row(p).lastLight)) cue(1800, i => { caption('For the breaking blow', 'Last Light', names(r.lastLight || []) + (r.lastLight.length > 1 ? ' share ' : (isMe(r.lastLight[0]) ? ' take ' : ' takes ')) + k('LAST_LIGHT', 4) + ' Glow.'); give(Object.fromEntries(ids.map(p => [p, row(p).lastLight || 0])), i); });
@@ -490,7 +494,7 @@
       /* 7 the halfway snapshot, and the same term again */
       const hf = ch.halfway || [], last = [];
       if (hf.length) last.push(h('div.en-half', null, hf.map((x, i) => { const end = ST.find(s => s.p === x.p) || {}, d = (i + 1) - (end.place || i + 1); return vars(h('div.en-hr', null, h('b.en-pl', null, T.ord(i + 1)), avatar(x.p, 30), h('b', null, nm(x.p)), h('span', null, x.glow + ' Glow'), h('i.' + (d > 0 ? 'up' : d < 0 ? 'down' : 'same'), null, d > 0 ? 'finished ' + T.ord(end.place) + ', up ' + d : d < 0 ? 'finished ' + T.ord(end.place) + ', down ' + (-d) : 'held ' + T.ord(end.place))), cols(x.p)); })));
-      last.push(h('p.en-note', null, 'Every evening at Mistlecroft is dealt differently: another villain, other challenges, new Ambitions.'));
+      last.push(h('p.en-note', null, 'Every evening at Mistlecroft is a new draw of villain, challenges and Ambitions.'));
       if (v.host === v.me) last.push(h('button.btn.small.glass', { onclick: () => { snd('tap'); Net.send('rematch', { same: true }); } }, 'Play this exact term again'));
       P1.push(page('Halfway through', 'How it stood', last));
       return P1;

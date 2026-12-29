@@ -1,6 +1,6 @@
 # Handoff: SCREENS (the frame, arrival, Corridor, results)
 
-**Corrected 30 December.** This note was written before the files were committed and was out of date in four places:
+**Corrected 29 December.** This note was written before the files were committed and was out of date in four places:
 - Everything is committed. `src/41_table.js` is edited directly. The scratch folder, `parts/` and `build.sh` no longer exist as
   sources: ignore `dev/screens/parts/` and never run `dev/screens/build.sh`.
 - The finale and the ending now have their own screens (`src/43_finale.*`, see `HANDOFF_FINALE.md`).

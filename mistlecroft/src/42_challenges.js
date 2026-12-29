@@ -80,7 +80,7 @@
   }
   const BLUFFS = ['“Not a single Star. Honestly.”', '“Somebody here has three.”', '“I would guess low, if I were you.”', '“Would I lie to you?”', '“Two under my wings. Trust me.”', '“This is the best roll of my life.”', '“Look at that face. That is a liar.”'];
   UI.registerChallenge('wager', {
-    pitch: ['Roll three dice in secret, and show the table just one.', 'Then guess how many Stars, the fives and sixes, lie under every wing.'],
+    pitch: ['Roll three dice in secret, and show the table just one.', 'Then guess how many Stars, the fives and sixes, there are on all the dice, shown and hidden.'],
     caption: 'Show one, hide two, trust nobody.',
     note: r => { const e = lastEv('wager'); if (!e) return ''; const g = e.guesses[r.p], d = Math.abs(g - e.actual); return 'Guessed ' + g + (d ? ', off by ' + d : ', spot on') + ' · ' + plural(r.score, 'point'); },
     mount(T, v) {
@@ -152,7 +152,7 @@
   });
   function wagerGuess(T, c, v, B) {
     const f = c.fields[0], S = T.sel, L = B.line, seen = B.seen(v), hid = B.hidden(v); B.stage('guess'); L.known(seen, hid); B.cap('Only you can see these');
-    const paint = () => { const g = S.guess; if (g == null) { L.head('?', 'Stars in all'); L.value(null); T.say('How many Stars lie under every wing?'); } else { L.head(g, g === 1 ? 'Star in all' : 'Stars in all'); L.value(g); T.say(g < seen ? 'You can already see ' + seen : g > seen + hid ? 'More than there can be' : g === seen ? 'You say nobody is hiding a Star' : 'You say they hide ' + plural(g - seen, 'Star')); } dn.disabled = g != null && g <= f.min; up.disabled = g != null && g >= f.max; };
+    const paint = () => { const g = S.guess; if (g == null) { L.head('?', 'Stars in all'); L.value(null); T.say('How many Stars on all the dice, shown and hidden?'); } else { L.head(g, g === 1 ? 'Star in all' : 'Stars in all'); L.value(g); T.say(g < seen ? 'You can already see ' + seen : g > seen + hid ? 'More than there can be' : g === seen ? 'You say nobody is hiding a Star' : 'You say they hide ' + plural(g - seen, 'Star')); } dn.disabled = g != null && g <= f.min; up.disabled = g != null && g >= f.max; };
     const set = g => { if (T.ctl && T.ctl.locked) return; g = clamp(g, f.min, f.max); if (g === S.guess) return; const was = S.guess; S.guess = g; snd('tick', { vol: .8, pitch: 1 + g / f.max * .8 }); buzz(6); paint(); if (was != null) anim(L.big, [{ transform: `translateY(${g > was ? 10 : -10}px)`, opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 200, fill: 'none' }); T.changed(); };
     const base = () => S.guess == null ? seen + Math.round(hid / 3) : S.guess, dn = h('button.sp-b', { 'data-pick': 1, 'aria-label': 'Fewer Stars', html: Art.icon('minus', 24), onclick: () => set(S.guess == null ? base() : S.guess - 1) }), up = h('button.sp-b', { 'data-pick': 1, 'aria-label': 'More Stars', html: Art.icon('plus', 24), onclick: () => set(S.guess == null ? base() : S.guess + 1) }), head = $('.wl-h', L.el); head.prepend(dn); head.append(up);
     B.foot(plural(seen, 'Star') + ' in sight, ' + plural(hid, 'die', 'dice') + ' hidden'); L.on(set); paint();

@@ -95,9 +95,9 @@ Object.assign(Art, (function () {
   /* Houses (lead direction): copper & cream fox, sage & plum hare, teal & pearl heron, indigo & silver moth.
      c = field colour, d = deep shade, l = light, e = emblem colour, rim = frame metal. Art.setHouses() can override. */
   let HOUSES = {
-    emberwick: { id: 'emberwick', e2: '#e7b48a', name: 'Emberwick', c: '#c4733f', d: '#4e2411', l: '#f3e3c6', e: '#f6ead2', rim: 'copper', emblem: 'foxmark', animal: 'fox', colours: 'copper and cream', motto: 'Light the next one', power: 'Kindle', perk: 'Once a game, set one Wand die to 6.' },
+    emberwick: { id: 'emberwick', e2: '#e7b48a', name: 'Emberwick', c: '#c4733f', d: '#4e2411', l: '#f3e3c6', e: '#f6ead2', rim: 'copper', emblem: 'foxmark', animal: 'fox', colours: 'copper and cream', motto: 'Light the next one', power: 'Kindle', perk: 'Once a game, in a challenge, set one Wand die to 6.' },
     fernhollow: { id: 'fernhollow', e2: '#a8709a', name: 'Fernhollow', c: '#93ab8c', d: '#4a2342', l: '#dfe8d6', e: '#5c2a52', rim: 'gold', emblem: 'haremark', animal: 'hare', colours: 'sage and plum', motto: 'Slow roots, tall towers', power: 'Rootcraft', perk: 'Once a game, brew any known potion from any 2 ingredients.' },
-    tidewell: { id: 'tidewell', e2: '#9fd6cf', name: 'Tidewell', c: '#2b8f8c', d: '#0d3a3c', l: '#eef0e8', e: '#f2f1ea', rim: 'pearl', emblem: 'heronmark', animal: 'heron', colours: 'teal and pearl', motto: 'Every tide returns', power: 'Undertow', perk: 'Once a game, change your choice after the reveal.' },
+    tidewell: { id: 'tidewell', e2: '#9fd6cf', name: 'Tidewell', c: '#2b8f8c', d: '#0d3a3c', l: '#eef0e8', e: '#f2f1ea', rim: 'pearl', emblem: 'heronmark', animal: 'heron', colours: 'teal and pearl', motto: 'Every tide returns', power: 'Undertow', perk: 'Once a game, after the reveal, change your Duel target, your mirror or your rune.' },
     stormcrest: { id: 'stormcrest', e2: '#9aa3d8', name: 'Stormcrest', c: '#3d3f94', d: '#16173f', l: '#d6dbe6', e: '#dfe3ec', rim: 'silver', emblem: 'mothmark', animal: 'moth', colours: 'indigo and silver', motto: 'Ride the loud weather', power: 'Tailwind', perk: 'Once a game, also take another door’s shared reward.' }
   };
   function setHouses(list) {

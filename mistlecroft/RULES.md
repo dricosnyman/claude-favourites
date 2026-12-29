@@ -80,11 +80,11 @@ You are first-year students at **Mistlecroft Academy**, which rises from a valle
 | Clock | What happens |
 |---|---|
 | 0:00–1:00 | Join with a code or link; pick a familiar and a hat. A 20-second cold open: the misty valley, the lanterns, the villain's silhouette. |
-| 1:00–4:00 | Lantern Rite (house), spell draft (keep 2 of 3), Ambition (keep 1 of 2), term reveal, and a 30-second practice roll that teaches Sparks. |
+| 1:00–4:00 | Lantern Rite (house), spell draft (keep 2 of 3), Ambition (keep 1 of 2) and the term reveal. |
 | 4:00–7:15 | Challenge 1 (about 2:00), then Corridor 1 (about 1:15). |
 | 7:15–10:30 | Challenge 2 and Corridor 2. |
-| 10:30–13:45 | Challenge 3 and Corridor 3. Halfway: the Chronicle snapshots the standings. |
-| 13:45–17:00 | Challenge 4 and Corridor 4. |
+| 10:30–13:45 | Challenge 3 and Corridor 3. |
+| 13:45–17:00 | Challenge 4 and Corridor 4. Halfway: the Chronicle snapshots the standings (after challenge 4 of 7, 3 of 5, 2 of 3). |
 | 17:00–23:30 | Challenges 5 and 6, each with its Corridor. |
 | 23:30–26:45 | Challenge 7 and the **Last Corridor**. |
 | 26:45–30:30 | The Long Bell: 3 tolls of about 1:00 each, then the Last Light. |
@@ -163,7 +163,7 @@ Every challenge uses the same steps; multi-round challenges loop steps 2–6 for
 | **3. Second Look** | 8 s, only if someone is entitled | Everyone entitled by Kindlewink, Owlsight or the Quillsquid sees what they are entitled to, all at once, and may change their own choice. Watched players cannot change. | Watchers see the peeked choice; everyone else sees "someone is taking a second look…" |
 | **4. Reveal** | 3 s | Every choice, spell and potion flips at the same moment on every phone. *Undertow* (8 s), if declared, happens now. | The Circle: every avatar with its choice flipping face up. |
 | **5. Roll** | 6 s | Everyone who must roll rolls together; auto-roll at timeout. | Your dice big (shake or tap), rivals' dice small around the Circle. |
-| **6. Tweak** | `T_TWEAK` 12 s (ends when all tap Done) | Secretly submit Spark rerolls (1 Spark per die), **one QUICK spell** (if you cast no PREPARED spell this challenge) and any QUICK potions. Players can set an *auto-Spark* preset ("reroll my 1s"). The window is **skipped** when no player has a Spark, a potion or an uncast QUICK spell. | Your dice with a Spark button under each, plus your QUICK spells and potions. |
+| **6. Tweak** | `T_TWEAK` 12 s (ends when all tap Done) | Secretly submit Spark rerolls (1 Spark per die), **one QUICK spell** (if you cast no PREPARED spell this challenge) and any QUICK potions. The window is **skipped** when no player has a Spark, a potion or an uncast QUICK spell. | Your dice with a Spark button under each, plus your QUICK spells and potions. |
 | **7. Score** | 4 s | Resolve in the fixed order below, then score. At the end of the challenge, Glow flies into the lanterns. | The scoreboard animates, then the lanterns fill. |
 
 **One spell per challenge**, across all its rounds (PREPARED or QUICK). CORRIDOR spells are separate. Potions are unlimited, each single use. In multi-round challenges, a spell or potion affects only the round it is used in, unless its text says "this challenge" or depends on your final placement.
@@ -366,7 +366,7 @@ The raid also ends when nobody is inside, or after round 8, when everyone still 
 - **Choose** (50 s): whole-Moonbeam bids on any Lots (total ≤ 10). A bid of 0 is no bid.
 - **Reveal.** Each Lot goes to its highest bidder, who pays the bid; losing bids are returned. Ties go to a roll-off (Wand die; Sparks may reroll; ties reroll). A Lot with no bids is discarded.
 
-**Scoring (no Standard Awards).** Glow = ⌈kept Moonbeams ÷ 2⌉ (0–5), plus the Lots you won. For **consolation, Bounty and Defiance**, players are ranked by kept Moonbeams.
+**Scoring (no Standard Awards).** Glow = ⌈kept Moonbeams ÷ 2⌉ (0–5), plus the Lots you won. For **placement** (consolation, Bounty, Defiance, the Ambitions that count placings, the Hollow Choir's last place and the final tie-break), players are ranked by kept Moonbeams.
 
 **Lots (9).** *Gilded Tome* (look at 3 spells, take 1 on its gold side) · *Potion Crate* (2 random potions) · *Spark Jar* (3 Sparks) · *Herb Bundle* (3 ingredients of your choice) · *Tutor's Hour* (gild up to 2 of your spells) · *Creature Treats* (+4 Bond) · *Lantern Oil* (4 Glow) · *Night Key* (+1 Passage use and 1 Spark) · *Sealed Crate* (roll 2 Wand dice on winning: 2–5 two random ingredients; 6–8 a random potion; 9–11 a random gold spell; 12 six Glow).
 
@@ -576,7 +576,7 @@ One creature is drawn per term. It hatches from an egg and grows with the **tota
 | **Bramblewump**, a sulky thorn-furred beast that sneezes sparks | Emberroot | Q, once per challenge: reroll one of your dice. | Q, once per challenge: one rival −2 to a roll total (a hex). | Gain 1 Spark at each challenge's start. Finale: your first Eclipse in each toll is rerolled free. |
 | **Lanterntoad**, a pudding-round toad with a glowing throat | Starsalt | Q, once per challenge: +1 to one roll total. | Gain 1 Glow at each Workshop's start. | Each of your Surges adds +2. Finale: your Full Moons count 14. |
 | **Puddlewisp**, a giggling fountain spirit | Dewcap | Gain 1 random ingredient at each Workshop's start. | At a shared door you pick first, ignoring Priority order. | When brewing, one ingredient of a recipe may be any type. Finale: once, after a roll, reroll all your Moon dice free. |
-| **Thunderlark**, a storm-feathered songbird | Stormseed | Gain 1 Spark the first time you Surge in each challenge. | Q, once per challenge: a free Starfall (base side). | Your hexes are 2 stronger. Finale: +3 damage in each toll you commit 1 or more dice. |
+| **Stormlark** (id `thunderlark`), a storm-feathered songbird | Stormseed | Gain 1 Spark the first time you Surge in each challenge. | Q, once per challenge: a free Starfall (base side). | Your hexes are 2 stronger. Finale: +3 damage in each toll you commit 1 or more dice. |
 | **Mosshorn**, a tiny stag with a garden on its antlers | Moonmoss | Gain 1 Spark whenever you are alone at a door or take a Passage. | Gilding costs you 2 ingredients of any types. | P, once per challenge: a free Shroud (base side). Finale: your Eclipses count 0 but never halve your toll. |
 | **Quillsquid**, a pocket squid that writes in glowing ink | Frostfern | At each Workshop's start, see one rival's spellbook. | P, once per challenge: a free Kindlewink (base side). | You may cast 1 extra spell per challenge. Finale: each of your QUICK spells may be cast twice. |
 
@@ -614,7 +614,7 @@ Each villain has an **evening rule**, a **finale rule**, and the voice of the Wa
 
 **2. The Hollow Choir**, grey ghosts in choir robes who sing the voices out of the living. Not used at N = 2.
 - *Evening, Stolen Voices*: after each challenge, the last-placed player chooses a rival to be **Shushed** until the end of the next challenge (15 s; the first tied-last player in Priority order chooses; the default is the Brightest, or otherwise a random rival).
-- *Finale, Requiem*: in tolls 2 and 3, the player(s) with the most damage in the previous toll cannot cast spells (potions are allowed).
+- *Finale, Requiem*: in every toll after the first, the player(s) with the most damage in the previous toll cannot cast spells (potions are allowed).
 
 **3. The Rust Warden**, an empty suit of armour that walks the bridges with a ring of a thousand keys.
 - *Evening, Lockdown*: each Corridor shows one fewer extra door (minimum: the Library plus 1). Everyone has 3 Passage uses. Each Corridor in which 3 or more players share a door: Dusk +1.
@@ -863,5 +863,5 @@ Generated from the game log with templates (no free text), and shareable as a sc
 7. **The Long Bell**: the Heart toll by toll, the Shards, and who struck the Last Light.
 8. **Ambitions**: each revealed as achieved or failed.
 9. **Superlatives** (one per player, never mean): *Bravest Crash*, *Silver Tongue*, *Golem Whisperer*, *Lantern of Patience*, *The Unshushable* and others, chosen by log heuristics.
-10. **The halfway snapshot**: the standings after challenge 3.
+10. **The halfway snapshot**: the standings after challenge 4 of 7 (3 of 5, 2 of 3).
 11. **Replay seed**: "Play this exact term again" uses the same setup with new dice.

@@ -35,7 +35,7 @@ This note is for a Claude session that takes over with only this repository. Rea
 - **Vercel** project `mistlecroft` (`prj_MtSwo0wusmilzcd0UlVqrbQPCnWM`, team `team_tn45WJ0FpcwL8ifGNIy7hRt8`). Pushing does NOT publish. To publish, create a production deployment with the Vercel tools: `gitSource` = github, org `dricosnyman`, repo `claude-favourites`, this branch, `project: mistlecroft`, `target: production`. Settings are in `vercel.json`. Then open the site and check it.
 - A cloud session needs these hosts allowed: `dczcuklexllvrnoniecw.supabase.co`, `mistlecroft.vercel.app`.
 
-## State (30 December 2026)
+## State (29 December 2026)
 - Whole games run with four phones in local mode: 474 engine tests and the 28 checks of `tools/e2e.js` pass.
 - **The live site is behind this branch.** It shows `9f31f94`. The owner publishes; a session does not.
 - Own screens: arrival, Duel of Lanterns, Gargoyle's Wager, results, Corridor, **the Long Bell, the ending and the Chronicle**

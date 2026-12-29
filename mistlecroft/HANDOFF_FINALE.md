@@ -33,7 +33,7 @@ now only a fallback.
 - Small phones and landscape have their own rules at the end of each part of `43_finale.css`. At 360×640 the pouch moves beside
   the avatar while choosing, and while rerolling with spells on offer the bell gives way to a "Heart N" chip.
 
-## Tested (local mode, headless Chromium, 29–30 December)
+## Tested (local mode, headless Chromium, 29 December)
 | What | Result |
 |---|---|
 | Whole finales by touch on one phone, bots on the others: 2, 4, 5 and 6 players; all five villains; bell broken in toll 2 and 3, villain enduring; a Long Night of 4 tolls | 0 console errors, nobody stuck |

@@ -4,7 +4,7 @@ For someone new to this project. Mistlecroft is a party game for 2–6 phones. `
 
 **Owner's files:** `src/10_engine.js`, `tools/sim.js`, `tools/test.js`, `RULES.md` (numbers), `BALANCE.md`, `dev/balance/`. `view()` may gain fields but never lose or change one. A rule change needs the lead's approval.
 
-**State:** 474 tests pass and nothing is half done. `tools/e2e.js` (local) was run on 30 December after the changes below: 28 checks pass. No long check (`--check`) has been run on them either; before them, 20,000 games had no error.
+**State:** 474 tests pass and nothing is half done. `tools/e2e.js` (local) was run on 29 December after the changes below: 28 checks pass. No long check (`--check`) has been run on them either; before them, 20,000 games had no error.
 
 ## The lead's six decisions
 1. **7 challenges by default:** done (lobby, engine default, Ambition numbers, RULES). Judge H1–H24 at 4 players and 7 challenges; check other sizes only for H10, H12 and length.
@@ -45,5 +45,5 @@ The aim is toll 2 at 50% or less and survival at 20% or less. Only `balanced` st
 3. Headline checks: `--games 2000 --mix all8 --length long --players N` for N = 2, 3, 5, 6, and `--length standard` for N = 4.
 4. Write BALANCE.md from the draft, then update RULES §10.2 and §13 with the 7-challenge numbers.
 5. Final checks: `node tools/sim.js --test`; `node tools/sim.js --games 4000 --mix all8 --players N --check` for N = 2–6; `node tools/build.js --out /tmp/dist`; `node tools/e2e.js --dist /tmp/dist`.
-6. Done 30 December: the Darkened Door text in `src/41_table.js` now says "If anyone comes, Dusk rises by 1".
+6. Done 29 December: the Darkened Door text in `src/41_table.js` now says "If anyone comes, Dusk rises by 1".
 7. Delete this file when nothing is open.

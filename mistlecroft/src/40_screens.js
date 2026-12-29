@@ -113,7 +113,7 @@ Object.assign(UI, (function () {
         h('div.spacer'),
         h('div.stack.center', { style: { opacity: 0, animation: 'riseIn 1s 2.9s var(--ease-out) both', gap: '14px' } },
           h('div.tap-hint', null, 'Tap to enter'),
-          h('div.t-small.splash-foot', null, '2–6 players · a phone each · about 45 minutes')));
+          h('div.t-small.splash-foot', null, '2–6 players · a phone each · about 40 minutes')));
       el.appendChild(col);
       el.addEventListener('click', () => { tap(); try { Audio.play('chime'); } catch (e) {} afterSplash(); }, { once: true });
       return el;
@@ -378,11 +378,11 @@ Object.assign(UI, (function () {
     const close = sheet(body);
   }
   const HOWTO = [
-    { art: () => Art.card({ type: 'challenge', title: 'Spire Race', text: 'Push your luck round the weathervanes.', art: 'broom', size: 132 }), t: 'One evening, one term', b: 'A game is a single school term: a handful of short magical challenges, a different mix every night. About 45 minutes, one winner.' },
+    { art: () => Art.card({ type: 'challenge', title: 'Spire Race', text: 'Push your luck round the weathervanes.', art: 'broom', size: 132 }), t: 'One evening, one term', b: 'A game is a single school term: a handful of short magical challenges, a different mix every night. About 40 minutes, one winner.' },
     { art: () => { const w = h('div.row.center', { style: { gap: '0' } }); const s = Art.seal({ color: '#8e1f2c', glyph: 'eye', size: 84 }); w.appendChild(Art.card({ type: 'spell', title: 'Kindlewink', text: 'Peek at a rival’s choice.', art: 'eye', size: 112, flipped: true })); s.style.marginLeft = '-24px'; w.appendChild(s); return w; }, t: 'Choose in secret', b: 'Every challenge starts with a secret choice on your own phone. Then every phone reveals at the same moment — nobody waits for anybody.' },
-    { art: () => { const w = h('div', { style: { width: '220px', height: '150px' } }); const d = Art.dice(w, { height: 150 }); setTimeout(() => d.show([6, 3], { colors: ['amber', 'verd'] }), 60); return w; }, t: 'Roll for glory', b: 'Dice decide how well it went — but your spells, potions and choices bend the odds. A six SURGES for a bonus; a one FIZZLES.' },
+    { art: () => { const w = h('div', { style: { width: '220px', height: '150px' } }); const d = Art.dice(w, { height: 150 }); setTimeout(() => d.show([6, 3], { colors: ['amber', 'verd'] }), 60); return w; }, t: 'Roll for glory', b: 'Dice decide how well it went — but your spells, potions and choices bend the odds. In many challenges a six SURGES for a bonus die, and a one FIZZLES.' },
     { art: () => { const w = h('div.lantern-row', { style: { gap: '14px' } }); [[0, 14], [1, 22], [2, 9]].forEach(([c, v]) => w.appendChild(Art.lantern({ color: c, value: v, max: 30, size: 70 }))); return w; }, t: 'Fill your lantern', b: 'Points are Glow, and they fill your lantern. Spells, potions and ingredients carry over between challenges, so plan for the whole night.' },
-    { art: () => Art.card({ type: 'gloam', title: 'The Gloam Stirs', text: 'It drains the brightest lantern.', art: 'gloam', size: 132 }), t: 'Beware the Gloam', b: 'A living dusk hunts whoever shines brightest. In the finale every phone rolls against it, and the last light can still steal the Cup.' }
+    { art: () => Art.card({ type: 'gloam', title: 'A Villain Wakes', text: 'A different one every evening.', art: 'gloam', size: 132 }), t: 'A villain wakes', b: 'Each evening has one of five villains with its own rule, and Dusk makes it stronger. In the finale every phone rolls against it, and the last light can still steal the Cup.' }
   ];
   function howTo() {
     const track = h('div.htp-track'); const dots = h('div.htp-dots');

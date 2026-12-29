@@ -18,6 +18,8 @@
   /* tunables (Net.config; tests may change them before joining) */
   const CFG = {
     botAfter: 20000,     // a seated player offline this long becomes a "ghost" the referee plays for
+    idleAfter: 10000,    // a connected player who missed the last timer and has not touched the screen since: the ghost waits this long per choice
+    idleHidden: 3000,    // the same, when that phone's screen is off or the game is in the background
     grace: 700,          // the referee waits this long past a deadline before posting `timeout`
     backupStep: 3500,    // each backup referee (2nd, 3rd... online seat) waits this much longer
     gapWait: 300,        // wait for a missing seq this long before fetching it
@@ -219,6 +221,18 @@
     if (pid === Net.me) return !hidden();
     const m = S.presMeta.get(pid); return m ? m.vis !== false : true;
   }
+  /* RULES §4 Ghost: after a missed timer the ghost plays the seat until the player is back. A touch of the screen
+     (tch = the miss it answers, shared through presence) or a move of their own brings them back. */
+  function missedOf(pid) { const g = S.state && S.state.g, P = g && g.P && g.P[pid]; return (P && S.state.phase !== 'over' && P.missed) || 0; }
+  function idleSeat(pid) {
+    const n = missedOf(pid); if (!n) return false;
+    return (pid === Net.me ? S.tch : (S.presMeta.get(pid) || {}).tch || 0) !== n;
+  }
+  function touched() {
+    if (!S.room || !Net.me) return;
+    const n = missedOf(Net.me); if (!n || S.tch === n) return;
+    S.tch = n; retrack(); presenceChanged(false);
+  }
   function refInfo() {
     const seat = seats();
     const cand = seat.filter(pid => Net.online.has(pid));
@@ -248,14 +262,16 @@
   function presenceChanged(force) {
     const ri = S.room ? refInfo() : { seat: [], referee: null };
     let g = Net.ghosts;
-    if (S.subOk) { g = new Set(); for (const pid of ri.seat) if (pid !== Net.me && offlineFor(pid) >= CFG.botAfter) g.add(pid); }
-    const changed = !setEq(g, Net.ghosts) || ri.referee !== Net.referee;
-    Net.ghosts = g; Net.referee = ri.referee;
+    if (S.subOk) { g = new Set(); for (const pid of ri.seat) if (pid !== Net.me && (offlineFor(pid) >= CFG.botAfter || idleSeat(pid))) g.add(pid); }
+    if (Net.me && S.tch && !missedOf(Net.me)) S.tch = 0;
+    const asleep = !!(Net.me && S.room && idleSeat(Net.me));
+    const changed = !setEq(g, Net.ghosts) || ri.referee !== Net.referee || asleep !== Net.asleep;
+    Net.ghosts = g; Net.referee = ri.referee; Net.asleep = asleep;
     if (changed || force) emit('presence', Net.online, { ghosts: Net.ghosts, referee: Net.referee });
   }
   function retrack() {
     if (!S.sub || !S.room) return;
-    if (Net.me) { S.lastTrack = Date.now(); S.sub.track({ vis: !hidden(), hb: S.hbBase + (++S.hbN) }); }
+    if (Net.me) { S.lastTrack = Date.now(); S.sub.track({ vis: !hidden(), hb: S.hbBase + (++S.hbN), tch: S.tch || 0 }); }
     refreshOnline();
   }
 
@@ -460,7 +476,7 @@
     Net.room = room.code; Net.roomId = room.id; Net.seed = room.seed; Net.me = null;
     S.log = []; S.buf.clear(); S.applied = 0; S.nonces.clear(); S.firstJoin.clear(); S.dups = 0;
     S.synced = false; S.fetchFails = 0; S.lastEvent = Date.now(); S.ref.clear(); S.need.clear(); S.offSince.clear(); S.acted.clear(); S.unverified.clear(); S.presMeta = new Map(); S.heard.clear(); S.hbSeen.clear();
-    S.presenceSince = 0; S.subOk = false; S.everSub = false; S.openedAt = Date.now();
+    S.presenceSince = 0; S.tch = 0; Net.asleep = false; S.subOk = false; S.everSub = false; S.openedAt = Date.now();
     S.state = Net.state = freshState(room); Net.seq = 0;
     S.syncP = new Promise(r => { S.syncRes = r; });
     dlog('open room', room.code, room.id, 'key', S.subKey, 'as', asMe);
@@ -623,13 +639,20 @@
     }
     if (Date.now() < (S.settleUntil || 0)) return;
     for (const pid of ri.seat) {
-      if (pid === Net.me || Net.online.has(pid) || offlineFor(pid) < CFG.botAfter) continue;
+      if (pid === Net.me) continue;
+      const gone = !Net.online.has(pid) && offlineFor(pid) >= CFG.botAfter, idle = !gone && idleSeat(pid);
+      if (!gone && !idle) continue;
       let a = null; try { a = Engine.bot(st, pid, 'default'); } catch (e) { console.error('[net] Engine.bot', e); }
       if (!a || !a.kind) continue;
       const act = { kind: a.kind, payload: a.payload || {} };
       const key = 'B|' + pid + '|' + JSON.stringify(act) + '|' + dl;
       if (!S.need.has(key)) { S.need.set(key, Date.now()); if (S.need.size > 300) S.need.delete(S.need.keys().next().value); }
       if (Date.now() - S.need.get(key) < delay) continue;      // backups give the referee time to handle this decision
+      if (idle) {                                              // connected but not playing: leave a moment to come back
+        const ik = 'I|' + pid + '|' + dl;
+        if (!S.need.has(ik)) S.need.set(ik, Date.now());
+        if (Date.now() - S.need.get(ik) < delay + (Net.online.has(pid) && visOf(pid) ? CFG.idleAfter : CFG.idleHidden)) continue;
+      }
       if (!refAllowed(key)) continue;
       refMark(key);
       return refPost('bot', { for: pid, action: act }, 'ghost ' + pid);
@@ -657,7 +680,7 @@
       return mkErr(m, error && error.code || '', status || 0, undefined);
     };
     const row1 = d => Array.isArray(d) ? d[0] : d;
-    const presMap = st => { const m = new Map(); for (const k in st) { const metas = st[k] || []; m.set(k, { vis: metas.some(x => x && x.vis !== false), hb: metas.map(x => x && x.hb).join(',') }); } return m; };
+    const presMap = st => { const m = new Map(); for (const k in st) { const metas = st[k] || []; m.set(k, { vis: metas.some(x => x && x.vis !== false), hb: metas.map(x => x && x.hb).join(','), tch: Math.max(0, ...metas.map(x => (x && x.tch) || 0)) }); } return m; };
 
     return {
       name: 'supabase',
@@ -791,7 +814,7 @@
       if (S.simOffline) return;
       if (m.t === 'res') { if (m.to === cid) { const p = pend.get(m.id); if (p) p.settle(m); } return; }
       if (m.t === 'ins') { deliver(m.row); return; }
-      if (m.t === 'pres') { for (const s of subs) if (s.room.id === m.room && !s.paused) s.peer(m.pid, m.vis); return; }
+      if (m.t === 'pres') { for (const s of subs) if (s.room.id === m.room && !s.paused) s.peer(m.pid, m.vis, m.tch); return; }
       if (m.t === 'bye') { for (const s of subs) if (s.room.id === m.room && s.peers.delete(m.pid)) s.emitPres(); return; }
       if (m.t === 'srv-hello') {                       // a new server tab took over: tell it what we know, then catch up
         if (!server.active) post({ t: 'have', rooms: known() });
@@ -810,12 +833,12 @@
         const beat = () => {
           if (!sub.meta || !sub.key || sub.paused || sub.closed || S.simOffline) return;
           sub.lastBeat = Date.now();
-          post({ t: 'pres', room: room.id, pid: sub.key, vis: !!sub.meta.vis });
+          post({ t: 'pres', room: room.id, pid: sub.key, vis: !!sub.meta.vis, tch: sub.meta.tch || 0 });
         };
-        sub.emitPres = () => { const m = new Map(); for (const [pid, v] of sub.peers) m.set(pid, { vis: v.vis, hb: v.t }); h.presence(m); };
-        sub.peer = (pid, vis) => {
+        sub.emitPres = () => { const m = new Map(); for (const [pid, v] of sub.peers) m.set(pid, { vis: v.vis, hb: v.t, tch: v.tch }); h.presence(m); };
+        sub.peer = (pid, vis, tch) => {
           const old = sub.peers.get(pid);
-          sub.peers.set(pid, { t: Date.now(), vis: vis !== false });
+          sub.peers.set(pid, { t: Date.now(), vis: vis !== false, tch: tch || 0 });
           if (!old) beat();                    // greet newcomers at once
           sub.emitPres();
         };
@@ -1003,6 +1026,7 @@
     catch (e) { S.be = null; report('Could not start the connection: ' + e.message, { code: 'init', fatal: true }); return; }
     dlog('init', want, 'debug on');
     if (typeof document !== 'undefined') {
+      for (const t of ['pointerdown', 'keydown']) document.addEventListener(t, () => { try { touched(); } catch (e) {} }, { capture: true, passive: true });
       document.addEventListener('visibilitychange', () => {
         if (hidden()) { S.hiddenAt = Date.now(); retrack(); return; }
         const away = S.hiddenAt ? Date.now() - S.hiddenAt : 0; S.hiddenAt = 0;
@@ -1146,7 +1170,7 @@
     watch, resume, rejoin, lastRoom, shareUrl, view,
     seats, seated: pid => seats().includes(pid || Net.me), now: serverNow, hash, debug,
     config: CFG, status: 'idle', backend: null, room: null, roomId: null, seed: null, seq: 0, invite: null,
-    online: new Set(), ghosts: new Set(), referee: null,
+    online: new Set(), ghosts: new Set(), referee: null, asleep: false,
     _send: send, _simOffline: simOffline
   });
   Object.defineProperty(Net, 'log', { get: () => S.log, enumerable: true, configurable: true });

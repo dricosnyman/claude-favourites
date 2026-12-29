@@ -122,6 +122,11 @@ async function main() {
   const P = [];                                   // player slots
   async function newPage(slot) {
     const page = await slot.ctx.newPage();
+    await page.addInitScript(() => {                                              // say what was thrown when it is not an Error
+      const show = (k, r) => { if (r instanceof Error) return; let j; try { j = JSON.stringify(r); } catch (e) { j = String(r); } console.error('[thrown] ' + k + ' ' + (r && r.constructor && r.constructor.name) + ' ' + j); };
+      window.addEventListener('unhandledrejection', e => show('rejection', e.reason)); window.addEventListener('error', e => show('error', e.error));
+    });
+    page.on('console', m => { if (m.text().startsWith('[thrown]')) log(slot.name, m.text().slice(0, 300)); });
     page.on('pageerror', e => { pageErrors.push(slot.name + ': ' + e.message); log('PAGE ERROR', slot.name, e.message); });
     page.on('console', m => { if (DEBUG || m.type() === 'error') console.log('   ' + slot.name + ' |', m.text()); });
     slot.page = page; return page;
@@ -193,6 +198,18 @@ async function main() {
     await waitFor('referee timeout', async () => (await netlog(A)).slice(before).some(a => a.k === 'timeout'), 120000, 300);
     const tlog = (await netlog(A)).slice(before).find(a => a.k === 'timeout');
     check(true, 'deadline timeout posted by the referee', 'by ' + (P.find(s => s.me === tlog.p) || {}).name + ' after ' + ((Date.now() - tt) / 1000).toFixed(1) + ' s');
+    /* 4b. D is connected but idle: the ghost takes over after the missed timer, and a touch gives the seat back */
+    if (!ENGINE) {
+      const ib = (await netlog(A)).length, ti = Date.now();
+      const D = P.find(s => s.page === Dp || s === Dp) || {}, dMe = await ev(Dp, () => Net.me);
+      await waitFor('ghost plays for the idle player', async () => (await netlog(A)).slice(ib).some(a => a.k === 'bot' && a.f === dMe), 40000, 200);
+      const took = (Date.now() - ti) / 1000;
+      check(took < 25, 'connected but idle player is played by the ghost', took.toFixed(1) + ' s after the missed timer');
+      check(await ev(Dp, () => Net.asleep === true && !!document.querySelector('.ghost-note')), 'the idle phone says a ghost is playing');
+      await ev(Dp, () => { document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+      await waitFor('others see D back', () => ev(A, id => !Net.ghosts.has(id), dMe), 8000, 100);
+      check(await ev(Dp, () => !Net.asleep && !document.querySelector('.ghost-note')), 'a touch gives the seat back on every phone');
+    }
     await ev(Dp, () => { __E2E.paused = false; });
 
     /* 5. refresh mid-game */
@@ -235,14 +252,15 @@ async function main() {
     await R.page.close(); R.alive = false;                                     // the page just dies (no unload handlers)
     const others = alive();
     await waitFor('new referee posts', async () => (await netlog(others[0])).slice(rLen).some(a => (a.k === 'timeout' || a.k === 'bot') && a.p !== R.me), 90000, 300);
+    const tk2 = Date.now();
     const newRef = (await netlog(others[0])).slice(rLen).find(a => (a.k === 'timeout' || a.k === 'bot') && a.p !== R.me);
     const poster = P.find(s => s.me === newRef.p) || {};
     check(true, 'referee takeover after ' + R.name + ' (referee) closed', poster.name + ' posted ' + newRef.k + (newRef.f ? ' for ' + (P.find(s => s.me === newRef.f) || {}).name : '') + ' after ' + ((Date.now() - tk) / 1000).toFixed(1) + ' s');
     if (DEBUG || flag('--why')) for (const s of alive()) log('   ' + s.name + ' view: ' + JSON.stringify(await ev(s, () => { const d = Net.debug(); return { seats: d.seats, online: d.online, ghosts: d.ghosts, referee: d.referee, rank: d.myRank, names: Net.state.players.map(p => p.id + '=' + p.name) }; })));
     if (R !== C) {
       const cont = await waitFor('ghost C still botted after takeover', async () => (await netlog(others[0])).slice(rLen).some(a => a.k === 'bot' && a.f === C.me && a.p !== R.me) || DONE(await ev(others[0], () => Net.state)), 20000, 300)
-        .then(() => (Date.now() - tk) / 1000, () => -1);
-      check(cont >= 0 && cont < 15, 'existing ghost keeps being botted through the takeover', cont < 0 ? 'no bot for C within 20 s' : 'next bot move for C ' + cont.toFixed(1) + ' s after ' + R.name + ' left');
+        .then(() => (Date.now() - tk2) / 1000, () => -1);
+      check(cont >= 0 && cont < 15, 'existing ghost keeps being botted through the takeover', cont < 0 ? 'no bot for C within 20 s' : 'next bot move for C ' + cont.toFixed(1) + ' s after the new referee started');   // C may already have moved in the step that was waiting for the closed referee
     }
     const botR = await waitFor('bot plays for the closed referee', async () => (await netlog(others[0])).slice(rLen).some(a => a.k === 'bot' && a.f === R.me) || DONE(await ev(others[0], () => Net.state)), 90000, 300)
       .then(async () => { const hit = (await netlog(others[0])).slice(rLen).some(a => a.k === 'bot' && a.f === R.me); return hit ? (Date.now() - tk) / 1000 : null; }, () => -1);

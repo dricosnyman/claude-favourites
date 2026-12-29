@@ -10,6 +10,13 @@ const MC_ART = {'backdrop':['landscape','portrait'],'challenge':['cauldron_conte
     step('Art.images', () => { if (!Art.setImages) return; const base = window.MC_ART_BASE || 'art/', m = {}; for (const g in MC_ART) for (const n of MC_ART[g]) m[g + '/' + n] = base + g + '/' + n + '.webp'; Art.setImages(m); });
     step('Audio.init', () => Audio.init());
     step('UI.init', () => UI.init());
+    step('ghost notice', () => {
+      let el = null;
+      Net.on('presence', () => {
+        if (Net.asleep && !el) { el = h('div.ghost-note', { role: 'status' }, h('b', null, 'A Ghost is playing your seat'), h('span', null, 'Touch the screen to take over')); document.body.appendChild(el); }
+        else if (!Net.asleep && el) { el.remove(); el = null; }
+      });
+    });
     window.MC_READY = true;
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

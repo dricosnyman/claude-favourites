@@ -1,0 +1,6 @@
+.ghost-note { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); transform: translateX(-50%); z-index: 90; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 22px; border-radius: 18px; text-align: center; width: max-content; max-width: calc(100vw - 32px);
+  color: #eef0ff; font: 500 16px/1.3 'Alegreya Sans', sans-serif; background: rgba(28, 26, 52, .94); border: 1px solid rgba(196, 204, 255, .45); box-shadow: 0 10px 34px rgba(0, 0, 0, .55), 0 0 28px rgba(170, 182, 255, .28); animation: ghostNote 2.4s ease-in-out infinite; }
+.ghost-note b { font-size: 18px; font-weight: 700; }
+@keyframes ghostNote { 50% { box-shadow: 0 10px 34px rgba(0, 0, 0, .55), 0 0 44px rgba(170, 182, 255, .5); } }
+@media (prefers-reduced-motion: reduce) { .ghost-note { animation: none; } }

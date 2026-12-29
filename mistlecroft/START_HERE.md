@@ -48,11 +48,13 @@ The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests a
 - Test tools: `dev/finale/` (finale), `dev/challenges/` (one challenge), `dev/qa/whole.js` (a whole evening, local or `--live`).
 
 **Half done**
-- **Layout fixes from the look-and-play review.** The game is stable, but on a 360×640 phone with 5–6 players several steps
-  push the player's own dice or buttons below the visible area, and there is a list of smaller faults. The two work lists are `dev/qa/FIX_CHALLENGES.md`
-  (the `42x` and Wager screens) and `dev/qa/FIX_SHARED.md` (the table, lobby, Duel and finale); two helpers were working through
-  them on local branches when this was written (18:20 UTC). The pictures they name were in the session's scratch folder. Until they are merged, six-player
-  evenings are best played on larger phones; with 4 players nothing blocks play.
+- **Layout fixes from the look-and-play review.** The shared half is merged: `dev/qa/FIX_SHARED.md` (table, lobby, Duel,
+  results, Corridor, Rite, villain page, finale and ending) is done except the one item it says to skip. Still open:
+  `dev/qa/FIX_CHALLENGES.md` (the `42x` and Wager screens), where on a 360×640 phone with 5–6 players the player's own dice or
+  choices can sit below the visible area; a helper was working through it on a local branch when this was written (20:10 UTC).
+  Until it is merged, six-player evenings are best played on larger phones; with 4 players nothing blocks play.
+- A heat spell in the Cauldron used to offer rivals the engine then refused ("Only a rival who Stirred or Added…"). The engine's
+  list of targets now holds only the rivals it accepts (`paramSpec`, the rule itself is unchanged).
 
 **Final QA so far (29 December, local mode, commit `9299518`)**
 - Whole evenings from lobby to Cup, every phone ending on the same result, 0 console errors, nobody stuck: 2 players (7

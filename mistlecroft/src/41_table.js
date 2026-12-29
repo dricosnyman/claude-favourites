@@ -195,6 +195,11 @@
   T.spellText = spellText;
 
   /* ---------------------------------------------------------------- players */
+  /** the view, with a small number after the second identical name ("Ben", "Ben 2"). Only this phone's copy changes. */
+  function viewOf(state) {
+    const v = Engine.view(state, Net.me); if (!v || !v.players) return v; const seen = {};
+    v.players = v.players.map(p => { const key = String(p.name || '').trim().toLowerCase(), n = seen[key] = (seen[key] || 0) + 1; return n > 1 ? Object.assign({}, p, { name: p.name + ' ' + n, plain: p.name, dup: n }) : p; }); return v;
+  }
   const P = pid => (T.v && T.v.players.find(p => p.id === pid)) || { id: pid, name: '?', color: 0 };
   const isMe = pid => pid === T.v.me;
   T.P = P; T.isMe = isMe;
@@ -217,19 +222,19 @@
   let hud = {}, dock = {}, bg = {}, act = {}, fuse = {}, tickTimer = 0, tickerTimer = 0, over = null;
   function mount() {
     if (T.el) unmount();
-    T.v = Engine.view(Net.state, Net.me); T.st = Net.state;
+    T.v = viewOf(Net.state); T.st = Net.state;
     const el = T.el = h('div.tb', { 'data-phase': T.v.phase });
     bg.el = h('div.tb-bg', { 'aria-hidden': 'true' }); el.appendChild(bg.el); bg.key = null;
     const fr = h('div.tb-frame'); el.appendChild(fr);
     T.stage = h('div.tb-stage'); T.boardEl = h('div.st-board'); T.ctlEl = h('div.st-ctl'); const inner = h('div.st', null, T.boardEl, T.ctlEl); T.stage.appendChild(inner);
-    /* when a small phone has more below the fold, a quiet arrow says so; tapping it scrolls */
+    /* when a small phone has more below the fold, a small round arrow at the right edge says so (never over centred text); tapping it scrolls */
     const more = h('button.tb-more', { 'aria-label': 'More below', html: '<i>' + Art.icon('back', 18) + '</i>', onclick: () => T.stage.scrollBy({ top: T.stage.clientHeight * .6, behavior: calm() ? 'auto' : 'smooth' }) }); T.stage.appendChild(more);
-    const peek = () => { if (T.stage) more.classList.toggle('on', T.stage.clientHeight > 230 && T.stage.scrollHeight - T.stage.clientHeight - T.stage.scrollTop > 26); }; T.stage.addEventListener('scroll', peek, { passive: true }); if (window.ResizeObserver) { const ro = new ResizeObserver(peek); ro.observe(inner); ro.observe(T.stage); }
+    const peek = () => { if (T.stage) more.classList.toggle('on', T.stage.clientHeight > 230 && T.stage.scrollHeight - T.stage.clientHeight - T.stage.scrollTop > 12); }; T.peekMore = peek; T.stage.addEventListener('scroll', peek, { passive: true }); T.stage.addEventListener('animationend', peek); if (window.ResizeObserver) { const ro = new ResizeObserver(peek); ro.observe(inner); ro.observe(T.stage); }
     fr.append(buildHud(), buildFuse(), T.rivalsEl = h('div.rivals'), T.stage, act.el = h('div.tb-act'), buildDock());
     over = h('div.tb-over'); el.appendChild(over); T.over = over;
     el.appendChild(T.ticker = h('button.ticker', { onclick: () => { snd('tap'); feedSheet(); }, 'aria-live': 'polite' }));
     T.stage.addEventListener('click', () => { if (T.beat && T.beat.canHurry) { T.beat.fast = true; } });
-    shown = null; T.board = null; T.ctl = null; T.script = null; T.playing = false; lastSeq = 0; stepId = null; scriptSeq = -1; boardKey = null; uiKey = null; momentQ.length = 0;
+    shown = null; T.board = null; T.ctl = null; T.script = null; T.playing = false; lastSeq = 0; stepId = null; scriptSeq = -1; boardKey = null; uiKey = null; momentQ.length = 0; held.length = 0;
     clearInterval(tickTimer); tickTimer = setInterval(tick, 100);
     Art.scene.camera(.9, 1500); Art.scene.mood('calm');
     requestAnimationFrame(() => { if (T.el === el) update(Net.state, true); });
@@ -339,7 +344,7 @@
     const R = T.rivals(), key = R.map(p => p.id).join(); const el = T.rivalsEl;
     if (el.dataset.key !== key) {
       el.dataset.key = key; el.innerHTML = ''; el.dataset.n = R.length;
-      for (const p of R) { const c = vars(h('button.rv', { 'data-p': p.id }, h('span.rv-a', null, T.avatar(p.id, 42), h('span.rv-sig'), h('span.rv-st')), h('span.rv-n', null, p.name), h('span.rv-g', { html: Art.icon('flame', 13) + '<b>' + (shown.glow[p.id] || 0) + '</b>' })), { '--pc': T.color(p.id).c }); tapOn(c, () => playerSheet(p.id)); el.appendChild(c); }
+      for (const p of R) { const c = vars(h('button.rv', { 'data-p': p.id }, h('span.rv-a', null, T.avatar(p.id, 42), h('span.rv-sig'), h('span.rv-st')), p.dup ? h('span.rv-n.dup', null, h('span', null, p.plain), h('i', null, String(p.dup))) : h('span.rv-n', null, p.name), h('span.rv-g', { html: Art.icon('flame', 13) + '<b>' + (shown.glow[p.id] || 0) + '</b>' })), { '--pc': T.color(p.id).c }); tapOn(c, () => playerSheet(p.id)); el.appendChild(c); }
     }
     for (const p of R) {
       const c = $(`.rv[data-p="${p.id}"]`, el); if (!c) continue; const st = v.step, inn = st && st.who.includes(p.id);
@@ -461,6 +466,10 @@ const pop = h('div.whp', { role: 'dialog', 'aria-label': 'Whispers' }, C.whisper
   }
   function tickerSay(text, ic, ms) { clearTimeout(tickerTimer); T.ticker.innerHTML = ''; T.ticker.append(icon(ic || 'sparkle', 16), h('span', null, text)); T.ticker.classList.toggle('long', text.length > 58); T.ticker.classList.add('on'); tickerTimer = setTimeout(() => T.ticker.classList.remove('on'), ms || 3400); }
   T.tickerSay = tickerSay;
+  /* news that would give away what a script is about to show waits here until the script has played (see report and settle) */
+  const held = []; let heldT = 0;
+  const newsSay = (...a) => { if (T.pendingScript) held.push(a); else tickerSay(...a); };
+  function tellHeld() { if (heldT || !T.el || T.playing || !held.length) return; tickerSay(...held.shift()); heldT = setTimeout(() => { heldT = 0; tellHeld(); }, 2600); }
 
   /* ================================================================== COMPONENTS */
   /** A painted option card. {art:[type,id]|Element, title, text, tag, gold, on, disabled, onTap, end:Element, cls} */
@@ -595,7 +604,8 @@ const pop = h('div.whp', { role: 'dialog', 'aria-label': 'Whispers' }, C.whisper
     if (c.sparkLight && canSpark) { extra.appendChild(T.stepper({ min: 0, max: c.sparks, value: S.light || 0, unit: n => n ? '+' + n * c.sparkLightValue + ' Light, ' + plural(n, 'Spark') : 'Sparks into the ward', onChange: n => { S.light = n; T.changed(); } })); }
     if (!o.dice || extra.children.length) el = h('div.twkc', null, !o.dice && D ? h('div.dpk', null, D.map((d, i) => btn[i] ? btn[i][1] : d.el)) : null, extra.children.length ? extra : null);
     const paint = () => btn.forEach(([r, x]) => x.classList.toggle('mark', S.re.includes(r))); paint();
-    T.say(nothing ? 'Nothing to tweak. Watching the others…' : canSpark && c.dice.length ? (o.title || 'Tap a die to reroll it for a Spark') : (o.title || 'Any last-moment magic?'));
+    const spends = o.title && /for a Spark/i.test(o.title);   // a title that offers a Spark is never shown to somebody who has none
+    T.say(nothing ? 'Nothing to tweak. Watching the others…' : canSpark && c.dice.length ? (o.title || 'Tap a die to reroll it for a Spark') : (o.title && !spends ? o.title : 'Any last-moment magic?'));
     const ctl = { el, kind: 'tweak', auto: true, valid: () => true, value: () => Object.assign({ rerolls: S.re.slice() }, S.hush ? { hush: true } : null, S.light ? { sparks: S.light } : null),
       label: () => { const n = S.re.length, m = (S.casts || []).length; return n || m || S.hush || S.light ? (n ? 'Reroll ' + n : m ? 'Cast' : S.hush ? 'Hush!' : 'Pour it in') : D && D.length ? 'Keep them' : 'Go on'; }, sub: () => cost() ? plural(cost(), 'Spark') : '',
       destroy() { btn.forEach(([, x, f]) => { x.classList.remove('twk', 'mark'); x.removeEventListener('click', f); }); }, wait: false };
@@ -656,8 +666,9 @@ const pop = h('div.whp', { role: 'dialog', 'aria-label': 'Whispers' }, C.whisper
   };
   /** Surges (bonus dice drop in) and Fizzles (the hat slips) */
   T.playLuck = async (b, board) => {
-    const su = b.all('surge'), fi = b.all('fizzle');
-    for (const e of su) { const a = T.anchor(e.p), c = Art.fx.center(a), mine = isMe(e.p), extra = [].concat(...(e.chains || [])); Art.fx.burst(c.x, c.y, { color: '#ffd27a', radius: mine ? 150 : 90, count: mine ? 34 : 16 }); snd('surge', { vol: mine ? 1 : .55 }); if (mine) { buzz(H.surge); T.banner('Surge!', extra.length ? 'Bonus ' + (extra.length > 1 ? 'dice' : 'die') + ': ' + extra.join(' + ') : null, 'gold', 1100); } else T.float(a, 'Surge! +' + extra.reduce((s, x) => s + x, 0), 'gold'); if (board && board.bonus) board.bonus(e.p, extra); await b.sleep(mine ? 650 : 260); }
+    const su = b.all('surge'), fi = b.all('fizzle'), tm = T.v.term || {};
+    const plus = e => (tm.modifier === 'comet' && e.label !== 'moon' ? 1 : 0) + (tm.creature === 'lanterntoad' && tm.stage >= 3 && tm.keeper === e.p ? k('TOAD_SURGE_PLUS', 2) : 0);   // Comet Season and the mighty Lanterntoad add to every bonus die
+    for (const e of su) { const a = T.anchor(e.p), c = Art.fx.center(a), mine = isMe(e.p), extra = [].concat(...(e.chains || [])); Art.fx.burst(c.x, c.y, { color: '#ffd27a', radius: mine ? 150 : 90, count: mine ? 34 : 16 }); snd('surge', { vol: mine ? 1 : .55 }); if (mine) { buzz(H.surge); T.banner('Surge!', extra.length ? 'Bonus ' + (extra.length > 1 ? 'dice' : 'die') + ': ' + extra.join(' + ') + (plus(e) ? ', and +' + plus(e) + (extra.length > 1 ? ' each' : '') : '') : null, 'gold', 1100); } else T.float(a, 'Surge! +' + extra.reduce((s, x) => s + x + plus(e), 0), 'gold'); if (board && board.bonus) board.bonus(e.p, extra); await b.sleep(mine ? 650 : 260); }
     let mineF = null; for (const e of fi) { T.setAskew(e.p, true); const a = T.anchor(e.p), c = Art.fx.center(a); Art.fx.smoke(c.x, c.y, { count: isMe(e.p) ? 14 : 6, color: '#4a4560' }); if (isMe(e.p)) mineF = e; else if (e.forfeit && !b.toldForfeit) { b.toldForfeit = true; T.tickerSay(P(e.p).name + '’s forfeit: ' + e.forfeit, 'quill', 6500); } }
     if (fi.length) { snd('fizzle', { vol: mineF ? 1 : .5 }); if (mineF) { buzz(H.thud); snd('kazoo', { vol: .6 }); T.float(T.anchor(T.v.me), mineF.n > 1 ? 'Fizzle ×' + mineF.n : 'Fizzle!', 'soot'); if (mineF.forfeit) forfeitCard(mineF.forfeit); } }
   };
@@ -709,7 +720,7 @@ const pop = h('div.whp', { role: 'dialog', 'aria-label': 'Whispers' }, C.whisper
   const chs = {}; // the last view of each challenge: the engine clears v.ch together with the last round's scores
   function update(state, first) {
     if (!T.el || !state || !state.g) return;
-    const prevV = T.v; T.st = state; const v = T.v = Engine.view(state, Net.me); if (!v || !v.you) return; if (v.ch) chs[v.ch.id] = v.ch;
+    const prevV = T.v; T.st = state; const v = T.v = viewOf(state); if (!v || !v.you) return; if (v.ch) chs[v.ch.id] = v.ch;
     T.el.dataset.phase = v.phase;
     const news = lastSeq ? (state.log || []).filter(e => e.seq > lastSeq && (!e.vis || e.vis.includes(v.me))) : [];
     const script = v.seq !== lastSeq || first ? buildScript(v) : null; lastSeq = v.seq;
@@ -774,7 +785,7 @@ const pop = h('div.whp', { role: 'dialog', 'aria-label': 'Whispers' }, C.whisper
 
   /* ---- after a script (or without one): numbers catch up and the current step opens */
   function settle(prevV, open) {
-    clearTimeout(openTimer); const v = T.v, st = v.step; syncHud(v, true); pausedView(v);
+    clearTimeout(openTimer); const v = T.v, st = v.step; syncHud(v, true); pausedView(v); tellHeld();
     if (askew.size && (v.phase !== 'challenge' || (v.ch && v.ch.round !== T.askRound) || (st && st.type === 'choose' && v.ch && v.ch.id !== 'duel'))) { askew.clear(); refreshAvatars(); } if (v.ch) T.askRound = v.ch.round;
     if (v.phase === 'over') { closeCtl(); clearAct(); if (uiKey !== 'over') { uiKey = 'over'; closeBoard(); const d = PHS.over, el = (d && d.render ? d.render : GEN.over)(T, v); if (el) { T.boardEl.appendChild(el); T.scene('villain', v.term.villain, 'dim'); } } return; }
     if (!st) return; uiKey = null;
@@ -800,7 +811,7 @@ const pop = h('div.whp', { role: 'dialog', 'aria-label': 'Whispers' }, C.whisper
   T.glide = glide;
 
   function openStep(v) {
-    const land = glide(); openStep2(v); land();
+    const land = glide(); openStep2(v); land(); setTimeout(() => { if (T.el && T.peekMore) T.peekMore(); }, 650);   // once the cards have landed
   }
   function openStep2(v) {
     const st = v.step, c = v.choices, D = GROUP(v); closeCtl(); clearAct(); stepId = st.id; lastTick = -1; fuse.s = null;
@@ -885,13 +896,13 @@ const pop = h('div.whp', { role: 'dialog', 'aria-label': 'Whispers' }, C.whisper
       case 'brew': if (!own) { tickerSay(T.name(e.p) + ' brewed a potion.', 'potion'); pingRival(e.p); } break;
       case 'gild': if (!own) { tickerSay(T.name(e.p) + ' gilded ' + (e.id ? nameOf('spell', e.id) : 'a spell') + '.', 'crown'); pingRival(e.p); } break;
       case 'feed': if (!own) { tickerSay(T.name(e.p) + ' fed the ' + (v.term.stage ? C.creatures[v.term.creature].name : 'egg') + ': +' + e.bond + ' Bond.', 'paw'); pingRival(e.p); } break;
-      case 'keeper': if (e.p) tickerSay((own ? 'You are' : P(e.p).name + ' is') + ' the Keeper now.', 'paw'); break;
-      case 'shush': snd('hex', { vol: .5 }); if (!own) { tickerSay((e.by === me ? 'You shushed ' : P(e.by) ? P(e.by).name + ' shushed ' : 'Hush falls on ') + P(e.p).name + '.', 'hush'); pingRival(e.p); break; } T.moment(() => h('div.mo.gloam', null, h('span.mo-i', { html: Art.icon('hush', 64) }), h('div.t-title', null, 'You are Shushed'), h('p', null, (e.by && e.by !== me && P(e.by) ? P(e.by).name + ' did this. ' : '') + 'No talking, and only 3 Whispers, until the next challenge ends.')), 2600); break;
+      case 'keeper': if (e.p) newsSay((own ? 'You are' : P(e.p).name + ' is') + ' the Keeper now.', 'paw'); break;
+      case 'shush': snd('hex', { vol: .5 }); if (!own) { newsSay((e.by === me ? 'You shushed ' : P(e.by) ? P(e.by).name + ' shushed ' : 'Hush falls on ') + P(e.p).name + '.', 'hush'); pingRival(e.p); break; } T.moment(() => h('div.mo.gloam', null, h('span.mo-i', { html: Art.icon('hush', 64) }), h('div.t-title', null, 'You are Shushed'), h('p', null, (e.by && e.by !== me && P(e.by) ? P(e.by).name + ' did this. ' : '') + 'No talking, and only 3 Whispers, until the next challenge ends.')), 2600); break;
       case 'rejoin': tickerSay(T.name(e.p) + ' is back.', 'lantern'); break;
       case 'timeout': if (e.who && e.who.includes(me)) tickerSay('Time ran out. The castle chose for you.', 'clock', 3200); break;
       case 'moth-eats': if (e.n) T.moment(() => h('div.mo.gloam', null, h('span.mo-p', null, painted('villain', 'moth')), h('div.t-title', null, 'Hunger'), h('p', null, 'The Moth Queen drinks ' + plural(e.n, 'potion') + '. Dusk +' + e.n + '.')), 2600); break;
       case 'quill-ink': tickerSay('Quillsquid ink: ' + P(e.target).name + ' holds ' + ((e.spells || []).length ? join(e.spells.map(x => nameOf('spell', x.id) + (x.gold ? ' (gold)' : ''))) : 'no spells') + '.', 'eye', 9000); break;
-      case 'creature-power': if (own) tickerSay('A gift from the ' + C.creatures[v.term.creature].name + (e.sparks ? ': +' + plural(e.sparks, 'Spark') : e.glow ? ': +' + e.glow + ' Glow' : '') + '.', 'paw'); break;
+      case 'creature-power': if (own) newsSay('A gift from the ' + C.creatures[v.term.creature].name + (e.sparks ? ': +' + plural(e.sparks, 'Spark') : e.glow ? ': +' + e.glow + ' Glow' : '') + '.', 'paw'); break;
       case 'gain-spells': T.got(e.ids.map(id => ({ type: 'spell', id, gold: e.gold })), script); break;
       case 'gain-potion': if (e.id && (own || e.vis)) T.got([{ type: 'potion', id: e.id }], script); break;
       case 'gain-ings-private': T.got(e.ings.map(id => ({ type: 'ingredient', id })), script); break;
@@ -1040,8 +1051,8 @@ const pop = h('div.whp', { role: 'dialog', 'aria-label': 'Whispers' }, C.whisper
   PHS.challenge = { beats: { awards: async (T, b) => {
     const e = b.find('awards'); if (!e) return; const v = T.v, rows = e.rows.slice().sort((a, c) => c.pos - a.pos || c.end - a.end || a.score - c.score), top = e.rows.filter(r => r.pos === 1), d = CHS[e.id] || {};
     closeBoard(); T.scene('challenge', e.id, 'dim'); T.showRivals(false); T.say(null); boardKey = 'results';
-    const el = h('div.results', null, h('div.rs-h', null, h('span.lbl', null, nameOf('challenge', e.id)), h('div.t-title', null, 'And the light goes to…'))), list = h('div.res'), R = {}; el.appendChild(list); T.boardEl.appendChild(el);
-    e.rows.slice().sort((a, c) => a.pos - c.pos || c.score - a.score).forEach((r, i) => { const nt = []; if (r.bounty) nt.push('Bounty +' + r.bounty); if (r.lowlight) nt.push('Lowlight +' + r.lowlight); if (r.starlure) nt.push('Starlure +' + r.starlure); if (r.defiance) nt.push('Defiance: +' + plural(r.defiance, 'Spark')); if (r.spark) nt.push('+' + plural(r.spark, 'Spark')); if (r.ings) nt.push('a herb of choice'); if (r.mirror) nt.push('copied ' + P(r.mirror).name);
+    const el = h('div.results', null, h('div.rs-h', null, h('span.lbl', null, nameOf('challenge', e.id)), h('div.t-title', null, 'And the light goes to…'))), list = h('div.res', { 'data-n': rows.length }), R = {}; el.appendChild(list); T.boardEl.appendChild(el);
+    e.rows.slice().sort((a, c) => a.pos - c.pos || c.score - a.score).forEach((r, i) => { const nt = []; if (r.bounty) nt.push('Bounty +' + r.bounty); if (r.lowlight) nt.push('Lowlight +' + r.lowlight); if (r.starlure) nt.push('Starlure +' + r.starlure); if (r.defiance) nt.push('Defiance: +' + plural(r.defiance, 'Spark')); if (r.spark) nt.push('+' + plural(r.spark, 'Spark')); if (r.ings) nt.push(nt.length > 1 ? 'any herb' : 'a herb of choice'); if (r.mirror) nt.push('copied ' + P(r.mirror).name);
       const g = h('b.res-g', null, '+' + r.glow), more = (r.bounty || 0) + (r.lowlight || 0) + (r.starlure || 0);
       const row = R[r.p] = vars(h('div.res-r.hid' + (r.pos === 1 ? '.first' : '') + (isMe(r.p) ? '.me' : ''), { 'data-at': r.p }, h('b.res-n', null, ord(r.pos)), T.avatar(r.p, 44), h('div.res-m', null, h('b', null, T.name(r.p)), h('span', null, (d.note ? d.note(r, e) : '') || plural(r.score, 'point')), nt.length ? h('em', null, nt.join(' · ')) : null), g), { '--pc': T.color(r.p).c, '--i': i }); row.g = g; row.total = r.glow + more; list.appendChild(row); });
     const old = Object.assign({}, shown.glow), step = Math.min(620, 1900 / rows.length); snd('drumroll', { vol: .3 }); await b.wait(250);
@@ -1092,19 +1103,20 @@ const pop = h('div.whp', { role: 'dialog', 'aria-label': 'Whispers' }, C.whisper
         };
         paint();
         return { el, valid: () => S.spells.length === n && !!S.ambition, okNow: () => S.page === 1 ? S.spells.length === n : !!S.ambition, next: () => { if (S.page === 1) { if (S.spells.length === n) { S.page = 2; snd('page'); paint(1); T.changed(); } else { snd('error', { vol: .4 }); UI.toast('Keep ' + (n - S.spells.length) + ' more'); } return true; } return false; },
-          value: () => ({ spells: S.spells.slice(), ambition: S.ambition }), label: () => S.page === 1 ? (S.spells.length === n ? 'Keep these' : 'Choose ' + (n - S.spells.length) + ' more') : S.ambition ? 'Seal my satchel' : 'Choose one', hint: 'Choose an Ambition', lockedLabel: 'Packed and sealed', onLock: () => { if (S.page === 1 && S.ambition) { S.page = 2; paint(); } } };
+          value: () => ({ spells: S.spells.slice(), ambition: S.ambition }), label: () => S.page === 1 ? (S.spells.length === n ? 'Keep these' : 'Choose ' + (n - S.spells.length) + (S.spells.length ? ' more' : '')) : S.ambition ? 'Seal my satchel' : 'Choose one', hint: 'Choose an Ambition', lockedLabel: 'Packed and sealed', onLock: () => { if (S.page === 1 && S.ambition) { S.page = 2; paint(); } } };
       }
     }
   });
 
-  /* the term reveal: four moments on one server clock, then a summary to linger on */
-  const TERM = [['villain', 0, 5200], ['creature', 5200, 9800], ['modifier', 9800, 13400], ['timetable', 13400, 1e9]];
+  /* the term reveal: four pages on one server clock; the last one stays */
+  const TERM = [['villain', 11000], ['creature', 5200], ['modifier', 4800], ['timetable', 1e9]];   // how long each page stays: long enough to read it in peace; a tap turns the page sooner
   UI.registerPhase('term', {
     mount(T, v) {
       const t0 = v.step.opensAt - 4000, t = v.term, vil = C.villains[t.villain], cr = C.creatures[t.creature], el = h('div.term'), dots = h('div.term-d', null, TERM.map(() => h('i'))); let cur = -1, manual = null, timer = 0, dead = false;
-      const pages = TERM.filter(p => p[0] !== 'modifier' || t.modifier);
+      const quick = clamp((v.step.deadline == null ? 34000 : v.step.deadline - t0) / 34000, .15, 1); let from = 0;   // brisk timers: every page a little shorter
+      const pages = TERM.filter(p => p[0] !== 'modifier' || t.modifier).map(p => { const x = [p[0], from]; from += p[1] * quick; return x; });
       const build = {
-        villain: () => vars(h('div.tm.vil', null, h('div.tm-a', null, painted('villain', t.villain)), h('div.tm-x', null, h('span.lbl', null, 'Tonight, something stirs'), h('div.t-hero', null, vil.name), h('p.t-flavour', null, vil.text))), { '--vc': vil.color }),
+        villain: () => vars(h('div.tm.vil', null, h('div.tm-a', null, painted('villain', t.villain)), h('div.tm-x', null, h('span.lbl', null, 'Tonight, something stirs'), h('div.t-hero', null, vil.name), h('p.t-flavour', null, vil.text), vil.evening ? h('div.tm-ev', null, h('b', null, 'Tonight’s rule: ' + vil.evening), h('span', null, vil.eveningText)) : null)), { '--vc': vil.color }),
         creature: () => h('div.tm.cre', null, h('div.tm-a.eggy', null, eggEl(t.creature)), h('div.tm-x', null, h('span.lbl', null, 'And in the Menagerie…'), h('div.t-title', null, 'A ' + cr.name + ' egg'), h('p.t-body', null, 'Feed it together and it hatches. It adores '), h('div.favr', null, T.token('ingredient', t.fav, 56), h('b', null, nameOf('ingredient', t.fav))))),
         modifier: () => h('div.tm.mod', null, h('div.tm-c', null, h('span.tm-ci', { html: `<svg viewBox="0 0 100 100">${Art.motif('star', { a: '#ffe3a0', b: '#8f7bea', ink: '#1b1740', glow: '#fff' })}</svg>` }), h('span.lbl', null, 'The stars say'), h('div.t-title.gold-text', null, nameOf('modifier', t.modifier)), h('p.t-body', null, C.modifiers[t.modifier].text))),
         timetable: () => h('div.tm.tts', null, h('span.lbl', null, 'This evening'), h('div.t-title', null, 'The timetable'), h('div.ttc', { 'data-n': t.nch }, t.timetable.map((id, i) => vars(h('div.ttx', null, h('span.ttx-a', null, painted('challenge', id)), h('b', null, nameOf('challenge', id))), { '--i': i })), vars(h('div.ttx.fin', null, h('span.ttx-a', null, painted('villain', t.villain)), h('b', null, 'The Long Bell')), { '--i': t.nch })))

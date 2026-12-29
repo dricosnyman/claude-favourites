@@ -151,7 +151,7 @@
   function mount(TT, v) {
     const n = v.players.length, id = vil(v), bell = makeBell(id), S = {}, f0 = v.fin;
     const rule = tapOn(h('button.fn-rule', { 'aria-label': (VL(v).finale || 'The rule') + ': ' + (VL(v).finaleText || '') }, sigil(id, 26), h('span', null, h('b', null, VL(v).finale || ''), h('i', null, VI(v).short)), h('u', { html: Art.icon('help', 16) })), ruleSheet);
-    const fl = [30, 70, 50].map(x => h('i.fn-fl', { style: { left: x + '%' } })), pips = h('div.fn-pips', { 'aria-hidden': 'true' }), hp2 = h('b.fn-hp2', { 'aria-hidden': 'true' }), sky = h('div.fn-sky', null, bell.el, fl), seats = h('div.fn-seats'), el = vars(h('div.fn', { 'data-n': n, 'data-v': id }, h('div.fn-top', null, rule, hp2, pips), sky, seats), { '--n': n, '--vg': VI(v).glow, '--vh': VI(v).hot });
+    const fl = (n < 4 ? [30, 70, 50] : n === 4 ? [30, 70, 50, 12] : [42, 75, 8, 58, 92, 25]).map(x => h('i.fn-fl', { style: { left: x + '%' } })), pips = h('div.fn-pips', { 'aria-hidden': 'true' }), hp2 = h('b.fn-hp2', { 'aria-hidden': 'true' }), sky = h('div.fn-sky', null, bell.el, fl), seats = h('div.fn-seats'), el = vars(h('div.fn', { 'data-n': n, 'data-v': id }, h('div.fn-top', null, rule, hp2, pips), sky, seats), { '--n': n, '--vg': VI(v).glow, '--vh': VI(v).hot });
     for (const p of T.order()) {
       const s = S[p.id] = { faces: null, lk: null };
       s.dmg = h('b.fn-dmg'); s.dice = h('div.fn-dice'); s.pouch = h('div.fn-pouch', { html: pouchSVG }); s.seal = h('span.fn-seal'); s.pouch.appendChild(s.seal); s.tag = h('span.fn-tag');
@@ -168,7 +168,7 @@
       pips(f) { pips.replaceChildren(...Array.from({ length: f.tolls }, (_, i) => h('i' + (i + 1 < f.toll || f.over ? '.did' : i + 1 === f.toll ? '.now' : '')))); },
       /** the size of die at which `max` dice fit a seat's column */
       fit(max) {
-        const cw = Math.max(40, (seats.clientWidth || 340) / n - (n > 4 ? 6 : 12)), ha = clamp((innerHeight || 640) * (innerHeight < 501 ? .16 : innerHeight < 700 ? .085 : .125), 46, 124); size = 14;
+        const W = seats.clientWidth || 340, cw = Math.max(36, Math.min(W / n - (n > 4 ? 6 : 12), (W - 4 * (n - 1)) / n - 4)), ha = clamp((innerHeight || 640) * (innerHeight < 501 ? .16 : innerHeight < 700 ? .085 : .125), 46, 124); size = 14;
         for (let z = n < 3 ? 40 : 34; z >= 14; z -= 2) { const per = Math.max(1, Math.floor((cw + 2) / (z + 2))); if (Math.ceil(max / per) * (z + 2) <= ha) { size = z; break; } }
         vars(el, { '--ds': size + 'px', '--dh': Math.round(ha) + 'px' }); return size;
       },
@@ -202,7 +202,8 @@
       /** the resting state for view v2: a step opened, a refresh, a rejoin */
       sync(v2) {
         const f = v2.fin; if (!f) return; const rd = f.rd, st = v2.step, m = !rd || !st ? 'wait' : st.type === 'tweak' ? 'tweak' : 'choose', g = f.toll + m;
-        B.update(v2); B.marks(v2); B.pips(f); B.heart(f.heart, f.heartMax); bell.chip((f.log || []).filter(x => x.shard).length); el.dataset.mode = m;
+        B.update(v2); B.marks(v2); B.pips(f); if (m === 'tweak') el.classList.toggle('tight', !!(v2.choices && ((v2.choices.casts || []).length || v2.choices.undertow)));   // short phones: magic in the tray takes the bell's room for the whole step
+        B.heart(f.heart, f.heartMax); bell.chip((f.log || []).filter(x => x.shard).length); el.dataset.mode = m;
         if (sig === g && m !== 'tweak') return; sig = g;
         for (const p in S) { S[p].el.classList.remove('top', 'low'); if (m !== 'tweak') { B.dmg(p, ''); S[p].dice.innerHTML = ''; S[p].faces = null; S[p].pouch.classList.remove('gone'); if (m === 'wait') B.sealed(p, false); } }
         if (m === 'tweak') {
@@ -329,7 +330,7 @@
       for (let i = 0; i < blows.length; i++) {
         const x = blows[i], big = x.dmg / top, lastOne = i === blows.length - 1; if (lastOne && blows.length > 1 && gap > 200) await b.sleep(300);
         const to = B.bell.point(), from = at(S[x.p].dmg); S[x.p].el.classList.add('struck'); if (!quick) await comet(S[x.p].dmg, to, color(x.p).l, big); if (!live()) return;
-        heart -= x.dmg; B.heart(Math.max(0, heart), max, 320); B.bell.hit(big, from.x < to.x ? 1 : -1); T.float(B.fl[i % 3], '−' + x.dmg, 'gold');
+        heart -= x.dmg; B.heart(Math.max(0, heart), max, 320); B.bell.hit(big, from.x < to.x ? 1 : -1); T.float(B.fl[i % B.fl.length], '−' + x.dmg, 'gold');
         snd('hit', { vol: .45 + .45 * big, pitch: .8 + i * .1 }); buzz(lastOne ? H.thud : 10); Art.fx.burst(to.x, to.y, { color: V.hot, radius: 40 + 80 * big, count: Math.round(6 + 14 * big) });
         if (gap > 20) await b.sleep(gap);
       }
@@ -399,6 +400,12 @@
     };
 
     /* ---- act 3: the Cup, and the Chronicle behind it */
+    /** a button that ends the evening for the whole room asks once more before it does */
+    function sure(tag, attrs, text, what) {
+      let t = 0, at0 = 0; const b = h(tag, attrs || null, text), back = () => { t = 0; b.textContent = text; b.classList.remove('en-sure'); };
+      b.addEventListener('click', () => { snd('tap'); if (!t) { buzz(H.double); at0 = Date.now(); b.textContent = 'Tap again: everyone returns to the lobby'; b.classList.add('en-sure'); t = setTimeout(back, 5000); return; } if (Date.now() - at0 < 450) return; clearTimeout(t); back(); Net.send('rematch', what); });
+      return b;
+    }
     function rest() {
       if (rested) return; rested = true; timers.forEach(clearTimeout); for (const p of ids) glow[p] = final[p] || 0; hud(); bell.destroy();
       el.dataset.act = 'cup'; skip.remove(); if (T.el) { T.el.classList.remove('fn-on'); T.scene(null); } try { Art.scene.mood(fallen ? 'dawn' : 'night', quiet ? 1 : 3000); Art.scene.camera(.55, 2500); } catch (e) {}
@@ -407,7 +414,7 @@
       let cur = 0; pg.addEventListener('scroll', () => { const i = Math.round(pg.scrollLeft / Math.max(1, pg.clientWidth)); if (i !== cur) { cur = i; [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i)); prev.disabled = !i; next.disabled = i >= pages.length - 1; next.firstChild.textContent = i ? 'Next' : 'The Chronicle'; } }, { passive: true });
       const prev = h('button.btn.small.glass.en-nav', { disabled: true, 'aria-label': 'Back', onclick: () => { snd('page'); go(cur - 1); } }, 'Back'), next = h('button.btn.small.glass.en-nav', { 'data-pick': 'chronicle', onclick: () => { snd('page'); go(cur + 1); } }, h('span', null, 'The Chronicle'));
       stage.replaceChildren(pg); const host = v.host === v.me;
-      foot.replaceChildren(h('div.en-navr', null, prev, dots, next), host ? h('button.btn.big.block', { 'data-pick': 'again', onclick: () => { snd('tap'); Net.send('rematch', {}); } }, 'Another evening') : h('p.t-small.center', null, nm(v.host) + ' can start another evening.'));
+      foot.replaceChildren(h('div.en-navr', null, prev, dots, next), host ? sure('button.btn.big.block', { 'data-pick': 'again' }, 'Another evening', {}) : h('p.t-small.center', null, nm(v.host) + ' can start another evening.'));
       if (!quiet) { snd('fanfare'); buzz(H.surge); try { Art.fx.confetti(); Art.scene.release(10, color(v.winner).c); } catch (e) {} anim(pg, [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 520, fill: 'none' }); }
     }
     const tie = () => {
@@ -465,7 +472,7 @@
       const cr = C.creatures[ch.creature || v.term.creature] || {}, md = C.modifiers[ch.modifier || v.term.modifier] || {}, stageName = ['still an egg', 'hatched', 'grown', 'mighty'][ch.stage || 0], P1 = [], date = (() => { try { return new Date(ch.at || wEv.at || Date.now()).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } })();
       /* 1 the title page */
       P1.push(page(date || 'The Chronicle', ch.title || 'The Lantern Cup', [
-        h('div.en-cast', null, (ch.players || []).map(x => vars(h('span.en-cp', null, avatar(x.p, 44), h('b', null, x.name), h('i', null, (C.houses[x.house] || {}).name || '')), cols(x.p)))),
+        h('div.en-cast', null, (ch.players || []).map(x => vars(h('span.en-cp', null, avatar(x.p, 44), h('b', null, nm(x.p)), h('i', null, (C.houses[x.house] || {}).name || '')), cols(x.p)))),
         line(h('span.en-art', null, painted('villain', vil(v))), L.name || '', fallen ? V.fall[0] + ' in toll ' + (fin.toll || '') + '.' : V.stay[0] + '.'),
         line(h('span.en-art', null, painted('creature', ch.creature || v.term.creature)), 'The ' + (cr.name || 'creature') + ', ' + stageName, ch.keeper ? nm(ch.keeper) + ' was its Keeper.' : 'Nobody became its Keeper.'),
         md.name ? line(h('span.en-ic', { html: Art.icon('star', 22) }), md.name, md.text || '') : null]));
@@ -495,7 +502,7 @@
       const hf = ch.halfway || [], last = [];
       if (hf.length) last.push(h('div.en-half', null, hf.map((x, i) => { const end = ST.find(s => s.p === x.p) || {}, d = (i + 1) - (end.place || i + 1); return vars(h('div.en-hr', null, h('b.en-pl', null, T.ord(i + 1)), avatar(x.p, 30), h('b', null, nm(x.p)), h('span', null, x.glow + ' Glow'), h('i.' + (d > 0 ? 'up' : d < 0 ? 'down' : 'same'), null, d > 0 ? 'finished ' + T.ord(end.place) + ', up ' + d : d < 0 ? 'finished ' + T.ord(end.place) + ', down ' + (-d) : 'held ' + T.ord(end.place))), cols(x.p)); })));
       last.push(h('p.en-note', null, 'Every evening at Mistlecroft is a new draw of villain, challenges and Ambitions.'));
-      if (v.host === v.me) last.push(h('button.btn.small.glass', { onclick: () => { snd('tap'); Net.send('rematch', { same: true }); } }, 'Play this exact term again'));
+      if (v.host === v.me) last.push(sure('button.btn.small.glass', null, 'Play this exact term again', { same: true }));
       P1.push(page('Halfway through', 'How it stood', last));
       return P1;
     }

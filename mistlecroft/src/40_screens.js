@@ -273,10 +273,11 @@ Object.assign(UI, (function () {
       const count = h('span.chip.ghost', null, '0 / 6');
       const playersPanel = h('div.panel.stack', { style: { gap: '12px' } }, h('div.row.between', null, h('div.t-h2', null, 'Students at the gate'), count), list);
       const housesPanel = housesPreview();
-      const hostBox = h('div.stack', { style: { gap: '12px' } });
+      const hostBox = h('div.stack', { style: { gap: '12px', scrollMarginTop: '10px' } }), bar = h('div.lob-bar');
       el.appendChild(topbar(leaveBtn, h('div.t-label', null, 'The Lantern Cup'), gear()));
       el.appendChild(h('div.col.stagger', { style: { gap: '14px', paddingBottom: '10px' } }, codePanel, playersPanel, hostBox, housesPanel,
         h('div.row.center', null, h('button.link-btn', { onclick: () => { tap(); howTo(); } }, 'How to play'))));
+      el.appendChild(bar);
       const rows = new Map(); let hostOpts = null, prevCount = -1;
       api = {
         update() {
@@ -286,16 +287,16 @@ Object.assign(UI, (function () {
           prevCount = ppl.length;
           const seen = new Set();
           ppl.forEach((p, i) => {
-            seen.add(p.id); let r = rows.get(p.id); const sig = [p.name, avatarOf(p), host === p.id, online(p.id), ghost(p.id), colorIdx(st, p.id), p.house || ''].join('|');
+            seen.add(p.id); let r = rows.get(p.id); const same = q => String(q.name || '').trim().toLowerCase(), dup = ppl.slice(0, i).filter(q => same(q) === same(p)).length + 1; const sig = [p.name, avatarOf(p), host === p.id, online(p.id), ghost(p.id), colorIdx(st, p.id), p.house || '', dup].join('|');
             if (r && r.sig === sig) { if (list.children[i] !== r.el) list.insertBefore(r.el, list.children[i] || null); return; }
-            const el2 = playerRow(p, st, host, me); if (r) r.el.replaceWith(el2); else list.insertBefore(el2, list.children[i] || null);
+            const el2 = playerRow(p, st, host, me, dup); if (r) r.el.replaceWith(el2); else list.insertBefore(el2, list.children[i] || null);
             rows.set(p.id, { el: el2, sig });
           });
           for (const [id, r] of rows) if (!seen.has(id)) { r.el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(30px)' }], { duration: 300 }).onfinish = () => r.el.remove(); rows.delete(id); }
           list.querySelectorAll('.seat-empty').forEach(x => x.remove());
           for (let i = ppl.length; i < Math.max(4, Math.min(6, ppl.length + 1)); i++) list.appendChild(h('div.seat-empty', null, h('div.hole', { html: Art.icon('plus', 18) }), i < 2 ? 'Waiting for a fellow student…' : 'A seat by the fire'));
           const amHost = me && host === me;
-          if (!hostOpts || hostOpts.amHost !== amHost) { hostBox.innerHTML = ''; hostOpts = amHost ? hostPanel() : waitingPanel(); hostOpts.amHost = amHost; hostBox.appendChild(hostOpts.el); }
+          if (!hostOpts || hostOpts.amHost !== amHost) { hostBox.innerHTML = ''; hostOpts = amHost ? hostPanel() : waitingPanel(); hostOpts.amHost = amHost; hostBox.appendChild(hostOpts.el); bar.replaceChildren(...(hostOpts.bar ? hostOpts.bar(hostBox) : [])); }
           hostOpts.update(ppl, host);
         },
         presence() { api.update(); }
@@ -312,19 +313,19 @@ Object.assign(UI, (function () {
     const shareBtn = h('button.btn.small', { onclick: async () => { tap(); if (navigator.share) { try { await navigator.share({ title: 'Mistlecroft', text: 'Come and play Mistlecroft with me — room ' + code, url }); } catch (e) {} } else copy(); } }, h('span', { html: Art.icon('share', 18) }), 'Share');
     const wa = h('a.btn.small.verd', { href: 'https://wa.me/?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener', onclick: () => tap(), style: { textDecoration: 'none' } }, h('span', { html: Art.icon('chat', 18) }), 'WhatsApp');
     const cp = h('button.btn.small.glass', { onclick: copy }, h('span', { html: Art.icon('copy', 18) }), 'Copy');
-    return h('div.row.center.wrap', { style: { gap: '8px' } }, shareBtn, wa, cp);
+    return h('div.row.center.share-r', { style: { gap: '8px', alignSelf: 'stretch' } }, shareBtn, wa, cp);
   }
-  function playerRow(p, st, host, me) {
+  function playerRow(p, st, host, me, dup) {
     const isMe = p.id === me, isHost = p.id === host, on = online(p.id), gh = ghost(p.id);
     const av = Art.avatar(avatarOf(p), { size: 52, color: colorIdx(st, p.id), online: gh ? 'ghost' : on, ghost: gh || !on });
     const sub = h('div.sub', null);
-    if (isHost) sub.appendChild(h('span.chip.gold', { style: { height: '20px', fontSize: '10.5px', padding: '0 8px', letterSpacing: '.12em' } }, 'HOST'));
+    if (isHost) sub.appendChild(h('span.chip.gold', { style: { height: '21px', fontSize: '13px', padding: '0 8px', letterSpacing: '.06em' } }, 'HOST'));
     sub.appendChild(h('span', null, gh ? 'away — a ghost plays for them' : on ? (isMe ? 'that’s you' : 'at the gate') : 'stepped away'));
     const houses = housesList(), hs = p.house && houses.find(x => x.id === p.house);
     const right = h('div.row', { style: { gap: '6px' } });
     if (hs) { const c = Art.crest(hs, { size: 26 }); c.setAttribute('title', hs.name); right.appendChild(c); }
     if (me === host && !isMe) right.appendChild(h('button.icon-btn', { 'aria-label': 'Remove ' + p.name, style: { width: '36px', height: '36px' }, html: Art.icon('kick', 18), onclick: async () => { tap(); if (await confirm('Remove ' + p.name + ' from the room?', { yes: 'Remove', danger: true })) { try { Net.send('kick', { player: p.id }); } catch (e) { toast(friendly(e), 'err'); } } } }));
-    return h('div.player-row' + (isMe ? '.me' : ''), null, av, h('div.grow', null, h('div.name', null, p.name || 'Student'), sub), right);
+    return h('div.player-row' + (isMe ? '.me' : ''), null, av, h('div.grow', null, dup > 1 ? h('div.name.dup', null, h('span', null, p.name || 'Student'), h('i', { title: 'The ' + ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth'][dup] + ' ' + p.name }, String(dup))) : h('div.name', null, p.name || 'Student'), sub), right);
   }
   function optionDefs() {
     const o = C().options || C().startOptions; if (Array.isArray(o) && o.length) return o;
@@ -337,11 +338,13 @@ Object.assign(UI, (function () {
   function hostPanel() {
     const defs = optionDefs(), saved = Store.get('hostOptions', {}), opts = {};
     defs.forEach(d => { opts[d.id] = saved[d.id] !== undefined && d.choices.some(c => c.v === saved[d.id]) ? saved[d.id] : d.def; });
-    const optEls = defs.map(d => { const seg = h('div.seg', { role: 'radiogroup', 'aria-label': d.label }); d.choices.forEach(c => { const b = h('button' + (opts[d.id] === c.v ? '.on' : ''), { role: 'radio', 'aria-checked': String(opts[d.id] === c.v), onclick: () => { tap(); opts[d.id] = c.v; Store.set('hostOptions', opts); seg.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); } }, c.l, c.s ? h('small', null, c.s) : null); seg.appendChild(b); }); return h('div.stack', { style: { gap: '6px' } }, h('div.t-label.dim', null, d.label), seg); });
+    const termChip = h('span'), say = () => { const d = defs.find(x => x.id === 'length') || {}, c = (d.choices || []).find(x => x.v === opts.length) || {}; termChip.textContent = (c.l || 'Set') + ' term'; }; say();
+    const optEls = defs.map(d => { const seg = h('div.seg', { role: 'radiogroup', 'aria-label': d.label }); d.choices.forEach(c => { const b = h('button' + (opts[d.id] === c.v ? '.on' : ''), { role: 'radio', 'aria-checked': String(opts[d.id] === c.v), onclick: () => { tap(); opts[d.id] = c.v; Store.set('hostOptions', opts); say(); seg.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); } }, c.l, c.s ? h('small', null, c.s) : null); seg.appendChild(b); }); return h('div.stack', { style: { gap: '6px' } }, h('div.t-label.dim', null, d.label), seg); });
     const start = h('button.btn.block.big', { onclick: async () => { if (start.disabled) return; tap(); start.disabled = true; try { Audio.play('gong'); } catch (e) {} Art.scene.release(10); try { await Net.send('start', { options: opts }); } catch (e) { toast(friendly(e, 'Could not start'), 'err'); start.disabled = false; } } }, h('span', { html: Art.icon('sparkle', 22) }), 'Ring the bell');
-    const hint = h('p.t-small.center', { style: { margin: '0' } });
-    const el = Art.corners(h('div.panel.stack', { style: { gap: '14px' } }, h('div.panel-title', { style: { marginBottom: '2px' } }, h('div.t-label', null, 'You are the host'), h('div.t-h2', null, 'Set the term')), ...optEls, start, hint));
-    return { el, update(ppl) { const n = ppl.length; start.disabled = n < 2 || n > 6; hint.textContent = n < 2 ? 'At least two students are needed to begin.' : n === 6 ? 'The gate is full — six students.' : n + ' students ready. Late arrivals can still squeeze in until the bell.'; } };
+    const hint = h('p.t-small');
+    const el = Art.corners(h('div.panel.stack', { style: { gap: '14px' } }, h('div.panel-title', { style: { marginBottom: '2px' } }, h('div.t-label', null, 'You are the host'), h('div.t-h2', null, 'Set the term')), ...optEls));
+    const bar = box => [h('div.lob-i', null, hint, h('button.chip', { 'aria-label': 'Change the length of the term and the timers', onclick: () => { tap(); box.scrollIntoView({ block: 'start', behavior: document.documentElement.classList.contains('calm') ? 'auto' : 'smooth' }); } }, termChip, h('span', { html: Art.icon('back', 14) }))), start];
+    return { el, bar, update(ppl) { const n = ppl.length; start.disabled = n < 2 || n > 6; hint.textContent = n < 2 ? 'At least two students are needed to begin.' : n === 6 ? 'The gate is full: six students.' : n + ' students ready. Others can join until the bell.'; } };
   }
   function waitingPanel() {
     const lan = Art.lantern({ color: 'amber', value: 0, max: 10, size: 64 }); lan.querySelector('.l-val').remove();
@@ -353,7 +356,7 @@ Object.assign(UI, (function () {
   }
   function housesPreview() {
     const hs = housesList(); if (!hs.length) return h('div');
-    const grid = h('div.house-grid'); hs.slice(0, 6).forEach(hh => { const t = Art.vars(h('div.house', { style: { cursor: 'default' } }), { '--hc': hh.c || '#888' }); t.appendChild(Art.crest(hh, { size: 56 })); t.appendChild(h('div.hn', null, hh.name)); if (hh.power) t.appendChild(h('div.t-label', { style: { fontSize: '10.5px', color: hh.l || 'var(--gold)' } }, hh.power)); if (hh.perk || hh.motto || hh.blurb) t.appendChild(h('div.hp', null, hh.perk || hh.blurb || hh.motto)); grid.appendChild(t); });
+    const grid = h('div.house-grid'); hs.slice(0, 6).forEach(hh => { const t = Art.vars(h('div.house', { style: { cursor: 'default' } }), { '--hc': hh.c || '#888' }); t.appendChild(Art.crest(hh, { size: 56 })); t.appendChild(h('div.hn', null, hh.name)); if (hh.power) t.appendChild(h('div.t-label', { style: { fontSize: '13px', letterSpacing: '.1em', color: hh.l || 'var(--gold)' } }, hh.power)); if (hh.perk || hh.motto || hh.blurb) t.appendChild(h('div.hp', null, hh.perk || hh.blurb || hh.motto)); grid.appendChild(t); });
     return h('div.panel.stack', { style: { gap: '12px' } }, h('div.panel-title', { style: { margin: '0 0 2px' } }, h('div.t-label', null, 'The four houses'), h('p.t-body', { style: { fontSize: '15px' } }, C().housesIntro || 'At the Lantern Rite each student is offered two houses and secretly picks one. Each house grants a crest power, once per game.')), grid);
   }
 
@@ -378,11 +381,11 @@ Object.assign(UI, (function () {
     const close = sheet(body);
   }
   const HOWTO = [
-    { art: () => Art.card({ type: 'challenge', title: 'Spire Race', text: 'Push your luck round the weathervanes.', art: 'broom', size: 132 }), t: 'One evening, one term', b: 'A game is a single school term: a handful of short magical challenges, a different mix every night. About 40 minutes, one winner.' },
-    { art: () => { const w = h('div.row.center', { style: { gap: '0' } }); const s = Art.seal({ color: '#8e1f2c', glyph: 'eye', size: 84 }); w.appendChild(Art.card({ type: 'spell', title: 'Kindlewink', text: 'Peek at a rival’s choice.', art: 'eye', size: 112, flipped: true })); s.style.marginLeft = '-24px'; w.appendChild(s); return w; }, t: 'Choose in secret', b: 'Every challenge starts with a secret choice on your own phone. Then every phone reveals at the same moment — nobody waits for anybody.' },
+    { art: () => h('div.htp-art', null, Art.card({ type: 'challenge', title: 'Spire Race', art: 'broom', size: 178 })), t: 'One evening, one term', b: 'A game is a single school term: a handful of short magical challenges, a different mix every night. About 40 minutes, one winner.' },
+    { art: () => { const w = h('div.row.center', { style: { gap: '0' } }); const s = Art.seal({ color: '#8e1f2c', glyph: 'eye', size: 84 }); w.appendChild(Art.card({ type: 'spell', title: 'Kindlewink', art: 'eye', size: 112, flipped: true })); s.style.marginLeft = '-24px'; w.appendChild(s); return w; }, t: 'Choose in secret', b: 'Every challenge starts with a secret choice on your own phone. Then every phone reveals at the same moment — nobody waits for anybody.' },
     { art: () => { const w = h('div', { style: { width: '220px', height: '150px' } }); const d = Art.dice(w, { height: 150 }); setTimeout(() => d.show([6, 3], { colors: ['amber', 'verd'] }), 60); return w; }, t: 'Roll for glory', b: 'Dice decide how well it went — but your spells, potions and choices bend the odds. In many challenges a six SURGES for a bonus die, and a one FIZZLES.' },
     { art: () => { const w = h('div.lantern-row', { style: { gap: '14px' } }); [[0, 14], [1, 22], [2, 9]].forEach(([c, v]) => w.appendChild(Art.lantern({ color: c, value: v, max: 30, size: 70 }))); return w; }, t: 'Fill your lantern', b: 'Points are Glow, and they fill your lantern. Spells, potions and ingredients carry over between challenges, so plan for the whole night.' },
-    { art: () => Art.card({ type: 'gloam', title: 'A Villain Wakes', text: 'A different one every evening.', art: 'gloam', size: 132 }), t: 'A villain wakes', b: 'Each evening has one of five villains with its own rule, and Dusk makes it stronger. In the finale every phone rolls against it, and the last light can still steal the Cup.' }
+    { art: () => h('div.htp-art', null, Art.card({ type: 'gloam', title: 'The Gloam', art: 'gloam', size: 178 })), t: 'A villain wakes', b: 'Each evening has one of five villains with its own rule, and Dusk makes it stronger. In the finale every phone rolls against it, and the last light can still steal the Cup.' }
   ];
   function howTo() {
     const track = h('div.htp-track'); const dots = h('div.htp-dots');

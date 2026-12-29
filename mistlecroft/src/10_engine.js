@@ -2998,7 +2998,8 @@
     for (const c of items) {
       const e = effectOf(g, pid, c); if (!e) continue;
       try { validateCastShape(S, g, pid, c, e, when); } catch (err) { continue; }
-      add(c, e, paramSpec(S, g, pid, e, when));
+      const sp = paramSpec(S, g, pid, e, when); if (e.fx === 'hex' && sp[0] && sp[0].key === 'target' && !sp[0].options.length) continue;   // nobody it could land on
+      add(c, e, sp);
     }
     return out;
   }
@@ -3026,7 +3027,8 @@
       case 'reroll': sp.push({ key: 'refs', type: 'dice', max: (ch && CH[ch.id].rerollMax && !fin) ? CH[ch.id].rerollMax(g, ch, e) : e.n, dice: tugQ ? [{ ref: 'd0' }, { ref: 'd1' }] : refs, shared: !fin && ch && CH[ch.id].sharedRefs ? CH[ch.id].sharedRefs(g, ch, pid) : [] }); break;
       case 'set': case 'kindle': sp.push({ key: e.fx === 'kindle' ? 'ref' : 'sets', type: e.fx === 'kindle' ? 'die' : 'faces', max: e.n || 1, face: e.fx === 'kindle' ? 6 : null, dice: tugQ ? [{ ref: 'd0' }, { ref: 'd1' }] : refs.filter(r => e.fx !== 'kindle' || r.sides === 6), shared: !fin && ch && CH[ch.id].setShared ? ['s:snore'] : [] }); break;
       case 'hex':
-        sp.push({ key: 'target', type: 'player', options: riv });
+        // offer only the rivals the challenge would accept (after the reveal, so nothing hidden is given away); the rule itself stays in hexParams
+        sp.push({ key: 'target', type: 'player', options: when === 'Q' && ch && CH[ch.id].hexable ? riv.filter(t => CH[ch.id].hexable(g, ch, t)) : riv });
         if (tugQ) sp.push({ key: 'moves', type: 'nudges', max: e.n + hexPlus(g, pid) });
         else if (ch && !fin && ch.id === 'duel') sp.push({ key: 'ref', type: 'their-die', options: ['d0', 'd1'] });
         else if (ch && !fin && ch.id === 'cauldron') sp.push({ key: 'amount', type: 'number', min: 1, max: e.n + hexPlus(g, pid) });

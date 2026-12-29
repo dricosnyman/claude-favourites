@@ -24,7 +24,7 @@ function DRIVER(o) {
   const go = () => { const b = q('.btn.go')[0]; return b && tap(b); };
   const off = () => { const b = q('.btn.go')[0]; return !b || b.classList.contains('off'); };
   function ui(v, c) {
-    const T = UI.Table; if (!T || T.playing || !T.ctl || T.ctl.locked || !v.step) return; const t = c.type, n = (D.tries[c.step] = (D.tries[c.step] || 0) + 1); if (n > 14 && !D.stuck.some(s => s[0] === c.step)) D.stuck.push([c.step, t, v.ch && v.ch.id, D.coverBy]); if (n > 14) return bot();
+    const T = UI.Table; if (!T || T.playing || !T.ctl || T.ctl.locked || !v.step) return; const t = c.type, n = (D.tries[c.step] = (D.tries[c.step] || 0) + 1); if (n > 14 && !D.stuck.some(s => s[0] === c.step)) D.stuck.push([c.step, t, v.ch && v.ch.id, D.coverBy, (() => { const g = document.querySelector('.tb .btn.go'), le = Net.state.lastError; return { go: g ? (g.offsetParent === null ? 'hidden' : g.disabled ? 'disabled' : g.className + ' / ' + g.textContent) : 'none', err: le && le.message, sel: JSON.stringify(T.sel).slice(0, 200), say: (document.querySelector('.tb-say') || {}).textContent }; })()]); if (n > 14) return bot();
     if (t === 'brief' && window.__hold) { D.tries[c.step] = 0; return; } if (['term', 'brief', 'talk'].includes(t)) return go();
     if (t === 'rite') { if (off()) tap(R(q('.rc'))); else go(); return; }
     if (t === 'draft') { if (T.sel.page === 1) { if (off()) tap(q('.sc:not(.on)')[0]); else go(); } else if (off()) tap(R(q('.ams'))); else go(); return; }

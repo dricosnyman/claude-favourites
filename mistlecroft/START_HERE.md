@@ -35,7 +35,7 @@ This note is for a Claude session that takes over with only this repository. Rea
 - **Vercel** project `mistlecroft` (`prj_MtSwo0wusmilzcd0UlVqrbQPCnWM`, team `team_tn45WJ0FpcwL8ifGNIy7hRt8`). Pushing does NOT publish. To publish, create a production deployment with the Vercel tools: `gitSource` = github, org `dricosnyman`, repo `claude-favourites`, this branch, `project: mistlecroft`, `target: production`. Settings are in `vercel.json`. Then open the site and check it.
 - A cloud session needs these hosts allowed: `dczcuklexllvrnoniecw.supabase.co`, `mistlecroft.vercel.app`.
 
-## Resume here (kept current; last updated 29 December 2026, 15:45 UTC)
+## Resume here (kept current; last updated 29 December 2026, 16:52 UTC)
 The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests and the build pass before every push.
 **The live site is behind this branch** (it shows `9f31f94`). The owner publishes; a session does not.
 
@@ -48,12 +48,23 @@ The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests a
 - Test tools: `dev/finale/` (finale), `dev/challenges/` (one challenge), `dev/qa/whole.js` (a whole evening, local or `--live`).
 
 **Half done**
-- Nothing. All eleven challenges have their own screen on this branch; the helpers' branches and the safety copies are no longer needed.
-- To rebuild or replace a challenge screen later: `dev/challenges/BRIEF.md` is the brief a helper needs.
+- **Text corrections for the nine `42x` challenge screens.** A reviewer found 17 texts that disagree with the engine (wrong odds
+  where dice Surge, rules left out, a winner announced wrongly in two rare cases). The list and a helper's corrected, tested but
+  unreviewed copies of the nine files are in `dev/challenges/wip/` (not built). The versions in `src/` play correctly; only some
+  hints and captions are off.
+- **Look-and-play review** of all screens at three phone sizes: a reviewer was still working when this was written; its report
+  has not been acted on.
+
+**Final QA so far (29 December, local mode, commit `9299518`)**
+- Whole evenings from lobby to Cup, every phone ending on the same result, 0 console errors, nobody stuck: 2 players (7
+  challenges, 148 moves), 4 players at 360×640 (7, 285 moves) and at 915×412 (7, 285), 4 players in reduced motion (5), 5 players
+  (5, with a dropout), 6 players (7, 418 moves, refreshes and a dropout). `tools/e2e.js` local: 28 checks pass. Engine tests: 474.
+- Live tests (approved by the owner on 29 December; a few temporary rooms, delete nothing): `tools/e2e.js --live` was started
+  at 16:46 UTC; read its result in the session, or run it again.
 
 **Next steps, in order**
 1. Done: all eleven challenge screens are merged.
-2. Final QA by a fresh, critical reviewer, local first: whole evenings at 2, 4 and 6 players (`dev/qa/whole.js`, with `--refresh`
+2. Merge the text corrections (see "Half done"), then act on the look-and-play review. The rest of the final QA, local first: whole evenings at 2, 4 and 6 players (`dev/qa/whole.js`, with `--refresh`
    and `--drop`), 360×640, landscape, reduced motion; every new screen's texts against the engine; fix what it finds.
 3. The live tests, which the owner approved on 29 December (a small number of temporary rooms; delete nothing, change no
    database setup): `node tools/e2e.js --live` and `node dev/qa/whole.js --live --n 2` and `--n 6`. Report the rooms created.

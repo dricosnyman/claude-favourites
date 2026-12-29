@@ -310,7 +310,7 @@ Unless stated otherwise, the challenge score becomes Glow through Standard Award
 
 **Maths.** Glide EV 10.4 (sd 4.5) against Dive EV 10.35 (sd 6.5). Equilibrium: Glide 56%, Dive 7%, Slip 37%. In state-dependent play, trailing players dive and leaders glide.
 
-**Demo.** Brooms whip around a lantern-hung spire. A rider Dives and rolls 6-5-1: "1 drags you back: 6+5−3 = 8." Another Glides 4+3: "+2: that's 9." A third Slipstreams: "Your die plus half the leader's move." Caption: "Safe, bold, or sneaky?"
+**Demo.** Brooms whip around a lantern-hung spire. A rider Dives and rolls 5-5-1: "1 drags you back: 5+5−3 = 7." (A 6 would Surge, so the demo avoids one.) Another Glides 4+3: "+2: that's 9." A third Slipstreams: "Your die plus half the leader's move." Caption: "Safe, bold, or sneaky?"
 
 ### 6.3 Pantry Raid — *Push Your Luck*, about 2:30
 **Pitch.** Sneak into the kitchens and grab a shelf of treats each round while the cook-golem's snores build towards waking. Each round, secretly Stay or Slip out with your bag; anyone inside when it wakes drops everything.

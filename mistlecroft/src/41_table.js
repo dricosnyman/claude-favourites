@@ -672,7 +672,7 @@ const pop = h('div.whp', { role: 'dialog', 'aria-label': 'Whispers' }, C.whisper
   /** a full-stage moment that waits its turn: T.moment(() => Element, ms) */
   const momentQ = []; let momentOn = false;
   T.moment = (build, ms) => { momentQ.push([build, ms || 2600]); if (!momentOn) nextMoment(); };
-  function nextMoment() { const m = momentQ.shift(); if (!m || !T.el) { momentOn = false; return; } if (T.playing && T.beat && T.beat.t !== 'doors') { momentQ.unshift(m); momentOn = true; setTimeout(nextMoment, 300); return; } momentOn = true; const el = h('button.mom', { 'aria-live': 'polite' }, m[0]()); over.appendChild(el); let done = false; const end = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => { el.remove(); nextMoment(); }, 420); }; el.addEventListener('click', end); setTimeout(end, m[1]); }
+  function nextMoment() { const m = momentQ.shift(); if (!m || !T.el) { momentOn = false; return; } if (T.pendingScript || (T.playing && !(T.beat && T.beat.t === 'doors'))) { momentQ.unshift(m); momentOn = true; setTimeout(nextMoment, 300); return; }   /* a full-stage card never covers a script: it waits for the doors beat or for the end */ momentOn = true; const el = h('button.mom', { 'aria-live': 'polite' }, m[0]()); over.appendChild(el); let done = false; const end = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => { el.remove(); nextMoment(); }, 420); }; el.addEventListener('click', end); setTimeout(end, m[1]); }
 
   /* ================================================================== THE DIRECTOR: state → script → step */
   let lastSeq = 0, stepId = null, scriptSeq = -1, boardKey = null, openTimer = 0, uiKey = null;
@@ -717,8 +717,9 @@ const pop = h('div.whp', { role: 'dialog', 'aria-label': 'Whispers' }, C.whisper
     const end = script ? script.beats[script.beats.length - 1] : null, t = now();
     if (script) scriptSeq = v.timeline ? v.timeline.seq : scriptSeq;
     for (const e of news) if (e.t === 'whisper') bubble(e.p, e.emoji);
+    const will = !!(script && t < end.at + end.ms - 300 && !(first && v.step && t > v.step.opensAt)); T.pendingScript = will;
     if (news.length < 90) news.forEach(e => report(e, script));
-    if (script && t < end.at + end.ms - 300 && !(first && v.step && t > v.step.opensAt)) { run(script); return; }
+    T.pendingScript = false; if (will) { run(script); return; }
     if (T.playing) { if (v.phase !== 'over' && v.step && now() > v.step.opensAt + 4000) stop(); else { paintRivals(v); return; } }
     settle(prevV);
   }
@@ -975,6 +976,7 @@ const pop = h('div.whp', { role: 'dialog', 'aria-label': 'Whispers' }, C.whisper
     return { el, valid: F.valid, value: () => { const x = F.value(); return v.phase === 'challenge' && JSON.stringify(x) === orig ? null : x; }, label: () => T.ctl && T.ctl.touched ? 'Change it' : 'Keep my choice' };
   };
   GEN.steps.react = (T, c, v) => { T.say('Undertow: change your mind, now that you have seen it all'); const el = h('div.gen'), f = (c.fields || [])[0]; if (!f) return { el, valid: () => true, value: () => null, label: 'Go on' }; if (f.type !== 'choice') { const F = T.fields(c.fields, T.sel, el, c, v); return { el, valid: F.valid, value: F.value }; } const F = T.fields([f], T.sel, el, c, v); return { el, valid: F.valid, value: () => { const x = F.value(), o = {}; o[f.only] = x[f.only]; return o; }, label: () => T.ctl && T.ctl.touched ? 'Change it' : 'Keep my choice' }; };
+  GEN.steps.loot = (T, c, v, B) => PHS.corridor.steps.loot(T, c, v, B);   // a find won inside a challenge (a Market Lot) is picked as in the Corridor
   GEN.steps.shush = (T, c, v) => { T.say(null); return { el: h('div.gen.center', null, h('span.lk-eye.gl', { html: Art.icon('hush', 54) }), h('div.t-title', null, 'Stolen Voices'), h('p.t-body', null, 'You came last, so the Choir obeys you. Whose voice will it take?'), T.targets({ ids: c.fields[0].options.map(o => o.v), value: T.sel.target, onPick: x => { T.sel.target = x; T.changed(); } })), valid: () => !!T.sel.target, value: () => ({ target: T.sel.target }), label: () => T.sel.target ? 'Shush ' + P(T.sel.target).name : 'Shush' }; };
   GEN.steps.hunger = (T, c, v) => { T.say(null); const S = T.sel, B = []; return { el: h('div.gen', null, h('div.stack.center', null, h('span.mo-p.sm', null, painted('villain', 'moth')), h('div.t-title', null, 'She is thirsty'), h('p.t-body', null, 'The Moth Queen drinks one of your potions. Which?')), h('div.plates', null, c.fields[0].options.map(o => { const b = T.plate({ art: ['potion', o.id], title: o.label, text: T.magic('potion', o.id), on: S.potion === o.v, onTap: el => { S.potion = o.v; B.forEach(x => x.setOn(x === el)); T.changed(); } }); B.push(b); return b; }))), valid: () => !!S.potion, value: () => ({ potion: S.potion }), label: 'Give it up' }; };
   const WATCH = { shush: ['hush', st => P(st.who[0]).name + ' is choosing whose voice to steal'], hunger: ['potion', st => 'The Moth Queen is at the potion shelf'], loot: ['bag', st => join(st.who.map(T.name)) + (st.who.length > 1 ? ' are' : ' is') + ' choosing their finds'], peek: ['eye', () => 'Someone is taking a second look…'], react: ['swap', st => join(st.who.map(T.name)) + (st.who.length > 1 ? ' are' : ' is') + ' changing course'], choose: ['quill', st => 'The others are deciding'], tweak: ['star', () => 'Last-moment magic…'], commit: ['dice', () => 'Dice are being counted'] };

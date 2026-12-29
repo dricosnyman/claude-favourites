@@ -65,21 +65,21 @@
     // creature (§9): thresholds on the TOTAL Bond of all players
     GROWTH: { 2: [3, 6, 10], 3: [3, 7, 12], 4: [4, 9, 15], 5: [5, 11, 18], 6: [6, 13, 21] }, KEEPER_PRIDE: [0, 1, 2, 3],
     // dusk & finale (§10)
-    DUSK_START: 0, DUSK_PER_CHALLENGE: 2, DUSK_MAX: 15, HEART_PER_DIE: 6, RESOLVE_BASE: 4, GOLD_RESOLVE_MAX: 3,
+    DUSK_START: 0, DUSK_PER_CHALLENGE: 2, DUSK_MAX: 15, HEART_PER_DIE: 6.5, VILLAIN_HEART: { gloam: 0, choir: .5, warden: -.5, moth: -1, crown: -.5 }, RESOLVE_BASE: 4, GOLD_RESOLVE_MAX: 3,
     UNDERDOG_STEP: 6, UNDERDOG_MAX: 2, LAST_LIGHT: 4, SHARD: 2, VALOR_DIV: 8, UNSPENT_WIN: 1, UNSPENT_LOSE: 1, TOLLS: 3,
     // villains & modifiers (§10.3, §11)
-    WARDEN_HEART_PER_DIE: 5.5, WARDEN_PASSAGES: 3, WARDEN_CROWD: 3, CROWN_DUSK: 1, CROWN_ASH: 1, GLOAM_DUSK: 1, MOTH_MIN: 2,
-    LONGNIGHT_TOLLS: 4, LONGNIGHT_RESOLVE: 1, LONGNIGHT_HEART_PER_DIE: 6.5, HARVEST_GREEN: 6, HARVEST_SATCHEL: 8,
+    WARDEN_PASSAGES: 3, WARDEN_CROWD: 3, CROWN_DUSK: 1, CROWN_ASH: 1, GLOAM_DUSK: 1, MOTH_MIN: 2,
+    LONGNIGHT_TOLLS: 4, LONGNIGHT_RESOLVE: 1, LONGNIGHT_HEART: .5, HARVEST_GREEN: 6, HARVEST_SATCHEL: 8,
     EXAM_GILD_SPARKS: 1, THINWALL_USES: 3, THINWALL_OFFER: 2, RIVAL_BOUNTY: 2, RIVAL_DEFIANCE: 2, HATCH_LOWER: 2, HATCH_FAV_BOND: 3,
-    // ambitions (§12)
-    AMB: { alchemist: 2, spellwright: 2, beastfriend: 7, champion: 2, steady: 4, shadowMiss: 1, gambler: 1, lightbringer: 1, collector: 5, daredevil: 3, bountyhunter: 2, nightowl: 33, dawnbringer: 2, dawnflareMax: 1 },
-    AMB_LENGTH: {   // the same table for terms that are not 5 challenges long (by number of challenges)
-      1: { alchemist: 1, spellwright: 1, beastfriend: 3, champion: 1, steady: 1, collector: 3, daredevil: 1, bountyhunter: 1, shadowMiss: 0 },
-      2: { alchemist: 1, spellwright: 1, beastfriend: 4, champion: 1, steady: 2, collector: 4, daredevil: 2, bountyhunter: 1, shadowMiss: 0 },
-      3: { alchemist: 1, spellwright: 1, beastfriend: 5, champion: 1, steady: 2, collector: 4, daredevil: 2, bountyhunter: 1, shadowMiss: 0 },
-      4: { beastfriend: 6, steady: 3 },
-      6: { beastfriend: 8, daredevil: 4 },
-      7: { alchemist: 3, spellwright: 3, beastfriend: 9, champion: 3, steady: 5, shadowMiss: 3, daredevil: 4, bountyhunter: 3, dawnbringer: 3 }
+    // ambitions (§12): the numbers for a Full term of 7 challenges; AMB_LENGTH holds what differs in shorter terms (by number of challenges)
+    AMB: { alchemist: 3, spellwright: 3, beastfriend: 9, champion: 3, steady: 5, shadowMiss: 3, gambler: 1, lightbringer: 1, collector: 5, daredevil: 4, bountyhunter: 3, nightowl: 33, dawnbringer: 3, dawnflareMax: 1 },
+    AMB_LENGTH: {
+      1: { alchemist: 1, spellwright: 1, beastfriend: 3, champion: 1, steady: 1, collector: 3, daredevil: 1, bountyhunter: 1, shadowMiss: 0, dawnbringer: 2 },
+      2: { alchemist: 1, spellwright: 1, beastfriend: 4, champion: 1, steady: 2, collector: 4, daredevil: 2, bountyhunter: 1, shadowMiss: 0, dawnbringer: 2 },
+      3: { alchemist: 1, spellwright: 1, beastfriend: 5, champion: 1, steady: 2, collector: 4, daredevil: 2, bountyhunter: 1, shadowMiss: 0, dawnbringer: 2 },
+      4: { alchemist: 2, spellwright: 2, beastfriend: 6, champion: 2, steady: 3, daredevil: 3, bountyhunter: 2, shadowMiss: 1, dawnbringer: 2 },
+      5: { alchemist: 2, spellwright: 2, beastfriend: 7, champion: 2, steady: 4, daredevil: 3, bountyhunter: 2, shadowMiss: 1, dawnbringer: 2 },
+      6: { alchemist: 2, spellwright: 2, beastfriend: 8, champion: 2, steady: 4, bountyhunter: 2, shadowMiss: 1, dawnbringer: 2 }
     },
     // creature numbers
     TOAD_FULLMOON: 14, TOAD_SURGE_PLUS: 2, LARK_FINALE: 3, LARK_HEX_PLUS: 2, TOAD_RESOLVE: 0, TOAD_YOUNG_BONUS: 1, BRAMBLE_GROWN_HEX: 2, MOSS_ALONE_SPARK: 1,
@@ -160,20 +160,20 @@
       hatchling: { name: 'Restless Hatchling', text: 'Every stage threshold is 2 lower, and the favourite gives +3 Bond.' }
     },
     ambitions: {
-      alchemist: { name: 'Alchemist', text: 'Brew 2 potions over the game.' },
-      spellwright: { name: 'Spellwright', text: 'End with 2 or more gold spells.' },
-      beastfriend: { name: 'Beastfriend', text: 'End with 7 or more Bond.' },
-      champion: { name: 'Champion', text: 'Place 1st (ties count) in 2 or more challenges.' },
-      steady: { name: 'Steady Hand', text: 'Place in the top half in 4 or more challenges.' },
+      alchemist: { name: 'Alchemist', text: 'Brew 3 potions over the game.' },
+      spellwright: { name: 'Spellwright', text: 'End with 3 or more gold spells.' },
+      beastfriend: { name: 'Beastfriend', text: 'End with 9 or more Bond.' },
+      champion: { name: 'Champion', text: 'Place 1st (ties count) in 3 or more challenges.' },
+      steady: { name: 'Steady Hand', text: 'Place in the top half in 5 or more challenges.' },
       comeback: { name: 'Comeback', text: 'Place last in a challenge and 1st in a later one.' },
-      shadow: { name: 'Shadow-walker', text: 'Be alone at your door or take a Passage in 4 of the 5 Corridors.' },
+      shadow: { name: 'Shadow-walker', text: 'Be alone at your door or take a Passage in 4 of the 7 Corridors.' },
       gambler: { name: 'Gambler', text: 'Place 1st (ties count) in a challenge in which you spent a Spark.' },
       lightbringer: { name: 'Lightbringer', text: 'Deal the most damage (ties count) in a toll of the finale.' },
       collector: { name: 'Collector', text: 'End any Workshop holding 5 different ingredient types.' },
-      daredevil: { name: 'Daredevil', text: 'Surge 3 or more times (Wand Surges, bonus dice included, and finale Full Moons count).' },
-      bountyhunter: { name: 'Bounty Hunter', text: 'Claim 2 or more Bounties.' },
+      daredevil: { name: 'Daredevil', text: 'Surge 4 or more times (Wand Surges, bonus dice included, and finale Full Moons count).' },
+      bountyhunter: { name: 'Bounty Hunter', text: 'Claim 3 or more Bounties.' },
       nightowl: { name: 'Night Owl', text: 'Deal 33 or more damage in a single toll.' },
-      dawnbringer: { name: 'Dawnbringer', text: 'Lower Dusk by 2 or more yourself (Dawnflare counts at most 1).' }
+      dawnbringer: { name: 'Dawnbringer', text: 'Lower Dusk by 3 or more yourself (Dawnflare counts at most 1).' }
     },
     doors: {
       library: { name: 'Library', lone: 'The shelf: take 2 of the spells shown.', shared: 'In Priority order, each takes 1; anyone left without gains 1 Spark.' },
@@ -2339,7 +2339,7 @@
 
   /* ------------------------------------------------------------------ the Long Bell */
   function finAvail(g, pid) { return g.fin.res[pid]; }
-  function heartPerDie(g) { const k = kOf(g); return k.HEART_PER_DIE + (g.villain === 'warden' ? k.WARDEN_HEART_PER_DIE - k.HEART_PER_DIE : 0) + (g.modifier === 'longnight' ? k.LONGNIGHT_HEART_PER_DIE - k.HEART_PER_DIE : 0); }
+  function heartPerDie(g) { const k = kOf(g); return k.HEART_PER_DIE + (k.VILLAIN_HEART[g.villain] || 0) + (g.modifier === 'longnight' ? k.LONGNIGHT_HEART : 0); }   // smaller for the villains who already weaken your dice
   function beginFinale(S, R) {
     const g = S.g, k = kOf(g), N = g.N;
     S.phase = 'finale'; g.t = 2 * g.nch + 1;

@@ -440,7 +440,7 @@ function runTests(E, opt) {
     const F = (n, vil, prep) => { const T = at(n, 'mirrors', { villain: vil }); T.until('workshop'); for (const p of T.ids) Object.assign(T.g.P[p], { glow: 20, book: [], pots: [], ings: [], sparks: 0, bond: 0, ash: 0 }); T.g.keeper = null; T.g.cstage = 0; if (prep) prep(T); T.all(p => T.act(p, 'ready', { step: T.S.step.id })); T.until('commit'); T.g.fin.heart = 9999; T.g.P[T.ids[n - 1]].sparks = 1; return T; };
     const go = (T, D) => { T.ids.forEach((p, i) => T.lock(p, { dice: D[i] ? D[i].length : 0 })); T.ids.forEach((p, i) => { if (D[i]) T.g.fin.rd.rolls[p].dice = D[i]; }); if (T.S.step.type === 'tweak') T.ids.forEach(p => T.tweak(p)); return T.last('strike'); };
     let e = go(F(3, 'gloam'), [[2, 8, 8], [2, 8], [8]]); eq(vals(e.dmg, ['p0', 'p1', 'p2']), [8, 10, 8], 'The Hunt: for whoever commits the most dice, a 2 is an Eclipse too (16/2 = 8)');
-    const W = F(3, 'warden'); e = go(W, [[2, 3, 4, 9], [5], [1, 8]]); eq(vals(e.dmg, W.ids), [9, 5, 4], 'Iron Plate: 2–4 deal 0 and do not halve; a 1 still does'); ok(Math.abs(W.g.fin.perDie - (K.HEART_PER_DIE + K.WARDEN_HEART_PER_DIE - K.HEART_PER_DIE)) < 1e-9, 'the Warden\'s Heart per die');
+    const W = F(3, 'warden'); e = go(W, [[2, 3, 4, 9], [5], [1, 8]]); eq(vals(e.dmg, W.ids), [9, 5, 4], 'Iron Plate: 2–4 deal 0 and do not halve; a 1 still does'); ok(Math.abs(W.g.fin.perDie - (K.HEART_PER_DIE + K.VILLAIN_HEART.warden)) < 1e-9, 'the Warden\'s Heart per die');
     const C = F(4, 'crown', T => { T.g.P.p0.ash = 1; T.g.P.p1.ash = 2; T.g.P.p2.ash = 5; }); e = go(C, [[2, 10], [3, 10], [4, 10], [2, 10]]); eq(vals(e.dmg, C.ids), [5, 5, 5, 12], 'Coronation: 1 / 2 / 3+ Ash make faces 1–2 / 1–3 / 1–4 Eclipses');
     const M = F(4, 'moth'); const r0 = Object.assign({}, M.g.fin.res); go(M, [null, [5], [5], [5, 5]]); eq(M.ids.map(p => r0[p] - M.g.fin.res[p]), [1, 1, 1, 2], 'The Swarm: the fewest committed dice lose 1 unspent die'); const M2 = F(3, 'moth'); const r1 = Object.assign({}, M2.g.fin.res); go(M2, [[5], [5], [5]]); eq(M2.ids.map(p => r1[p] - M2.g.fin.res[p]), [1, 1, 1], 'no Swarm when all commit the same');
     const H = F(3, 'choir', T => { spell(T, 'p0', 'brightspur'); potion(T, 'p0', 'brightflask'); }); go(H, [[9, 9], [5], [5]]); H.lock('p0', { dice: 1 }); H.lock('p1', { dice: 1 }); H.lock('p2', { dice: 0 }); eq(E.view(H.S, 'p0').choices.casts.map(c => c.id), ['brightflask'], 'Requiem: last toll\'s top striker cannot cast spells, but may drink');
@@ -454,14 +454,14 @@ function runTests(E, opt) {
   });
 
   section('§11 modifiers', () => {
-    const T = at(4, 'mirrors', { modifier: 'longnight' }); T.until('commit'); eq([T.g.fin.tolls, T.g.fin.why.p0.night], [4, 1], 'The Long Night: 4 tolls, +1 Resolve'); ok(Math.abs(T.g.fin.perDie - (K.WARDEN_HEART_PER_DIE + K.LONGNIGHT_HEART_PER_DIE - K.HEART_PER_DIE)) < 1e-9, 'its Heart per die adds up with the Warden\'s');
+    const T = at(4, 'mirrors', { modifier: 'longnight' }); T.until('commit'); eq([T.g.fin.tolls, T.g.fin.why.p0.night], [4, 1], 'The Long Night: 4 tolls, +1 Resolve'); ok(Math.abs(T.g.fin.perDie - (K.HEART_PER_DIE + K.VILLAIN_HEART.warden + K.LONGNIGHT_HEART)) < 1e-9, 'its Heart per die adds up with the Warden\'s');
     const H = at(4, 'mirrors', { modifier: 'hatchling' }); eq(E.view(H.S, 'p0').term.thresholds, [2, 7, 13], 'Restless Hatchling: thresholds 2 lower'); const O = at(4, 'mirrors', { modifier: 'open', villain: 'gloam', timetable: ['mirrors', 'spire'] }); O.until('doors'); eq(O.g.cor.doors.length, 4, 'Open Corridors: one extra door'); const W = at(4, 'mirrors', { modifier: 'thinwalls', timetable: ['mirrors', 'spire'] }); W.until('doors'); eq([W.g.P.p0.passes, W.g.cor.passages.p0.length], [3, 2], 'Thin Walls: 3 uses, 2 passages offered');
     const X = at(4, 'mirrors', { modifier: 'exam', timetable: ['mirrors', 'spire'] }); X.until('workshop'); X.g.P.p0.book = []; const b = spell(X, 'p0', 'brightspur'); Object.assign(X.g.P.p0, { ings: ['dewcap', 'dewcap'], sparks: 0 }); X.act('p0', 'gild', { spell: b, ings: ['dewcap', 'dewcap'] }); eq([X.g.P.p0.book[0].gold, X.g.P.p0.sparks], [true, 1], 'Exam Week: Gild with any 2, and 1 Spark');
     const R = at(3, 'mirrors', { modifier: 'rivalry' }); glow(R, { p0: 5 }); R.until('choose'); R.g.ch.round = 3; R.g.ch.data.score = { p0: 0, p1: 90, p2: 0 }; R.ids.forEach((p, i) => R.lock(p, { choice: { mirror: i + 1 } })); if (R.S.step.type === 'tweak') R.all(p => R.tweak(p)); eq(R.last('awards').rows[1].bounty, 2, 'Rivalry Term: the Bounty is 2');
   });
 
   section('§12 Ambitions', () => {
-    const T = at(4, 'mirrors', { timetable: ['mirrors', 'spire', 'rune', 'duel', 'tug'] }), g = T.g, P = g.P.p0, met = id => E._.ambitionMet(g, 'p0', id), A = K.AMB;
+    const T = at(4, 'mirrors', { timetable: ['mirrors', 'spire', 'rune', 'duel', 'tug'] }), g = T.g, P = g.P.p0, met = id => E._.ambitionMet(g, 'p0', id), A = E._.ambK(g);
     P.st = Object.assign(P.st, { firsts: 0, tops: 0, lastAt: [], firstAt: [], surges: 0, bounties: 0, brewed: 0, alone: 0, shared: 0, duskDown: 0, flareDown: 0, gambler: 0, collector: false, tollTop: 0, bestToll: 0 }); P.book = []; P.bond = 0; P.ings = [];
     ok(Object.keys(E.CONTENT.ambitions).length === 14 && Object.keys(E.CONTENT.ambitions).every(id => !met(id)), '14 Ambitions, none met at the start');
     const edge = (id, set, need) => { set(need - 1); const lo = met(id); set(need); return !lo && met(id); };
@@ -471,7 +471,7 @@ function runTests(E, opt) {
     // Gambler through play: 2 Sparks and 1st in the same challenge
     const G = at(2, 'mirrors'); G.g.P.p0.sparks = 2; G.until('choose'); G.g.ch.round = 3; G.g.ch.data.score = { p0: 90, p1: 0 }; G.lock('p0', { choice: { mirror: 2 } }); G.lock('p1', { choice: { mirror: 1 } }); G.tweak('p0', { rerolls: ['d0', 'd1'] }); G.tweak('p1'); eq(G.g.P.p0.st.gambler, 1, 'Gambler: 1st while spending 2 Sparks');
     // the texts shown to players agree with the constants
-    const tx = id => E.CONTENT.ambitions[id].text; const has = (id, n) => ok(new RegExp('(^|[^0-9])' + n + '([^0-9]|$)').test(tx(id)) || (n === 1 && / (a|one) (toll|Spark)/.test(tx(id))), 'Ambition text agrees with the constant: ' + id + ' = ' + n, tx(id)); for (const id of ['alchemist', 'spellwright', 'beastfriend', 'champion', 'steady', 'gambler', 'lightbringer', 'collector', 'daredevil', 'bountyhunter', 'nightowl', 'dawnbringer']) has(id, A[id]);
+    const tx = id => E.CONTENT.ambitions[id].text; const has = (id, n) => ok(new RegExp('(^|[^0-9])' + n + '([^0-9]|$)').test(tx(id)) || (n === 1 && / (a|one) (toll|Spark)/.test(tx(id))), 'Ambition text agrees with the constant: ' + id + ' = ' + n, tx(id)); for (const id of ['alchemist', 'spellwright', 'beastfriend', 'champion', 'steady', 'gambler', 'lightbringer', 'collector', 'daredevil', 'bountyhunter', 'nightowl', 'dawnbringer']) has(id, K.AMB[id]);
   });
 
   section('§12 Ambitions in terms of every length', () => {

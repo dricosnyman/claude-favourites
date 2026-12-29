@@ -1,0 +1,104 @@
+/* ---------- Pantry Raid (py): src/42x_pantry.js ---------- */
+.tb:has(.py) .tb-bg .lay.on{opacity:.46}
+.py{display:flex;flex-direction:column;gap:10px}
+/* the rack of pans: one pan rings for every snore, the twelfth wakes the golem */
+.py-top{display:flex;flex-direction:column;gap:8px;padding:9px 10px 10px;border-radius:24px;background:linear-gradient(180deg,rgba(44,24,28,.9),rgba(17,11,28,.94));box-shadow:inset 0 0 0 1px rgba(232,154,94,.34),0 10px 22px rgba(0,0,0,.4)}
+.py.doom .py-top{box-shadow:inset 0 0 0 2px rgba(255,104,72,.85),0 0 26px rgba(255,80,50,.35),0 10px 22px rgba(0,0,0,.4)}
+.py-rack{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));padding-top:5px}
+.py-rail{position:absolute;left:-3px;right:-3px;top:0;height:6px;border-radius:3px;background:linear-gradient(180deg,#a07a52,#4a3220);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.py-p{position:relative;display:grid;justify-items:center;padding-top:10px;transform-origin:50% 0}
+.py-p::before{content:"";position:absolute;top:0;left:50%;width:3px;height:12px;margin-left:-1.5px;border-radius:2px;background:#7a5a3c}
+.py-p i{position:relative;width:27px;max-width:94%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font:800 13px/1 var(--f-body);font-style:normal;color:#9c8aa0;background:radial-gradient(circle at 35% 30%,#5d4454,#2b1e33 72%);box-shadow:inset 0 0 0 1.5px #150c1c,inset 0 -3px 5px rgba(0,0,0,.4)}
+.py-p.yr i{color:#e9d9c0;box-shadow:inset 0 0 0 1.5px #150c1c,0 0 0 1.5px rgba(255,216,144,.5)}
+.py-p.yg i{color:#3a1706;background:radial-gradient(circle at 35% 28%,#ffe6ba,#f2a058 45%,#b4582a);box-shadow:inset 0 0 0 1.5px #6e3516,0 0 10px rgba(255,150,70,.75)}
+.py-p.yn i{color:#fff4d6;background:radial-gradient(circle at 35% 28%,#c28a5e,#6e3f2a);box-shadow:inset 0 0 0 2px #ffd890,0 0 8px rgba(255,200,120,.5)}
+.py-p[data-i="12"] i{color:#ffc2b4;background:radial-gradient(circle at 35% 30%,#8a2f2c,#3a1016 72%);box-shadow:inset 0 0 0 1.5px #d4523f}
+.py-p[data-i="12"].yr i{box-shadow:inset 0 0 0 1.5px #d4523f,0 0 0 2px rgba(255,104,72,.75),0 0 10px rgba(255,80,50,.6)}
+.py-p[data-i="12"].yn i,.py-p[data-i="12"].yg i{color:#fff;background:radial-gradient(circle at 35% 28%,#ffd0b0,#ff6a3a 45%,#b0261a);box-shadow:inset 0 0 0 2px #fff0e0,0 0 14px rgba(255,80,50,.9)}
+.py-p.yn{animation:pynx 1s ease-in-out infinite}@keyframes pynx{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.py-p.ys{animation:pysw .7s ease-out}@keyframes pysw{0%{transform:rotate(0)}20%{transform:rotate(18deg)}45%{transform:rotate(-13deg)}70%{transform:rotate(7deg)}100%{transform:none}}
+.py.woke .py-p{animation:pysw .45s ease-in-out 3}
+/* the golem and what the next snore can do */
+.py-mid{display:flex;align-items:center;gap:12px}
+.py-gol{position:relative;flex:0 0 44%;max-width:176px;aspect-ratio:150/114}
+.py-g{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))}
+.py-g .gb{transform-box:view-box;transform-origin:75px 104px;animation:pybr 3.4s ease-in-out infinite}@keyframes pybr{50%{transform:scale(1.02,1.035)}}
+.py-g .gl{transform-box:view-box;transform-origin:75px 33px;animation:pylid 3.4s ease-in-out infinite}@keyframes pylid{50%{transform:translateY(-3px)}}
+.py.hot .py-g .gl{animation:pyrat .45s linear infinite}@keyframes pyrat{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.500deg) translateY(-2px)}}
+.py-g .eo{opacity:0}.awake .py-g .eo{opacity:1}.awake .py-g .ez,.awake .py-g .mz{opacity:0}
+.awake .py-g .gb{animation:none}.py .awake .py-g .gl,.awake .py-g .gl{animation:pypop .5s var(--ease-spring) both}@keyframes pypop{0%{transform:none}50%{transform:translateY(-18px) rotate(-9deg)}100%{transform:translateY(-8px) rotate(-6deg)}}
+.py-gol.snort{animation:pysn .7s var(--ease-spring)}@keyframes pysn{30%{transform:scale(1.08)}}
+.py-zz{position:absolute;right:6%;top:0;width:30px;height:40px;pointer-events:none}.py-zz i{position:absolute;left:0;bottom:0;font:italic 700 17px/1 var(--f-display);color:#cfd8ff;opacity:0;animation:pyz 3.4s linear infinite}.py-zz i:nth-child(2){animation-delay:1.1s}.py-zz i:nth-child(3){animation-delay:2.2s;font-size:21px}
+@keyframes pyz{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:.9}100%{opacity:0;transform:translate(16px,-34px) scale(1.2)}}
+.awake .py-zz{display:none}
+.py-sd{position:absolute;left:50%;bottom:-15%;transform:translateX(-50%);opacity:0;border-radius:14px}.py-sd.has{opacity:1}
+.py-odds{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+.py-cnt{display:flex;align-items:baseline;gap:8px}.py-n{font:800 48px/.86 var(--f-display);font-variation-settings:"SOFT" 100,"WONK" 0;color:var(--wick);text-shadow:0 0 22px rgba(255,160,80,.6);font-variant-numeric:tabular-nums}.py-cnt span{font:600 17px/1.1 var(--f-display);color:var(--candle)}
+.py-fs{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.py-fs span{flex:0 0 100%;white-space:nowrap;font:800 13px/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}
+.py-f{width:25px;height:25px;display:grid;place-items:center;border-radius:7px;font:800 15px/1 var(--f-body);font-style:normal;color:#22303c;background:linear-gradient(180deg,#eef1ff,#aab4d8);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.py-f.yw{color:#fff0ea;background:linear-gradient(180deg,#e8603f,#8f1f1c);box-shadow:inset 0 -2px 0 rgba(0,0,0,.3),0 0 8px rgba(255,90,60,.5)}
+.py-f.ya{transform:scale(1.22);box-shadow:0 0 0 2.5px #fff4d6,0 0 12px rgba(255,220,150,.8)}
+.py-ot{margin:0;font:600 15.5px/1.2 var(--f-body);color:var(--text);text-wrap:balance}.py.doom .py-ot,.py.woke .py-ot{color:#ffb4a6;font-weight:800}
+/* the pantry and the door */
+.py-room{display:flex;gap:8px;align-items:stretch}
+.py-in,.py-out{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;align-items:flex-end;gap:8px 6px;min-height:104px;padding:27px 8px 9px}
+.py-in{flex:calc(var(--in,0) + 1) 1 0;min-width:104px;border-radius:20px;background:linear-gradient(180deg,rgba(78,40,24,.84),rgba(30,16,20,.92));box-shadow:inset 0 0 0 1px rgba(232,154,94,.34),0 8px 18px rgba(0,0,0,.35)}
+.py-out{flex:calc(var(--out,0) + 1) 1 0;min-width:104px;border-radius:52px 52px 20px 20px;background:linear-gradient(180deg,rgba(44,60,132,.86),rgba(14,18,48,.94));box-shadow:inset 0 0 0 1px rgba(159,180,255,.45),0 8px 18px rgba(0,0,0,.35)}
+.py-lb{position:absolute;top:9px;left:0;right:0;text-align:center;font:800 13px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:#f3b78a}.py-out .py-lb{color:#c3cdff}
+.py-room em{font:500 14.5px/1.2 var(--f-body);font-style:italic;color:var(--text-3);text-align:center}.py-room em:empty{display:none}
+.py-c{position:relative;width:74px;display:flex;flex-direction:column;align-items:center;gap:3px}.py[data-n="5"] .py-c{width:66px}
+.py-ca{position:relative;display:block;padding-right:24px}.py-ca>.av,.py-ca>:first-child{display:block;border-radius:50%;box-shadow:0 0 0 2px var(--pc),0 3px 8px rgba(0,0,0,.5)}
+.py-cs{position:relative;width:36px;height:38px;display:grid;place-items:center;flex:none}.py-cs>*{grid-area:1/1}.py-ca .py-cs{position:absolute;right:-7px;bottom:-6px;box-shadow:none}
+.py-cs b{position:relative;margin-top:9px;font:800 15px/1 var(--f-body);color:#2a1a0c;font-variant-numeric:tabular-nums}
+.py-sk{width:100%;height:100%;overflow:visible;transform:scale(var(--g,1));transform-origin:50% 100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.py-sk .sb{fill:#d9b97f;stroke:#2a1a0c;stroke-width:2.2;stroke-linejoin:round}.py-sk .sh{fill:rgba(70,36,10,.24)}.py-sk .st{fill:#b8935a;stroke:#2a1a0c;stroke-width:2.2;stroke-linejoin:round}.py-sk .sr{fill:none;stroke:var(--pc,#e8c264);stroke-width:4.5;stroke-linecap:round}
+[data-w=out] .py-sk .sb{fill:#f6d98c}[data-w=out] .py-sk{filter:drop-shadow(0 0 7px rgba(255,214,120,.8)) drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+[data-w=caught] .py-sk,.lost .py-sk{transform:scale(.9,.46);filter:grayscale(.8) brightness(.7)}[data-w=caught] .py-ca>:first-child{filter:grayscale(.7) brightness(.7)}.py-me[data-w=caught] .py-ms b{color:var(--text-3)}.py-me[data-w=caught] .py-mc{color:#ffb4a6}
+.py-cn{max-width:100%;padding:2px 8px 3px;border-radius:10px;font:700 14px/1.1 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--pc) 28%,#14102a);box-shadow:0 0 0 1px color-mix(in srgb,var(--pc) 55%,transparent)}
+.py-cd{position:relative;display:none;height:30px;place-items:center}.py-cd.has{display:grid}
+.py-cd[data-x]::after,.py-md[data-x]::after{content:attr(data-x);position:absolute;right:-17px;top:-4px;padding:1px 4px;border-radius:8px;font:800 13px/1.1 var(--f-body);color:#3a2405;background:#ffd27a;box-shadow:0 0 8px rgba(255,190,90,.8)}
+.py-ct{font:700 13px/1.1 var(--f-body);font-style:normal;color:var(--candle);white-space:nowrap}.py-ct:empty{display:none}
+.py-lk{position:absolute;left:-12px;bottom:-8px;z-index:2;transform:scale(.8);transform-origin:0 100%}
+/* my own corner: the shelf, my sack, the door */
+.py-me{position:relative;display:grid;grid-template-columns:1fr 100px 1fr;gap:6px;align-items:stretch;margin-top:auto}
+.py-pad{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:132px;padding:9px 6px;border-radius:22px;text-align:center;background:linear-gradient(180deg,rgba(74,38,24,.92),rgba(28,15,20,.95));box-shadow:inset 0 0 0 1.5px rgba(232,154,94,.4),0 8px 18px rgba(0,0,0,.4);transition:transform .3s var(--ease-spring),opacity .3s;-webkit-tap-highlight-color:transparent;user-select:none}
+.py-pad.slip{border-radius:60px 60px 22px 22px;background:linear-gradient(180deg,rgba(44,60,132,.92),rgba(14,18,48,.95));box-shadow:inset 0 0 0 1.5px rgba(159,180,255,.5),0 8px 18px rgba(0,0,0,.4)}
+.py-pad b{font:800 21px/1.05 var(--f-display);font-variation-settings:"SOFT" 100,"WONK" 1;color:var(--wick)}
+.py-pl{min-height:16px;font:600 14.5px/1.15 var(--f-body);color:var(--text-2);text-wrap:balance}
+.py-pa{position:relative;width:90px;height:60px;display:grid;place-items:center}.py-art{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));transition:opacity .3s}
+.py-md{position:absolute;inset:0;display:grid;place-items:center;opacity:0;border-radius:16px}.py-md.has{opacity:1}.py-pa:has(.py-md.has) .py-art{opacity:.22}
+.pick .py-pad{cursor:pointer}.pick .py-pad::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 2px rgba(255,224,122,.5);animation:breathe4 1.5s ease-in-out infinite;pointer-events:none}
+.pick .py-pad.on{transform:scale(1.03)}.pick .py-pad.on::after{box-shadow:0 0 0 3px var(--candle),0 0 26px rgba(255,200,100,.55);animation:none}
+.pick .py-me:not([data-side=""]) .py-pad:not(.on){opacity:.55}.py.locked .py-pad::after{animation:none}.py.locked[data-s=choose] .py-pad:not(.on){opacity:.3}
+.py:not(.pick) .py-me[data-w=out] .py-pad.stay,.py-me[data-w=caught] .py-pad{opacity:.34}
+.py-mm{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.pick .py-mm{touch-action:none;cursor:grab}.py-ms{transition:transform .5s var(--ease-spring)}
+.py-me[data-side=stay] .py-ms{transform:translateX(-24px) rotate(-7deg)}.py-me[data-side=slip] .py-ms{transform:translateX(24px) rotate(7deg)}
+.py-ms{position:relative;width:88px;height:94px;display:grid;place-items:center}.py-ms>*{grid-area:1/1}.py-ms b{position:relative;margin-top:20px;font:800 36px/1 var(--f-display);font-variation-settings:"SOFT" 100,"WONK" 0;color:#2a1a0c;font-variant-numeric:tabular-nums}
+.py-mc{min-height:32px;max-width:108px;font:700 14.5px/1.12 var(--f-body);color:var(--candle);text-align:center;text-shadow:0 1px 6px #000;text-wrap:balance}
+.py.big{gap:14px}.py.big .py-top{gap:12px;padding:11px 12px 14px}.py.big .py-gol{max-width:204px;flex-basis:45%}.py.big .py-fs{gap:4px}.py.big .py-in,.py.big .py-out{min-height:128px;padding:30px 8px 12px}.py.big .py-c{width:78px;gap:4px}.py.big .py-in,.py.big .py-out{gap:10px 4px}.py.big .py-cs{width:44px;height:46px}.py.big .py-cs b{font-size:17px;margin-top:11px}.py.big .py-cn{font-size:15.5px}.py.big .py-cd{height:36px}
+.py.big .py-pad{min-height:158px}.py.big .py-pa{width:108px;height:72px}.py.big .py-ms{width:96px;height:102px}
+@media (min-height:701px) and (orientation:portrait){.py-room{flex:1 1 auto;max-height:250px}}
+.py-hi{display:none;place-items:center;color:#e9d8ff;filter:drop-shadow(0 0 8px rgba(190,140,255,.8))}.py-pad.hush .py-hi{display:grid}.py-pad.hush .py-art{display:none}
+.py-pad.hush{cursor:pointer;border-radius:22px;background:linear-gradient(180deg,rgba(78,54,136,.94),rgba(28,20,62,.96));box-shadow:inset 0 0 0 1.5px rgba(214,184,255,.5),0 8px 18px rgba(0,0,0,.4)}.py-pad.hush.nope{opacity:.42}
+.py-pad.hush.on{transform:scale(1.03);box-shadow:inset 0 0 0 3px #d6b8ff,0 0 26px rgba(180,120,255,.6),0 8px 18px rgba(0,0,0,.4)}
+.py.doom .py-pad.hush:not(.on):not(.nope)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 2.5px rgba(226,200,255,.85);animation:breathe4 1.2s ease-in-out infinite;pointer-events:none}
+/* the demo on the title card */
+.py-dm{width:min(100%,300px);display:flex;flex-direction:column;gap:6px}.py-dr{display:flex;align-items:flex-end;justify-content:space-between;gap:6px}
+.py-dm .py-gol{flex:0 0 92px;max-width:92px}.py-db{display:flex;gap:8px;align-items:flex-end;padding-bottom:4px}.py-db .py-cs{transition:transform .9s var(--ease-out)}.py-db .py-cs.gone{transform:translateX(92px);z-index:2}.py-db .py-cs.gone .py-sk .sb{fill:#f6d98c}
+.py-dd{width:58px;height:42px;flex:none}.py-dd .py-art{width:100%;height:100%}
+@media (max-height:700px) and (orientation:portrait){
+  .py{gap:6px}.py-top{gap:5px;padding:6px 8px 7px}.py-gol{flex-basis:36%;max-width:118px}.py-n{font-size:38px}.py-cnt span{font-size:15px}.py-odds{gap:4px}.py-f{width:23px;height:23px}
+  .py-in,.py-out{min-height:84px;padding:23px 6px 6px;min-width:92px}.py-lb{top:7px}.py-c{width:68px}
+  .py-me{grid-template-columns:1fr 86px 1fr}.py-pad{min-height:100px;padding:6px 5px}.py-hi svg{width:30px;height:30px}.py-pad b{font-size:19px}.py-pa{width:66px;height:44px}.py-ms{width:68px;height:72px}.py-ms b{font-size:28px;margin-top:15px}.py-mc{min-height:30px;max-width:92px;font-size:14px}
+  /* while dice are on the table a small phone needs every line: the six faces, the room labels and the pad title make way */
+  .tb:has(.py) .say{min-height:32px;font-size:16.5px}
+  .py:is([data-s=roll],[data-s=tweak],[data-s=score]) .py-fs{display:none}.py:is([data-s=roll],[data-s=tweak],[data-s=score]) .py-gol{max-width:100px}
+  .py:is([data-s=roll],[data-s=tweak],[data-s=score]) .py-lb{display:none}.py:is([data-s=roll],[data-s=tweak],[data-s=score]) :is(.py-in,.py-out){padding-top:17px;min-height:0}.py-cd{position:absolute;right:-9px;top:-14px;height:auto;z-index:2}
+  .py:is([data-s=roll],[data-s=tweak],[data-s=score]) .py-pad.stay>b{display:none}.py:is([data-s=roll],[data-s=tweak],[data-s=score]) .py-mc{min-height:16px}.py:is([data-s=roll],[data-s=tweak],[data-s=score]) .py-pad{min-height:84px}.py:is([data-s=roll],[data-s=tweak],[data-s=score]) .py-pa{height:40px}.py:is([data-s=roll],[data-s=tweak],[data-s=score]) .py-ms{width:60px;height:64px}.py:is([data-s=roll],[data-s=tweak],[data-s=score]) .py-ms b{font-size:25px;margin-top:13px}.py:is([data-s=roll],[data-s=tweak],[data-s=score]) .py-md .die{zoom:.82}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .py{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:6px 12px;align-content:center;align-items:center}.py-top{grid-row:1/3;gap:6px;padding:7px 8px}.py-room{grid-column:2;grid-row:1}.py-me{grid-column:2;grid-row:2}
+  .py-gol{max-width:122px}.py-n{font-size:38px}.py-odds{gap:4px}.py-f{width:22px;height:22px;font-size:14px}.py-fs{gap:3px}.py-ot{font-size:15px}.py-hi svg{width:30px;height:30px}.py-in,.py-out{min-height:80px;padding:23px 5px 6px;min-width:92px;gap:6px 3px}.py-lb{top:7px}.py-c,.py[data-n="5"] .py-c{width:62px}.py-cn{font-size:13.5px;padding:2px 6px 3px}
+  .py:is([data-s=roll],[data-s=tweak],[data-s=score]) :is(.py-in,.py-out){padding-top:36px}.py-cd{position:absolute;right:-9px;top:-14px;height:auto;z-index:2}
+  .py-me{grid-template-columns:1fr 84px 1fr}.py-pad{min-height:100px;padding:6px 5px}.py-pad b{font-size:19px}.py-pa{width:64px;height:42px}.py-ms{width:64px;height:68px}.py-ms b{font-size:26px;margin-top:14px}.py-mc{min-height:28px;max-width:90px;font-size:14px}
+}

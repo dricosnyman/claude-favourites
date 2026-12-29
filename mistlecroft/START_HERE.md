@@ -51,6 +51,8 @@ The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests a
   `rune`, `tug`. Each lives in two new files, `src/42x_<id>.js` and `src/42x_<id>.css`, on a helper's own local branch
   (`worktree-agent-…`, see `git worktree list`). **Those branches are not pushed.** If the machine was replaced, they are gone:
   a challenge is finished only if its two files are on this branch. Any that is missing still plays on the plain shared screen.
+- **Unfinished safety copies** of those helpers' files, as they stood at 10:15 UTC, are in `dev/challenges/wip/` (not built, may not
+  run). Each copy is deleted when its real screen is merged; start from the copy rather than from nothing.
 - To build a missing one: give a helper `dev/challenges/BRIEF.md` and the challenge id, in its own worktree started from this
   branch's tip; look at its pictures; then copy its two files in, run `node tools/test.js`, build, play it once with
   `node dev/challenges/cap.js --ch <id> --n 4`, commit and push. At most two or three helpers at a time.

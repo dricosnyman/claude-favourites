@@ -1,5 +1,7 @@
 # Layout faults to fix on the shared screens and the finale (from the final look-and-play QA)
 
+**Status: done** (commits `7c049d0` and `7fa7485`, 29 December 2026). Every A and B item is fixed, and every C item except the one the list says to skip. Left open: with 4–5 doors in the Corridor on a 360×640 phone, the hint line and the door details still need a scroll (the doors, the passage and the button do not). This list is kept as a record.
+
 The game is stable: no errors, nothing stuck. The faults are layout, mostly at **360×640 with 5–6 players**, where a real phone
 is even shorter than 640 px because of the browser's bars. Pictures: P = `/tmp/claude-0/s/700710134221/scratchpad/qa_look/shots`
 (taken on an older build; layout has not changed since).

@@ -1,5 +1,7 @@
 # Layout faults to fix on the challenge screens (from the final look-and-play QA)
 
+**Status: done** (commit `7fa7485`, 29 December 2026). Every A and B item and the quick C items are fixed. What gave way: with 5–6 players on a 360×640 phone and spells in hand, some decoration is hidden (the golem's die faces, Spire card pictures turn faint, Rune's round line, the empty dice tray in Mirrors while choosing). Left open: the Market "find" picker is the shared Corridor picker, and on small phones the last herbs still need a scroll. This list is kept as a record.
+
 The game is stable: 61 challenge runs, 0 errors, nothing stuck. The faults are layout, mostly at **360×640 with 5–6 players**,
 where a real phone is even shorter than 640 px because of the browser's bars. Pictures: P = `/tmp/claude-0/s/700710134221/scratchpad/qa_look/shots`
 (taken on an older build; texts have changed since, layout has not).

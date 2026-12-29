@@ -30,6 +30,14 @@ If Scratch is gone, edit src/41_table.js and the TABLE:BEGIN/END block in shell.
 - Nothing is absent, but the 10 other challenges, the finale and the ending only have the plain generic look
   (planned for src/42_challenges.js and src/43_finale.js).
 
+## Small-phone fixes of 29 December (commits `7c049d0`, `7fa7485`)
+From the look-and-play review (`dev/qa/FIX_SHARED.md`): the lobby's start button is pinned at the bottom for the host; a second
+identical name gets a "2"; Share, WhatsApp and Copy fit one line; larger "How to play" cards; Duel rivals stand in one row on
+short screens; results rows are compact for 5–6 players; the "more below" arrow is a small round button at the right edge;
+`T.tweakCtl` never offers a Spark to a player with none; Corridor doors, the passage and the Rite's house powers fit 360×640;
+early ticker news (Keeper, Shush, creature gifts) waits for the script. In landscape the stage column may shrink
+(`minmax(0,1fr)` on `.tb-frame`), so the main button no longer covers the satchel.
+
 ## Registry API (full docs at the top of 41_table.js; the Duel at its end is the worked example)
 - UI.registerChallenge(id, { pitch, caption, demo(el,T)->stop, mount(T,v)->{el,sync(v),hidesRivals,destroy},
   steps:{choose,tweak,peek,react,talk,show}, beats:{reveal,roll,score,tweaks}, note(row,awards) })

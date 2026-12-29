@@ -17,7 +17,7 @@ now only a fallback.
   and dawn comes, or the bell tolls on and the villain endures; the Reckoning, where each lantern climbs its own lane as Valour,
   Last Light, unspent dice, Keeper's Pride and each Ambition are added; a hush; then the Cup with the standings.
 - **The Chronicle**: seven pages behind the Cup (title, where the Glow came from, headlines, moments and recipes, the bell toll by
-  toll, Ambitions and titles, the halfway standings). The host has "Another evening" and "Play this exact term again".
+  toll, Ambitions and titles, the halfway standings). The host has "Another evening" and "Play this exact term again". Both ask for a second tap ("Tap again: everyone returns to the lobby", 5 s) before they send everyone back.
 
 ## How it is built (read with the header of `43_finale.js`)
 - The last strike, the awards, Ambitions and the winner are one action, so the phase is `over` at once. The strike plays in its
@@ -32,6 +32,14 @@ now only a fallback.
 - New sounds in `50_audio.js`: `toll`, `shatter`, `fanfare`. Nobody has heard them: see below.
 - Small phones and landscape have their own rules at the end of each part of `43_finale.css`. At 360×640 the pouch moves beside
   the avatar while choosing, and while rerolling with spells on offer the bell gives way to a "Heart N" chip.
+
+## Small-phone fixes of 29 December (commit `7c049d0`)
+From `dev/qa/FIX_SHARED.md`: with six players at 360×640 the die size follows the real seat width, so totals stay visible; the
+pouch badge moves down when a tag is shown; damage numbers have six places. The "Heart N" chip stays for the whole reroll step
+when a player has magic in hand (the bell no longer jumps back after locking). The Full Moon ring was misplaced by a clash of
+class names: the Library's `.full` rule also hit the finale dice, and now applies only inside `.loot`. In landscape, Skip sits
+in the caption panel, away from the Reckoning lanes. The villain page before the first challenge shows "Tonight's rule" with
+the engine's own text and stays 11 s (the client holds it; engine timers are untouched).
 
 ## Tested (local mode, headless Chromium, 29 December)
 | What | Result |

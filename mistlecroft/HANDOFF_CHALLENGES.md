@@ -63,6 +63,11 @@ the engine and looked at every screen at three sizes: see "Final QA" in `START_H
   Starfall is offered in the Tug but the engine refuses it (the Tug screen hides it); the Tug's dice reach the spell tray without
   faces (the Tug screen fills them in); the Cauldron gets a 6-second roll mark even when nobody stirs (its beat ends early);
   Hush is offered in the Pantry to a player with no Spark (the pad says so).
+- **Fixed, 29 December:** a heat spell in the Cauldron offered rivals the engine then refused. `paramSpec` in the engine now
+  lists only rivals who Stirred or Added (after the reveal, so nothing hidden is given away). The rule in `hexParams` is unchanged.
+- **The touch driver in `dev/challenges/lib.js`** records why a step stuck (button state, engine error, selection). It cannot
+  give a spell back when a full book takes a new one, so a Market "find" with a full book shows as stuck in its log; a player
+  is asked which spell to give back.
 - **The shared spell editor** (choosing a spell's target or dice in the tray) shrinks the stage while it is open and can cover
   much of a board on small phones and in landscape. It is the same for every challenge.
 - The shared "Surge!" and "It wakes!" banners sit at a fixed height and cover part of a board for about a second.
@@ -70,8 +75,10 @@ the engine and looked at every screen at three sizes: see "Final QA" in `START_H
 ## Below the standard, by the helpers' own account
 - **Drawings.** The beast, the golem, the stalls, the riders and the runes are clean vector drawings next to painted backdrops,
   not paintings.
-- **Crowded tables on small phones.** With 5 or 6 players at 360×640 some boards scroll or drop rival names (Market, Mirrors,
-  Spire, Tug, Rune, Cauldron); the main button always stays in view.
+- **Crowded tables on small phones.** Fixed on 29 December (`dev/qa/FIX_CHALLENGES.md`, commit `7fa7485`): with 6 players and
+  spells in hand at 360×640, every screen keeps the player's own dice, choices and the main button in view. The price: some
+  decoration is hidden there (the golem's die faces, faint Spire cards, Rune's round line, the empty dice tray in Mirrors).
+  Still open: the Market "find" picker (the shared Corridor picker) needs a scroll for its last herbs on small phones.
 - **Busy last beats.** When spells, Surges and the final result share one 4-second score beat (Spire, Rune, Pantry, Beast), the
   last flourish is on screen for about a second before the awards.
 - **No real phone, no sound by ear.** All testing was in headless Chromium.

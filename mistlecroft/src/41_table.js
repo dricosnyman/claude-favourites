@@ -107,6 +107,7 @@
   const anim = (el, kf, o) => { try { return el.animate(kf, Object.assign({ duration: calm() ? 1 : 400, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' }, o || {}, calm() ? { duration: 1, delay: 0 } : null)); } catch (e) { return { onfinish: null, finished: Promise.resolve(), cancel() {} }; } };
   const tapOn = (el, f) => { el.addEventListener('click', e => { snd('tap'); buzz(6); f(e); }); return el; };
   const CANCEL = { cancelled: true };
+  window.addEventListener('unhandledrejection', e => { if (e.reason === CANCEL) e.preventDefault(); });   // side animations of a beat that was cut short: expected, not an error
   T.now = now; T.snd = snd; T.buzz = buzz; T.H = H; T.icon = icon; T.calm = calm; T.anim = anim; T.tapOn = tapOn; T.join = join; T.plural = plural; T.signed = signed; T.minus = minus; T.K = K; T.C = C;
 
   /* ---------------------------------------------------------------- content → painted art, motifs, short texts */

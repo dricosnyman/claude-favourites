@@ -35,6 +35,12 @@ This note is for a Claude session that takes over with only this repository. Rea
 - **Vercel** project `mistlecroft` (`prj_MtSwo0wusmilzcd0UlVqrbQPCnWM`, team `team_tn45WJ0FpcwL8ifGNIy7hRt8`). Pushing does NOT publish. To publish, create a production deployment with the Vercel tools: `gitSource` = github, org `dricosnyman`, repo `claude-favourites`, this branch, `project: mistlecroft`, `target: production`. Settings are in `vercel.json`. Then open the site and check it.
 - A cloud session needs these hosts allowed: `dczcuklexllvrnoniecw.supabase.co`, `mistlecroft.vercel.app`.
 
+## State at the switch (29 December 2026)
+- Whole games run online with four phones, 474 engine tests pass, and the live site matches this branch.
+- Own screens: arrival, Duel of Lanterns, Gargoyle's Wager, results, Corridor. Plain generic screens: the other nine challenges, the finale and the ending (`dev/finale/draft/` has an unrun draft of the finale).
+- `BALANCE.md` still describes v1.0; the current numbers are in `HANDOFF_ENGINE.md`.
+- `src/41_table.js` is now edited directly. Ignore `dev/screens/parts/` and its `build.sh`: they are older than the source.
+
 ## Order of work
 1. Finish the bespoke challenge screens, and the finale and ending (they can run side by side; see their handoffs). Anything without its own screen already works through the plain generic one.
 2. Finish the balance work and `BALANCE.md`.

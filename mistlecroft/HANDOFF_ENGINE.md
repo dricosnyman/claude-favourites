@@ -43,7 +43,6 @@ The aim is toll 2 at 50% or less and survival at 20% or less. Only `balanced` st
 - All bands at 7 challenges, the Heart options, the other player counts and lengths and the long checks were run (93,400 games,
   none stuck): **`BALANCE.md`** is rewritten from them, raw output in `dev/balance/final7/`.
 - RULES §10.2 "Why it works" and §13 "Sources of Glow" now quote the 7-challenge figures.
-- **Open, for the owner: the villain's health.** `HEART_PER_DIE` stays 6.5. BALANCE.md §4 has the three options measured;
-  the recommendation is to leave it.
+- **The villain's health is settled:** the owner decided on 29 December to keep `HEART_PER_DIE` at 6.5 (BALANCE.md §4).
 - The numbers in "H1–H24 at 7 challenges" above were 1,500-game runs; BALANCE.md §3 (8,000 games) replaces them.
-- Keep this file for the six decisions and the list of changed numbers; delete it when the owner has decided on the Heart.
+- Keep this file for the six decisions and the list of changed numbers; nothing in it is open any more.

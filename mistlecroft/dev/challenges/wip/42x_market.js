@@ -7,23 +7,24 @@
   const T = UI.Table, C = T.C, K = T.K, H = T.H, vars = Art.vars, isMe = T.isMe, P = T.P, snd = T.snd, buzz = T.buzz, icon = T.icon, anim = T.anim;
   const { node, locker, second, token, cols, pop, again, at, lastEv, later, k, sum, uid, ic, nm, clone } = UI.ChKit;
   const plural = T.plural, join = T.join;
-  void K; void P; void icon; void token; void uid; void ic; void clone;
 
   /* ------------------------------------------------------------------ the Lots: awning colours, short words, drawings */
   const LN = () => C.LOT_N || {};
-  const budget = () => k('MARKET_BUDGET', 10), per = () => Math.max(1, k('MARKET_GLOW_DIV', 2));
+  /* the numbers of this game: the host may have changed them for tonight */
+  const kk = (key, d) => { try { const o = T.st && T.st.g && T.st.g.kkey ? JSON.parse(T.st.g.kkey) : null; if (o && o[key] != null) return o[key]; } catch (e) {} return k(key, d); };
+  const budget = () => kk('MARKET_BUDGET', 10), per = () => Math.max(1, kk('MARKET_GLOW_DIV', 2));
   const glowOf = kept => Math.ceil(Math.max(0, kept) / per());
   const lotName = id => (C.lots[id] || {}).name || String(id);
   const LOT = {
-    tome: { hue: ['#e2b04a', '#5c2a52'], say: n => 'Pick 1 of ' + n.tomeSee + ' spells, already gilded' },
+    tome: { hue: ['#ee6f62', '#5c2a52'], say: n => 'Pick 1 of ' + n.tomeSee + ' spells, already gilded' },
     crate: { hue: ['#a98bf0', '#3b2a7a'], say: n => plural(n.crate, 'potion') + ', at random' },
-    jar: { hue: ['#ffd25e', '#8a4f0e'], say: n => plural(n.jar, 'Spark') },
-    herbs: { hue: ['#86d6a4', '#1f5a44'], say: n => n.herbs + ' herbs that you choose' },
-    tutor: { hue: ['#ff9db0', '#7c1f36'], say: n => 'Gild up to ' + n.tutorGild + ' of your spells' },
-    treats: { hue: ['#6fd6c4', '#1d5a50'], say: n => '+' + n.treatsBond + ' Bond for the creature' },
-    oil: { hue: ['#ffa24d', '#8a3210'], say: n => n.oil + ' Glow, on the spot' },
-    key: { hue: ['#9db8ff', '#27336e'], say: n => plural(n.keyUses, 'Passage use') + ' and ' + plural(n.keySparks, 'Spark') },
-    sealed: { hue: ['#d2b78c', '#4a3a2a'], say: n => 'Roll for herbs, a potion, a gold spell or ' + n.sealedGlow + ' Glow', more: n => 'Sealed Crate, on two dice: 2–5 herbs · 6–8 a potion · 9–11 a gold spell · 12 is ' + n.sealedGlow + ' Glow' }
+    jar: { hue: ['#ffd84a', '#8a4f0e'], say: n => plural(n.jar, 'Spark') },
+    herbs: { hue: ['#9bd45c', '#1f5a44'], say: n => n.herbs + ' herbs that you choose' },
+    tutor: { hue: ['#ff9ec4', '#7c1f36'], say: n => 'Gild up to ' + n.tutorGild + ' of your spells' },
+    treats: { hue: ['#52cfd6', '#1d5a50'], say: n => '+' + n.treatsBond + ' Bond for the creature' },
+    oil: { hue: ['#ff9a3d', '#8a3210'], say: n => n.oil + ' Glow, on the spot' },
+    key: { hue: ['#86a8ff', '#27336e'], say: n => plural(n.keyUses, 'Passage use') + ' and ' + plural(n.keySparks, 'Spark') },
+    sealed: { hue: ['#cdb38a', '#4a3a2a'], say: n => 'Roll for herbs, a potion, a gold spell or ' + n.sealedGlow + ' Glow', more: n => 'Sealed Crate, on two dice: 2–5 herbs · 6–8 a potion · 9–11 a gold spell · 12 is ' + n.sealedGlow + ' Glow' }
   };
   const lot = id => LOT[id] || LOT.sealed;
   /** the whole rule of a Lot in one line, for the line above the board */
@@ -159,7 +160,7 @@
 
   /* ------------------------------------------------------------------ choosing */
   function bid(T, c, v, B, look) {
-    const f = c.fields[0], S = T.sel, L = f.lots.length, max = f.budget, me = v.me;
+    const f = c.fields[0], S = T.sel, L = f.lots.length, max = f.budget;
     if (!Array.isArray(S.bids) || S.bids.length !== L) S.bids = f.lots.map(() => 0);
     const total = () => sum(S.bids), locked = () => !!(T.ctl && T.ctl.locked);
     const paint = (i, d) => {
@@ -205,7 +206,7 @@
       T.say(line(mk || keys[0])); snd(mk && Math.max(...ro[mk].players.map(p => ro[mk].dice[p])) === ro[mk].dice[me] ? 'point' : 'tick', { vol: .7 }); await b.wait(4300); B.el.classList.remove('rolling');
     },
     async score(T, b, B) {
-      const e = b.find('market'); if (!e || !B) return; T.ctlEl.innerHTML = ''; const me = T.v.me, fresh = T.v.ch && T.v.ch.id === 'market' ? T.v.ch : null, src = fresh || b.ch, bud = B.bud; B.on(null); B.el.classList.remove('rolling', 'hush', 'mini');
+      const e = b.find('market'); if (!e || !B) return; T.ctlEl.innerHTML = ''; const me = T.v.me, fresh = T.v.ch && T.v.ch.id === 'market' ? T.v.ch : null, src = fresh || b.ch; B.on(null); B.el.classList.remove('rolling', 'hush', 'mini');
       if (B.el.dataset.s !== 'open' || !B.all) { const mb = later('market-bids'); B.reset(); B.unseal(); B.open(bidsOf(mb ? mb.bids : src && src.choices), mb && Object.keys(mb.rolloffs || {}).length ? mb.rolloffs : src && src.rolloffs); }
       Promise.resolve(T.playTweaks(b, B)).catch(() => {});
       /* the roll-offs: Sparks and second throws first */
@@ -227,9 +228,9 @@
         const gl = /glow$/.test(String(w.got)) ? (parseInt(w.got, 10) || LN().sealedGlow || 0) : 0; if (gl) T.flyGlow(bo.el, w.p, gl);
       }
       await b.wait(t0 + L * st + 120); B.stage('sold'); B.finish(out, e.wins, e.kept, aw ? glow : null); const sc = b.find('sealed-crate'); if (sc) B.crate(sc);
-      const k2 = e.kept[me], myBids = sum((B.all || {})[me] || []); for (const l of B.lamps) if (l.classList.contains('on')) { const q = at(l); Art.fx.sparkle(q.x, q.y, { color: '#ffe08a', count: 4 }); }
+      const myBids = sum((B.all || {})[me] || []); for (const l of B.lamps) if (l.classList.contains('on')) { const q = at(l); Art.fx.sparkle(q.x, q.y, { color: '#ffe08a', count: 4 }); }
       T.say(mine.length ? (mine.length === 1 ? 'The ' + lotName(mine[0].lot) + ' is yours for ' + mine[0].bid : 'Yours: the ' + join(mine.map(w => lotName(w.lot)))) : myBids ? 'Outbid everywhere: every Moonbeam flies home' : 'You kept your purse shut');
-      if (mine.length) { snd('success'); buzz(H.surge); } else snd('count', { vol: .6 }); void k2; void bud; b.hurry(); await b.wait(3900);
+      if (mine.length) { snd('success'); buzz(H.surge); } else snd('count', { vol: .6 }); b.hurry(); await b.wait(3900);
     }
   };
 
@@ -256,7 +257,7 @@
   }
 
   UI.registerChallenge('market', {
-    pitch: ['Lots on the stalls, ten Moonbeams in your purse: bid in secret.', 'The highest bid takes each Lot and pays. Every two Moonbeams you keep become a Glow.'],
+    pitch: ['Lots on the stalls, ' + (k('MARKET_BUDGET', 10) === 10 ? 'ten' : k('MARKET_BUDGET', 10)) + ' Moonbeams in your purse: bid in secret.', 'The highest bid takes each Lot and pays. Every two Moonbeams you keep become a Glow.'],
     caption: 'Buy the shiny things, or keep your Moonbeams?',
     note: r => { const e = lastEv('market'); if (!e) return ''; const w = (e.wins || []).filter(x => x.p === r.p); return 'Kept ' + r.score + (w.length ? ' · ' + w.map(x => lotName(x.lot) + ' for ' + x.bid).join(', ') : ' · no Lot'); },
     mount, demo, beats, art,

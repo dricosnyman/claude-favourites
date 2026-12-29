@@ -35,7 +35,7 @@ This note is for a Claude session that takes over with only this repository. Rea
 - **Vercel** project `mistlecroft` (`prj_MtSwo0wusmilzcd0UlVqrbQPCnWM`, team `team_tn45WJ0FpcwL8ifGNIy7hRt8`). Pushing does NOT publish. To publish, create a production deployment with the Vercel tools: `gitSource` = github, org `dricosnyman`, repo `claude-favourites`, this branch, `project: mistlecroft`, `target: production`. Settings are in `vercel.json`. Then open the site and check it.
 - A cloud session needs these hosts allowed: `dczcuklexllvrnoniecw.supabase.co`, `mistlecroft.vercel.app`.
 
-## Resume here (kept current; last updated 29 December 2026, 10:05 UTC)
+## Resume here (kept current; last updated 29 December 2026, 13:10 UTC)
 The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests and the build pass before every push.
 **The live site is behind this branch** (it shows `9f31f94`). The owner publishes; a session does not.
 
@@ -43,7 +43,7 @@ The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests a
 - The Long Bell, the ending and the Chronicle (`src/43_finale.*`, `HANDOFF_FINALE.md`).
 - Own challenge screens: Duel of Lanterns, Gargoyle's Wager, The Warding, Hall of Mirrors.
 - Rule texts corrected against the engine after a full review (commit `593472b`); `FAMILY_GUIDE.md`.
-- Balance: `BALANCE.md` rewritten from 93,400 games. Open for the owner: the villain's health (BALANCE.md §4; it stays 6.5).
+- Balance: `BALANCE.md` rewritten from 93,400 games. The villain's health is settled: the owner keeps 6.5 (BALANCE.md §4).
 - Test tools: `dev/finale/` (finale), `dev/challenges/` (one challenge), `dev/qa/whole.js` (a whole evening, local or `--live`).
 
 **Half done, and where**
@@ -51,7 +51,7 @@ The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests a
   `rune`, `tug`. Each lives in two new files, `src/42x_<id>.js` and `src/42x_<id>.css`, on a helper's own local branch
   (`worktree-agent-…`, see `git worktree list`). **Those branches are not pushed.** If the machine was replaced, they are gone:
   a challenge is finished only if its two files are on this branch. Any that is missing still plays on the plain shared screen.
-- **Unfinished safety copies** of those helpers' files, as they stood at 10:15 UTC, are in `dev/challenges/wip/` (not built, may not
+- **Unfinished safety copies** of those helpers' files, as they stood at 13:10 UTC (all seven, after a usage-limit pause), are in `dev/challenges/wip/` (not built, may not
   run). Each copy is deleted when its real screen is merged; start from the copy rather than from nothing.
 - To build a missing one: give a helper `dev/challenges/BRIEF.md` and the challenge id, in its own worktree started from this
   branch's tip; look at its pictures; then copy its two files in, run `node tools/test.js`, build, play it once with
@@ -67,6 +67,6 @@ The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests a
 
 ## Order of work
 1. Finish the bespoke challenge screens (see "Resume here"). The finale and ending are done. Anything without its own screen already works through the plain generic one.
-2. Balance and `BALANCE.md`: done, except the owner's decision on the villain's health.
+2. Balance and `BALANCE.md`: done. The owner decided to keep the villain's health at 6.5.
 3. Final QA by a fresh, critical reviewer: whole games at 2, 4 and 6 players on the live site, small phones (360×640), landscape, refresh and dropouts, rule texts matching the engine, and an originality check.
 4. Publish, check the live site, and give the client the link with a one-minute guide for the family.

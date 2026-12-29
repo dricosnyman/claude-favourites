@@ -94,7 +94,7 @@
           const s = seat[p]; if (!s) return; o = o || {}; s.runes = (runes || []).slice();
           const L = s.runes.map(f => ({ f })); if (o.ghost) L.push({ f: o.ghost, gh: 1 }); const r = read(L.map(x => x.f)); L.forEach((x, j) => { x.inn = r.inn[j]; }); L.sort((x, y) => x.f - y.f);
           let fresh = null; s.slots.forEach((sl, j) => { sl.innerHTML = ''; const x = L[j]; sl.classList.toggle('full', !!x); if (!x) return; const t = tab(x.f, [x.gh && 'gh', x.inn && 'in'].filter(Boolean).join('.')); sl.appendChild(t); if (o.fresh === x.f && !fresh) fresh = t; }); if (fresh) pop(fresh, 1.25);
-          const mine = p === me; s.pat.textContent = r.name ? (mine ? NAME : SHORT)[r.name] + ' +' + r.v : L.length ? (mine ? 'No pattern yet' : 'No pattern') : mine ? 'Four slots to fill' : ''; s.pat.classList.toggle('has', !!r.name); s.pat.classList.toggle('pre', !!o.ghost);
+          const mine = p === me; s.pat.textContent = r.name ? (mine ? NAME : SHORT)[r.name] + ' +' + r.v : mine ? (L.length ? 'No pattern yet' : 'Four slots to fill') : ''; s.pat.classList.toggle('has', !!r.name); s.pat.classList.toggle('pre', !!o.ghost);
           s.pt.textContent = r.total; s.pt.classList.toggle('pre', !!o.ghost); s.total = r.total;
           if (mine) { m.sumEl.textContent = L.length ? (o.ghost ? 'would be ' : '') + r.sum + (r.v ? ' + ' + r.v : '') + ' =' : ''; const rc = reach(L.map(x => x.f), api.left - (o.ghost ? 1 : 0) + (m.die ? 1 : 0)); [...m.lad.children].forEach(c => { const n = c.dataset.p; c.classList.toggle('has', !!r.has[n]); c.classList.toggle('best', r.name === n); c.classList.toggle('shut', !r.has[n] && !rc[n]); }); }
         },
@@ -166,9 +166,10 @@
       },
       /* two kinds of roll: new runes tumble onto the loom, or the claims are settled and the tangles roll off */
       async roll(T, b, B) {
-        if (!B) return; const tl = T.v.timeline, ms = (tl && tl.marks) || [], i = ms.findIndex(x => x.t === 'roll' && x.at === b.at);
-        const settle = i >= 0 ? i > 0 && ms[i - 1].t === 'reveal' : !!b.find('rune-claims') && !b.find('rune-offer');
-        return settle ? rollClaims(T, b, B) : rollOffer(T, b, B);
+        if (!B) return; const seq = T.playing || T.v.seq, tl = T.v.timeline, ms = (tl && tl.marks) || [], i = ms.findIndex(x => x.t === 'roll' && x.at === b.at);
+        /* the claims of a round are settled in the first roll of their script (the anchor table of 41_table.js does not know 'rune-claims', so the beat's own events do not say) */
+        const settle = T.eventsOf(seq).some(x => x.t === 'rune-claims') && (i >= 0 ? i === ms.findIndex(x => x.t === 'roll') : B.settled !== seq);
+        if (settle) { B.settled = seq; return rollClaims(T, b, B); } return rollOffer(T, b, B);
       },
       async score(T, b, B) {
         const e = evOf(b, 'rune'), fin = evOf(b, 'rune-final'); if (!e || !B) return; T.ctlEl.innerHTML = ''; B.on(null); const me = T.v.me, R = B.R, c0 = logEv('rune-claims', e.round), ros = e.rolloffs || [];
@@ -278,7 +279,7 @@
     B.stage('choose'); if (S.rune != null && !B.hang[S.rune]) delete S.rune; void f;
     const paint = () => {
       const i = S.rune, x = i == null ? null : B.hang[i]; B.gains(i); B.weave(v.me, me.runes, x ? { ghost: x.face } : null);
-      if (!x) { T.say(me.runes.length ? 'Which rune joins your weave?' : 'Claim one rune for your weave'); B.cap('Two claims on one rune mean a roll-off: the loser gets no rune, only a Spark'); return; }
+      if (!x) { T.say('Claim one rune. Two claims on the same one mean a roll-off'); B.cap(B.N > 1 ? 'The number under a rune is what it adds to your weave. The dots are the rivals it suits best' : ''); return; }
       const r = read(me.runes.concat([x.face])), b0 = read(me.runes), w = x.want || [];
       T.say('The ' + x.face + (r.v > b0.v ? ' makes a ' + NAME[r.name] + ': +' + x.g : ': +' + x.g + ' for your weave'));
       B.cap(w.length ? (w.length > 2 ? plural(w.length, 'rival') + ' gain' : names(w) + (w.length === 1 ? ' gains' : ' gain')) + ' most from this rune too: a roll-off is likely' : 'No rival gains most from this one: it should be yours');

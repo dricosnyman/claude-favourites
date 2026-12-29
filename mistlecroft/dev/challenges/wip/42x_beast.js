@@ -82,7 +82,7 @@
       /* the rivals: who is in, who still sniffs */
       const rv = h('div.sb-rv');
       riv.forEach(p => { const s = seat[p] = { p }; s.chip = h('b.sb-ch'); s.lk = h('span.sb-lk'); s.dd = h('span.sb-dd'); s.tg = h('i.sb-tg', { title: 'Has used the Test', html: Art.icon('leaf', 14) });
-        s.el = vars(h('div.sb-r', { 'data-at': p }, h('span.sb-a', null, T.avatar(p, 34), s.dd), h('b.sb-n', null, nm(p)), h('span.sb-cs', null, s.chip, s.lk), s.tg), cols(p)); rv.appendChild(s.el); });
+        s.el = vars(h('div.sb-r', { 'data-at': p }, h('span.sb-a', null, T.avatar(p, 34)), h('b.sb-n', null, nm(p)), h('span.sb-cs', null, s.chip, s.lk), s.tg, s.dd), cols(p)); rv.appendChild(s.el); });
       /* the ring */
       const R = ringOf((id, sz) => T.token('ingredient', id, sz), 50), bowl = R.bowl, pk = h('div.sb-pk');
       for (const id of ING) bowl[id].el.onclick = () => { if (on && on.bowl) on.bowl(id); };
@@ -208,7 +208,7 @@
       async roll(T, b, B) {
         const e = b.find('roll'); if (!e || !B) return; T.ctlEl.innerHTML = ''; B.on(null); B.unpick(); B.stage('roll'); const me = B.me, R = e.rolls || {}, slots = [];
         for (const p of B.ord) { const r = R[p], f = faceOf(r); if (f == null) continue; const d = isMe(p) ? B.myDie(1) : B.rdie(p, 1); if (d) slots.push({ el: d, face: f, color: T.dieColor(p), main: isMe(p), delay: slots.length * 70, p, r }); }
-        const mine = slots.find(s => isMe(s.p)); B.beast.set('sniff'); T.say(mine ? 'Your nose goes to work…' : 'The others sniff around…'); if (mine) B.plates('Guess', 'Next round, for ' + (SC()[B.r] || SC()[B.r - 1]), 'Sniffing…', '');
+        const mine = slots.find(s => isMe(s.p)); B.beast.set('sniff'); T.say(mine ? 'Your nose goes to work…' : 'The others sniff around…'); if (mine) { B.plates('Guess', 'Next round, for ' + (SC()[B.r] || SC()[B.r - 1]), 'Sniffing…', ''); B.note(DIE_RULE()); }
         await b.wait(250); snd('whoosh', { vol: .3 }); if (slots.length) await T.roll(slots, { duration: 1600 }); slots.forEach(s => { if (s.el.face !== s.face) s.el.set(s.face); });
         for (const s of slots) if (!isMe(s.p)) B.chip(s.p, totalOf(s.r) >= TWO() ? 'c2' : 'c1', 0, true);
         if (mine) { const f = mine.face, w = clueWord(totalOf(mine.r)); B.plates('Guess', 'Next round, for ' + (SC()[B.r] || SC()[B.r - 1]), 'You rolled ' + f, w); T.say('A ' + f + ': ' + w + (totalOf(mine.r) >= TWO() ? '' : '. ' + TWO() + ' or 6 would find two')); if (totalOf(mine.r) >= TWO()) snd('point', { vol: .6 }); }
@@ -233,7 +233,7 @@
         await b.wait(2050); B.final(fin); B.ring.spot(cr); B.beast.set('glad'); const c = at(B.bowl[cr].dish); Art.fx.burst(c.x, c.y, { color: icol(cr), radius: 130, count: 26 }); snd('gong', { vol: .4, pitch: 1.4 }); buzz(H.double); T.say('It craves ' + iname(cr) + '!');
         await b.wait(2600); B.guesses(fin); const sc = fin.score || {}, right = B.ord.filter(p => fin.guesses[p] === cr);
         for (const p of B.ord) { const ok = fin.guesses[p] === cr, s = B.seat[p]; if (isMe(p)) continue; B.chip(p, ok ? 'hit' : 'miss', sc[p] || 0, true); if (ok && s) T.float(s.el, '+' + (sc[p] || 0), 'gold'); }
-        const g = fin.guesses[me], s = sc[me] || 0; if (g) B.plates(iname(g), g === cr ? 'Right: +' + s : 'Wrong: nothing', '', ''); B.note(g === cr ? 'It eats from your hand: +' + s + ', and ' + BOND() + ' Bond.' : right.length ? join(right.map(nm)) + (right.length === 1 ? ' fed it right.' : ' fed it right.') : 'Nobody found the craving.'); B.seat[me].el.dataset.k = g === cr ? 'hit' : 'miss';
+        const g = fin.guesses[me], s = sc[me] || 0; if (g) { B.plates(iname(g), g === cr ? 'Right: +' + s : 'Wrong: nothing', '', ''); B.seat[me].g.classList.toggle('on', g === cr); } B.note(g === cr ? 'It eats from your hand: +' + s + ', and ' + BOND() + ' Bond.' : right.length ? join(right.map(nm)) + (right.length === 1 ? ' fed it right.' : ' fed it right.') : 'Nobody found the craving.'); B.seat[me].el.dataset.k = g === cr ? 'hit' : 'miss';
         T.say(g === cr ? 'You called it in round ' + fin.rounds[me] + ': +' + s : g ? 'You said ' + iname(g) + '. It wanted ' + iname(cr) : 'It wanted ' + iname(cr));
         if (g === cr) { snd('success'); buzz(H.surge); T.float(B.seat[me].el, '+' + s, 'gold'); } else snd('miss', { vol: .5 });
         b.hurry(); await b.wait(3900);

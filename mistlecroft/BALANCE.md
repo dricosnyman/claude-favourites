@@ -16,8 +16,8 @@ says otherwise. No rule or number was changed to write this report.
 - **The finale does not decide everything.** It is worth about 8 of a typical 48 Glow, and its swing is half of the evening's.
 - **Of the 24 targets, 12 pass outright, 9 pass in part, 3 miss.** Section 3 lists them; section 6 says which misses matter.
   None of them makes the game unfair or unfinishable. The two that a table of people is most likely to feel are noted there.
-- **One decision is left for the owner: the villain's health.** Section 4 has the options and the measured effect of each.
-  The recommendation is to leave it as it is.
+- **The villain's health stays as it is.** Section 4 has the options that were measured; the owner chose to keep it
+  (29 December: "Keep it. Leave the villain as it is; no change to the game").
 
 ## 2. What was simulated
 
@@ -67,7 +67,7 @@ the others are between 21% and 30%, and Random 2.6%. **Miss by 4.5 points.** It 
 too far ahead of the other computer players, not that one way of playing beats all others: four Experts against each other
 pass the finale and bluffing targets above.
 
-## 4. The villain's health: a decision for the owner
+## 4. The villain's health: decided, no change
 
 **The rule now.** The Heart is 6.5 per Moon die that the table holds (a little more or less per villain), plus the players
 times Dusk. The aim: the bell should rarely break in toll 1, break in toll 2 in at most half of games, and the villain should
@@ -88,7 +88,7 @@ survive at most one game in five.
    survives 21% of games and toll 2 drops under 30%.
 3. **Raise it to 7.0.** The same, more strongly: the villain survives more than one mixed game in four.
 
-**Recommendation: option 1, leave it.** A family is a mixed table, not four copies of one fixed plan, and at mixed tables the
+**Decided on 29 December by the owner: option 1, leave it.** This was also the recommendation. A family is a mixed table, not four copies of one fixed plan, and at mixed tables the
 present number is the only one of the three that passes everything. A stronger villain would send more evenings home without
 the bell breaking, which is the less satisfying ending. If, after a few real evenings, the bell seems to break too early too
 often, 6.75 is the next step and costs one number in `Engine.K` (`HEART_PER_DIE`).

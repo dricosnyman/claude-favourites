@@ -44,7 +44,7 @@
 .py-in,.py-out{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;align-items:flex-end;gap:8px 6px;min-height:104px;padding:27px 8px 9px}
 .py-in{flex:calc(var(--in,0) + 1) 1 0;min-width:104px;border-radius:20px;background:linear-gradient(180deg,rgba(78,40,24,.84),rgba(30,16,20,.92));box-shadow:inset 0 0 0 1px rgba(232,154,94,.34),0 8px 18px rgba(0,0,0,.35)}
 .py-out{flex:calc(var(--out,0) + 1) 1 0;min-width:104px;border-radius:52px 52px 20px 20px;background:linear-gradient(180deg,rgba(44,60,132,.86),rgba(14,18,48,.94));box-shadow:inset 0 0 0 1px rgba(159,180,255,.45),0 8px 18px rgba(0,0,0,.35)}
-.py-lb{position:absolute;top:9px;left:0;right:0;text-align:center;font:800 13px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:#f3b78a}.py-out .py-lb{color:#c3cdff}
+.py-lb{position:absolute;top:9px;left:0;right:0;text-align:center;white-space:nowrap;font:800 13px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:#f3b78a}.py-out .py-lb{color:#c3cdff}
 .py-room em{font:500 14.5px/1.2 var(--f-body);font-style:italic;color:var(--text-3);text-align:center}.py-room em:empty{display:none}
 .py-c{position:relative;width:74px;display:flex;flex-direction:column;align-items:center;gap:3px}.py[data-n="5"] .py-c{width:66px}
 .py-ca{position:relative;display:block;padding-right:24px}.py-ca>.av,.py-ca>:first-child{display:block;border-radius:50%;box-shadow:0 0 0 2px var(--pc),0 3px 8px rgba(0,0,0,.5)}
@@ -88,7 +88,7 @@
 .py-dd{width:58px;height:42px;flex:none}.py-dd .py-art{width:100%;height:100%}
 @media (max-height:700px) and (orientation:portrait){
   .py{gap:6px}.py-top{gap:5px;padding:6px 8px 7px}.py-gol{flex-basis:36%;max-width:118px}.py-n{font-size:38px}.py-cnt span{font-size:15px}.py-odds{gap:4px}.py-f{width:23px;height:23px}
-  .py-in,.py-out{min-height:84px;padding:23px 6px 6px;min-width:92px}.py-lb{top:7px}.py-c{width:68px}
+  .py-in,.py-out{min-height:84px;padding:23px 6px 6px;min-width:100px}.py-lb{top:7px;letter-spacing:.03em}.py-c{width:68px}
   .py-me{grid-template-columns:1fr 86px 1fr}.py-pad{min-height:100px;padding:6px 5px}.py-hi svg{width:30px;height:30px}.py-pad b{font-size:19px}.py-pa{width:66px;height:44px}.py-ms{width:68px;height:72px}.py-ms b{font-size:28px;margin-top:15px}.py-mc{min-height:30px;max-width:92px;font-size:14px}
   /* while dice are on the table a small phone needs every line: the six faces, the room labels and the pad title make way */
   .tb:has(.py) .say{min-height:32px;font-size:16.5px}
@@ -98,7 +98,7 @@
 }
 @media (orientation:landscape) and (max-height:500px){
   .py{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:6px 12px;align-content:center;align-items:center}.py-top{grid-row:1/3;gap:6px;padding:7px 8px}.py-room{grid-column:2;grid-row:1}.py-me{grid-column:2;grid-row:2}
-  .py-gol{max-width:122px}.py-n{font-size:38px}.py-odds{gap:4px}.py-f{width:22px;height:22px;font-size:14px}.py-fs{gap:3px}.py-ot{font-size:15px}.py-hi svg{width:30px;height:30px}.py-in,.py-out{min-height:80px;padding:23px 5px 6px;min-width:92px;gap:6px 3px}.py-lb{top:7px}.py-c,.py[data-n="5"] .py-c{width:62px}.py-cn{font-size:13.5px;padding:2px 6px 3px}
+  .py-gol{max-width:122px}.py-n{font-size:38px}.py-odds{gap:4px}.py-f{width:22px;height:22px;font-size:14px}.py-fs{gap:3px}.py-ot{font-size:15px}.py-hi svg{width:30px;height:30px}.py-in,.py-out{min-height:80px;padding:23px 5px 6px;min-width:100px;gap:6px 3px}.py-lb{top:7px;letter-spacing:.03em}.py-c,.py[data-n="5"] .py-c{width:62px}.py-cn{font-size:13.5px;padding:2px 6px 3px}
   .py:is([data-s=roll],[data-s=tweak],[data-s=score]) :is(.py-in,.py-out){padding-top:36px}.py-cd{position:absolute;right:-9px;top:-14px;height:auto;z-index:2}
   .py-me{grid-template-columns:1fr 84px 1fr}.py-pad{min-height:100px;padding:6px 5px}.py-pad b{font-size:19px}.py-pa{width:64px;height:42px}.py-ms{width:64px;height:68px}.py-ms b{font-size:26px;margin-top:14px}.py-mc{min-height:28px;max-width:90px;font-size:14px}
 }

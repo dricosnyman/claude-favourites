@@ -53,7 +53,7 @@
 .mk-n{min-width:24px;text-align:center;font:800 25px/1 var(--f-display);font-variation-settings:"SOFT" 100,"WONK" 0;color:var(--wick);text-shadow:0 1px 0 #2a1608;font-variant-numeric:tabular-nums}.mk-n.bump{animation:bump .35s var(--ease-spring)}
 .mk-sb{appearance:none;border:0;flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--candle);cursor:pointer;background:linear-gradient(180deg,#3b3377,#1d1942);box-shadow:inset 0 0 0 1.5px rgba(232,194,100,.6),0 3px 8px rgba(0,0,0,.45);transition:transform .15s,opacity .2s}.mk-sb:active{transform:scale(.9)}.mk-sb:disabled{opacity:.25}
 .mk-ps{max-width:100%;padding:0 4px;font:700 14.5px/1.1 var(--f-body);color:#ffe9c4;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 #2a1608}
-.mk[data-s=bid] .mk-ps{display:none}.mk:not([data-s=bid]) :is(.mk-sb,.mk-n){display:none}.mk.locked .mk-sb{visibility:hidden}
+.mk[data-s=bid] .mk-ps{display:none}.mk:not([data-s=bid]) :is(.mk-sb,.mk-n){display:none}.mk:not(.live) .mk-sb{visibility:hidden}
 .mk-b.sold .mk-pq{background:linear-gradient(180deg,color-mix(in srgb,var(--wc) 46%,#4a3019),color-mix(in srgb,var(--wc) 16%,#24150c))}
 .mk.rolling .mk-b:not(.tied){opacity:.4}
 /* the stamp */

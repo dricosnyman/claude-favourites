@@ -195,9 +195,9 @@
         for (const x of hx) { const s = B.seat[x.target]; if (!s) continue; const c = at(s.pot.el); Art.fx.smoke(c.x, c.y, { color: '#8b4fc4', count: 10 }); snd('hex', { vol: isMe(x.target) ? 1 : .6 }); if (isMe(x.target)) buzz(H.thud); }
         const re = []; for (const p in R) { const s = B.seat[p]; if (!s) continue; if (s.pot.dieEl.face == null) s.pot.setDie(R[p].dice[0]); else if (s.pot.dieEl.face !== R[p].dice[0]) re.push({ el: s.pot.dieEl, face: R[p].dice[0], color: T.dieColor(p), main: isMe(p) }); }
         if (re.length) { await b.sleep(250); await Promise.race([T.roll(re, { duration: 900 }), b.sleep(1400)]); } else if (busy) await Promise.race([tw, b.sleep(1000)]);
-        T.say(Object.keys(R).length ? 'In they go…' : null); await b.wait(re.length ? 1400 : busy ? 1150 : 450);
+        T.say(Object.keys(R).length ? 'In they go…' : 'The pots simmer on'); await b.wait(re.length ? 1400 : busy ? 1150 : 450);
         const ids = T.order().map(p => p.id).filter(p => B.seat[p] && e.heat[p] != null), was = {}; let moved = false;
-        for (const p of ids) { const po = B.seat[p].pot, r = R[p], nw = e.heat[p]; was[p] = po.heat; po.noGhost(); po.el.classList.remove('cu-pj', 'cu-rk', 'cu-p20'); po.sub(); if (r) { po.setDie(r.dice[0]); po.sink(); po.act(null); }
+        for (const p of ids) { const po = B.seat[p].pot, r = R[p], nw = e.heat[p]; was[p] = po.heat; po.noGhost(); po.el.classList.remove('cu-pj', 'cu-rk', 'cu-p20'); po.sub(po.el.dataset.s === 'settled' ? 'settled' : po.el.dataset.s === 'boiled' ? 'boiled over' : null); if (r) { po.setDie(r.dice[0]); po.sink(); po.act(null); }
           const d = nw - (was[p] + (r ? sum(r.dice) : 0)); if (d) T.float(po.el, (d > 0 ? '+' : '−') + Math.abs(d) + ' heat', e.boiled.includes(p) ? 'bad' : d > 0 ? 'gold' : 'verd'); if (nw !== po.heat) { po.set(nw, true); moved = true; } else po.num(nw); }
         if (moved) { snd('brew', { vol: .6 }); snd('plop', { vol: .5, pitch: .8 }); } B.pegs(e.heat, s0); await b.sleep(moved ? 720 : 150);
         const perf = [], out = e.boiled.filter(p => B.seat[p]);

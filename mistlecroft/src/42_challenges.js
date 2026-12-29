@@ -2,8 +2,9 @@
    MISTLECROFT — the ten other challenges (CHALLENGES builder). Each has its own playing board, a tactile way to
    choose, a reveal on the shared timeline, a demo for the title card and a note for the results.
    Built on the registry of src/41_table.js (read its header first). Styles: src/42_challenges.css.
-   In this file: shared parts · Gargoyle's Wager · Midnight Market · Spire Race · Cauldron Contest · The Warding ·
-   Hall of Mirrors · Pantry Raid · The Sulking Beast · Rune Weaving · Stargazer's Tug.
+   In this file: the shared parts (also offered to other files as UI.ChKit) and Gargoyle's Wager.
+   The other nine each have their own pair of files, src/42x_<id>.js and src/42x_<id>.css: market spire cauldron warding
+   mirrors pantry beast rune tug. The build joins them after this file.
    Things you can tap to choose carry data-pick, so the browser tests can play every screen.
    ========================================================================== */
 (function () {
@@ -42,6 +43,8 @@
   };
   /** a small round token of a player, for boards */
   const token = (p, size, cls) => vars(h('span.ctk' + (cls ? '.' + cls : ''), null, T.avatar(p, size || 30)), cols(p));
+  /* the same parts for the challenges that live in their own files (src/42x_<id>.js): const { node, locker, second, … } = UI.ChKit */
+  UI.ChKit = { uid, k, sum, node, ic, nm, clone, pop, again, at, cols, lastEv, later, locker, second, token };
 
   /* ================================================================== GARGOYLE'S WAGER
      Everybody has a stone gargoyle: the die between its wings is on show, the other two lie under them. A line of stars

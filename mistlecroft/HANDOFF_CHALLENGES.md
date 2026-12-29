@@ -1,47 +1,77 @@
 # Handoff: the challenge screens
-Mistlecroft has eleven challenges. Duel of Lanterns has its own screen in `src/41_table.js`. This job gives the other ten their own screens, in `src/42_challenges.js` and `src/42_challenges.css` (the build adds both by itself). A challenge that is not registered there still works: it uses the plain generic renderer.
 
-## Status
-- **Finished: Gargoyle's Wager** (`wager`). Board, all steps, reveal, scoring, demo, results note.
-  - Played through the real UI by tapping, with 0 console errors: 2, 3, 4 and 6 players at 412×915; 4 players at 360×640 and 915×412.
-  - One phone refreshed in every kind of step and beat while another player never acted (3 players): it recovered each time. That run found stacked dice after a refresh; fixed, and the tweak step checked again.
-  - Not tested: reduced motion (`--calm`), the Second Look (`peek`) step, 5 players. Pictures: `dev/shots/ch-wager-*.jpg`.
-- **Partial:** none. **Not started, in the order asked for:** `market`, `spire`, `cauldron`, `warding`, `mirrors`, `pantry`, `beast`, `rune`, `tug`.
-- Shared files changed: none.
+**State (29 December 2026): all eleven challenges have their own screen.** Nothing is half done. This note records what each
+screen is, how it was tested, what is still below the standard, and how to build or replace one.
 
-## Next step: Midnight Market
-1. Read `HANDOFF_SCREENS.md`, the header of `src/41_table.js` (the registry), the wager block in `42_challenges.js` as the pattern, and `RULES.md` for the challenge.
-2. Add `UI.registerChallenge('market', {…})` before the closing `})();` of `42_challenges.js`, and its styles with their own two-letter prefix.
-3. Test, look at every picture, improve, commit, go on to the next. Needs Node, Playwright (set `PLAYWRIGHT` to its folder if it is not found) and Python with Pillow:
-```
-cd mistlecroft/dev/challenges
-./build.sh                                  # builds into $MC_SCRATCH (default /tmp/mc-challenges)
-node cap.js --ch market --n 4 --demo 18     # one touch player + bots; pictures of every step and beat in $MC_SCRATCH/shots/market4
-./multi.sh market --lag 1200                # 6 players, 2 players, 360×640, 915×412 (2.5 minutes)
-node cap.js --ch market --n 4 --calm --out market_calm
-node rs.js --ch market                      # refresh in every step and beat, one player who never acts (1.5 minutes)
-```
-Every line ends with `errors 0` and an empty `stuck` list when all is well. `--k '{"T_TALK":3000}'` shortens engine timers.
+## Where each one lives
+| Challenge | id | Files | CSS prefix | The idea of the board |
+|---|---|---|---|---|
+| Duel of Lanterns | `duel` | end of `src/41_table.js` | `du` | two lanterns and beams; the worked example in the registry's header |
+| Gargoyle's Wager | `wager` | `src/42_challenges.js`, `.css` | `wg`, `wl` | stone gargoyles hide dice under their wings; a line of stars takes the guess |
+| Midnight Market | `market` | `src/42x_market.*` | `mk` | stalls under striped awnings; a purse of lanterns and Moonbeams; SOLD stamps |
+| Spire Race | `spire` | `src/42x_spire.*` | `sx` | riders on brooms in lanes over the rooftops; landing ghosts; wakes |
+| Cauldron Contest | `cauldron` | `src/42x_cauldron.*` | `cu` | smoked-glass cauldrons with heat rising to the brim; a brass rule with the rivals' pegs |
+| The Warding | `warding` | `src/42x_warding.*` | `wd` | a dome of glass panes; the wave climbs its rim; the odds in words |
+| Hall of Mirrors | `mirrors` | `src/42x_mirrors.*` | `mr` | arched gold mirrors; reflections crowd and crack; afterimages of last round |
+| Pantry Raid | `pantry` | `src/42x_pantry.*` | `py` | twelve copper pans count the snores; a sleeping cook-golem; two rooms |
+| The Sulking Beast | `beast` | `src/42x_beast.*` | `sb` | a curled beast in a ring of six dishes; private claw-scratches |
+| Rune Weaving | `rune` | `src/42x_rune.*` | `rn` | runes hang from a loom beam; a weave frame per player; a ladder of patterns |
+| Stargazer's Tug | `tug` | `src/42x_tug.*` | `sg` | an observatory slit with a brass scale; the Great Star; a secret number |
 
-## Conventions in 42_challenges.js
-- Put `data-pick` on everything a player taps to choose: the test driver taps those (it skips `.on` and `.nope`).
-- The board needs one `data-at="<player id>"` element per player, and `hidesRivals: true` if it draws the rivals itself. `sync(v)` must rebuild everything from `v` alone, because a refresh calls it.
-- In a beat use `b.ch`, not `T.v.ch`, and `b.wait(ms)`, which counts from the shared start of the beat. Beats last: reveal 3 s, roll 6 s, score 4 s, awards 4 s.
-- Helpers: `node(svg)`, `locker(seat)` wax seals for players who locked in, `second(choose, show)` builds the Second Look step, `lastEv(type)` for results notes, `later(type)` peeks at a later event of the same script, `token(pid,size)`, `cols(pid)` colour variables, `pop`, `again(el,cls)`. Some are not used yet.
-- CSS: `wg` and `wl` are the wager. Media queries: `(max-height:700px) and (orientation:portrait)` and `(orientation:landscape) and (max-height:500px)`. The stage is about 690 px high at 412×915, 420 at 360×640, 330 in landscape. Text 13 px or more, animate only transform and opacity, no emoji, nothing that resembles an existing wizard franchise.
+The build joins every `src/*.js` and `src/*.css` in filename order, so the `42x_` files load after `42_challenges.js`, which offers
+the shared parts as `UI.ChKit` (`node`, `locker`, `second`, `token`, `cols`, `pop`, `again`, `at`, `lastEv`, `later`, `k`, `sum`,
+`uid`, `ic`, `nm`, `clone`). A challenge without a registered screen still plays on the plain generic one in `41_table.js`.
 
-## Design ideas for the rest (ideas only, nothing built)
-- **market**: a stall with a striped awning per lot; move real coins from a purse of 10 (kept coins shown in pairs, each pair lights 1 Glow). Reveal lot by lot, SOLD stamp, dice for ties, then kept purses turn to Glow.
-- **spire**: lanes over a rooftop skyline, lantern posts every 10; three manoeuvre cards showing flight path and range, with a ghost band on my lane. Glide and Dive move first, Slip follows in the wake.
-- **cauldron**: big cauldron with a heat gauge to 20, rivals small. Stir shows its range and odds, Add shows the exact new heat, Settle puts the lid on. Boiling over foams; exactly 20 turns gold.
-- **warding**: a dome of light against a wave of dusk; pour 0–4 of six orbs. Beams fill the dome, then the villain's dice raise the wave one by one. Valiant and Craven stamps.
-- **mirrors**: 3–5 ornate mirrors with their dice; avatars slide in, crowded mirrors show it, the best total glows and the others mist over.
-- **pantry**: sleeping cook-golem with a snore meter to 12, bags inside, the door outside; Stay or Slip with the odds of waking. Tiptoe out, snore die, then the golem wakes.
-- **beast**: curled-up creature in a ring of six ingredients with my private crossings-out; guess (9, 7 or 5 points by round), sniff or test. A spotlight circles before the craving is shown.
-- **rune**: a loom with hanging runes; tapping previews my weave of four and its pattern score. Threads run from avatars, and tangles go to a roll-off.
-- **tug**: observatory sky with the great star at the current total, my secret target marked only on my phone. Nudges appear as arrows, the star slides, targets flip at the end.
+## How they were built and tested
+Each of the nine `42x_` screens was built by one helper from `dev/challenges/BRIEF.md`, in its own worktree, and merged only
+after the lead had looked at its pictures and replayed it in the main tree. Every helper reported, in local mode with page 0
+played by touch and the rest by bots, **0 console errors and no stuck step** in all of these runs:
+4 players at 412×915 (with the title-card demo); 2, 3 and 6 players; 4 players at 360×640 and at 915×412; reduced motion;
+and `rs.js` (a refresh in every step and beat while one player never acts). Several also ran 5 players and a played or forced
+Second Look. `node tools/test.js` (474) and the build passed before each merge. A fresh reviewer then checked the texts against
+the engine and looked at every screen at three sizes: see "Final QA" in `START_HERE.md` for what that found and what was fixed.
 
-## Known problems (engine and view; not fixed here)
-- `view().ch` is empty while the last round is scored. If a phone is refreshed during that reveal or score, no board can be mounted and it shows the castle with the generic lines until the awards. Repro: `node rs.js --ch wager`, pictures `beat-reveal` and `beat-score`.
-- Reported by the earlier screen builder, not confirmed here: reroll windows open for players with nothing to do, such as someone who has settled in the Cauldron.
-- Wager, still below the bar: with 4 rivals the figures are small at 360×640 and tight in landscape, and guesses on the same number partly cover each other.
+## To build or replace one
+1. Give a helper `dev/challenges/BRIEF.md` and the challenge id, in its own worktree started from this branch's tip, with a
+   private scratch folder. The brief lists what to read, the conventions the tests rely on and what "done" means.
+2. Look at its pictures at 412×915, 360×640 and 915×412 before merging; copy its two files into `src/`; run `node tools/test.js`,
+   build, and play it once: `cd dev/challenges && node cap.js --ch <id> --n 4 --demo 18 --max 110`.
+3. Test tools in `dev/challenges/`: `build.sh`, `cap.js` (stills and beat films), `multi.sh` (6 players, 2 players, small phone,
+   landscape), `rs.js` (refresh). `dev/qa/whole.js` plays a whole evening.
+
+## Conventions, learned the hard way
+- **Prefix every class, state classes too.** `src/shell.html` has short global classes that silently break a board that reuses
+  them: `.sr` (hides the element), `.gh`, `.win`, `.tk`, `.rc`, `.rg`, `.nx`, `.w`, `.at`, `.hot`, `.gone`, `.lb`, `.over`, `.full`.
+  Only the shared ones stay bare: `.on`, `.nope`, `.sealed`, `.locked`, `.twk`, `.die`, `.lbl`.
+- `data-pick` on everything a player taps to choose (the test driver taps those; it skips `.on` and `.nope`). One
+  `data-at="<player id>"` per player on the board. `hidesRivals: true` if the board draws the rivals. `sync(v)` rebuilds from `v`
+  alone. In a beat use `b.ch`, not `T.v.ch`, and `b.wait(ms)`; a beat must fit its time (reveal 3 s, roll 6 s, score 4 s) and
+  cope with a missing board.
+- A step that moves the layout on `pointerdown` should ignore the `click` that follows a real touch (the Tug does), or the
+  click lands on whatever is under the finger by then.
+- `UI.registerChallenge` also accepts `watch: { <step> }` for what a player sees while others act.
+
+## Known faults in shared code that the screens work around (not fixed)
+- **`view().ch` is empty while a challenge's last round is scored.** A phone refreshed in that last score beat has no board and
+  shows the plain lines until the awards. Every screen's beats return quietly in that case.
+- **A Tweak window can open for players with nothing to do** (for example after settling in the Cauldron). It passes by itself
+  after 0.7 s.
+- **`T.playTweaks` always floats a hex as a minus.** In the Cauldron a hex adds heat; that screen shows its own "+n heat".
+- **`ANCHOR.roll` in `41_table.js` lacks `rune-claims`**, so after a rune reveal the roll beat has no events of its own; the Rune
+  screen reads the script's events instead.
+- **Engine, cosmetic:** the `market` event carries no final roll-off dice, so a die rerolled in a tie shows as a glowing orb;
+  Starfall is offered in the Tug but the engine refuses it (the Tug screen hides it); the Tug's dice reach the spell tray without
+  faces (the Tug screen fills them in); the Cauldron gets a 6-second roll mark even when nobody stirs (its beat ends early);
+  Hush is offered in the Pantry to a player with no Spark (the pad says so).
+- **The shared spell editor** (choosing a spell's target or dice in the tray) shrinks the stage while it is open and can cover
+  much of a board on small phones and in landscape. It is the same for every challenge.
+- The shared "Surge!" and "It wakes!" banners sit at a fixed height and cover part of a board for about a second.
+
+## Below the standard, by the helpers' own account
+- **Drawings.** The beast, the golem, the stalls, the riders and the runes are clean vector drawings next to painted backdrops,
+  not paintings.
+- **Crowded tables on small phones.** With 5 or 6 players at 360×640 some boards scroll or drop rival names (Market, Mirrors,
+  Spire, Tug, Rune, Cauldron); the main button always stays in view.
+- **Busy last beats.** When spells, Surges and the final result share one 4-second score beat (Spire, Rune, Pantry, Beast), the
+  last flourish is on screen for about a second before the awards.
+- **No real phone, no sound by ear.** All testing was in headless Chromium.

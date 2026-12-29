@@ -45,9 +45,10 @@
   const LEN = [16, 30, 10, 24, 14, 32, 20];
 
   UI.registerChallenge('rune', {
-    pitch: ['Runes tumble onto the loom and everyone secretly claims one. Two claims on the same rune mean a roll-off.', 'Weave four runes into pairs, sets and runs: their sum, plus your best pattern.'],
+    pitch: ['Runes tumble onto the loom and everyone secretly claims one. Two claims on the same rune mean a roll-off.', 'Weave up to four runes into pairs, sets and runs: their sum, plus your best pattern.'],
     caption: 'Claim what the others will not, and weave a pattern.',
-    note(r) { const e = lastEv('rune-final'); if (!e || !e.runes || !e.runes[r.p]) return plural(r.score, 'point'); const u = e.runes[r.p].slice().sort((a, b) => a - b), pt = (e.patterns || {})[r.p]; return (u.length ? 'Wove ' + u.join(' ') : 'Wove nothing') + (pt && pt.name ? ', ' + NAME[pt.name] + ' +' + pt.v : '') + ' · ' + plural(r.score, 'point'); },
+    note(r) { const e = lastEv('rune-final'); if (!e || !e.runes || !e.runes[r.p]) return plural(r.score, 'point'); const u = e.runes[r.p].slice().sort((a, b) => a - b), pt = (e.patterns || {})[r.p], mg = r.score - ((e.score || {})[r.p] == null ? r.score : e.score[r.p]);   // spells cast without a roll-off count at the very end
+      return (u.length ? 'Wove ' + u.join(' ') : 'Wove nothing') + (pt && pt.name ? ', ' + NAME[pt.name] + ' +' + pt.v : '') + (mg ? ', magic ' + T.signed(mg) : '') + ' · ' + plural(r.score, 'point'); },
 
     mount(T, v) {
       const me = v.me, ord = T.order().map(p => p.id), riv = ord.slice(1), N = ord.length, R = ROUNDS(), seat = {};
@@ -195,26 +196,27 @@
         else T.say(e.round >= R ? 'The last runes are woven' : 'Round ' + e.round + ' is woven');
         if (!fin) { b.hurry(); await b.wait(3900); return; }
         /* the last round: every weave is counted */
-        await b.wait(ros.length ? 2350 : 1300); B.stage('final'); const sc = fin.score || {}, mx = Math.max(...Object.values(sc)), tops = Object.keys(sc).filter(p => sc[p] === mx);
-        for (const p of B.ord) { const s = B.seat[p]; if (!s) continue; s.el.classList.remove('rn-ro', 'rn-won', 'rn-lost'); s.db.innerHTML = ''; s.die = null; s.pt.textContent = sc[p] == null ? s.total : sc[p]; s.el.classList.toggle('rn-top1', tops.includes(p)); again(s.pt, 'rn-bump'); }
+        await b.wait(ros.length ? 2350 : 1300); B.stage('final'); const wv = fin.score || {}, aw = later('awards'), rows = (aw && aw.rows) || [], sc = Object.assign({}, wv); for (const x of rows) sc[x.p] = x.score;   // the awards count the magic too, and the higher pattern wins a tie
+        const mx = Math.max(...Object.values(sc)), level = Object.keys(sc).filter(p => sc[p] === mx), first = rows.filter(x => x.pos === 1).map(x => x.p), tops = first.length ? first : level;
+        for (const p of B.ord) { const s = B.seat[p]; if (!s) continue; s.el.classList.remove('rn-ro', 'rn-won', 'rn-lost'); s.db.innerHTML = ''; s.die = null; s.pt.textContent = sc[p] == null ? s.total : sc[p]; s.el.classList.toggle('rn-top1', tops.includes(p)); again(s.pt, 'rn-bump'); const mg = (sc[p] || 0) - (wv[p] || 0); if (s.sumEl && mg) s.sumEl.textContent = s.sumEl.textContent.replace(/ ?=?$/, (mg < 0 ? ' − ' : ' + ') + Math.abs(mg) + ' magic ='); }
         const pt = (fin.patterns || {})[tops[0]], c = at(B.seat[tops[0]] ? B.seat[tops[0]].wv : B.el); Art.fx.burst(c.x, c.y, { color: '#ffd27a', radius: 120, count: 22 }); snd('gong', { vol: .35, pitch: 1.5 });
-        T.say(tops.length > 1 ? cap1(names(tops)) + ' share the best weave: ' + mx : (isMe(tops[0]) ? 'Your weave is the best' : nm(tops[0]) + ' has the best weave') + (pt && pt.name ? ', a ' + NAME[pt.name] : '') + ': ' + mx);
+        T.say(tops.length < level.length ? 'Level on ' + mx + ': ' + (tops.length > 1 ? 'the higher pattern puts ' + names(tops) + ' first' : (isMe(tops[0]) ? 'your' : nm(tops[0]) + '’s') + ' higher pattern decides it') : tops.length > 1 ? cap1(names(tops)) + ' share the win with ' + mx : wv[tops[0]] < Math.max(...Object.values(wv)) || sc[tops[0]] !== wv[tops[0]] ? T.name(tops[0]) + (isMe(tops[0]) ? ' win with ' : ' wins with ') + mx + ', magic included' : (isMe(tops[0]) ? 'Your weave is the best' : nm(tops[0]) + ' has the best weave') + (pt && pt.name ? ', a ' + NAME[pt.name] : '') + ': ' + mx);
         if (tops.includes(me)) { snd('success'); buzz(H.surge); } else snd('point', { vol: .6 }); b.hurry(); await b.wait(3900);
       }
     },
 
     demo(el, T) {
       return T.loop(el, async s => {
-        const cap = h('b.dm-c'), faces = [2, 4, 4, 5, 6], av = ['fox+beret', 'owl+none', 'hare+none'], ci = [0, 3, 1], col = ci.map(i => Art.playerColor(i));
+        const cap = h('b.dm-c'), faces = [2, 4, 4, 5, 6], av = ['fox+beret', 'owl+none', 'hare+none', 'cat+none'], ci = [0, 3, 1, 4], col = ci.map(i => Art.playerColor(i));
         const tk = i => vars(h('span.ctk.rn-tk', null, Art.avatar(av[i], { size: 24, color: ci[i] })), { '--pc': col[i].c, '--pd': col[i].d, '--pl': col[i].l });
         const hg = faces.map((f, i) => { const cl = h('span.rn-cl'), e2 = vars(h('span.rn-h', null, h('i.rn-th'), tab(f), h('span.rn-u', null, cl)), { '--l': LEN[i], '--sw': (i * .37 % 1).toFixed(2) }); return { el: e2, cl }; });
         const slots = Array.from({ length: 4 }, () => h('span.rn-s')), wv = h('div.rn-wv', null, slots), box = h('div.rn.rn-demo', null, h('div.rn-loom', null, h('div.rn-beam', null, h('i'), h('i')), h('div.rn-row', { 'data-k': 5 }, hg.map(x => x.el))), wv); el.append(box, cap);
         const fill = L => { wv.classList.toggle('rn-wp', L.some(x => x[1])); slots.forEach((sl, j) => { sl.innerHTML = ''; sl.classList.toggle('rn-full', L[j] != null); if (L[j] != null) sl.appendChild(tab(L[j][0], L[j][1])); }); };
-        fill([]); cap.textContent = 'Five runes hang on the loom'; await s(2000);
+        fill([]); cap.textContent = 'Four weavers, five runes on the loom'; await s(2000);
         cap.textContent = 'Everyone claims one, in secret…'; await s(1500);
-        hg[4].cl.append(tk(0), tk(1)); hg[4].el.classList.add('rn-knot'); hg[1].cl.append(tk(2)); hg[1].el.classList.add('rn-lone'); [0, 2, 3].forEach(i => hg[i].el.classList.add('rn-none')); cap.textContent = 'Two claims on the 6: a roll-off'; await s(1900);
-        const d1 = Art.die(5, { size: 26, color: 'p0', yaw: .1 }), d2 = Art.die(2, { size: 26, color: 'p3', yaw: -.1 }); d1.classList.add('die'); d2.classList.add('die'); hg[4].cl.append(h('span.rn-dd', null, d1, d2)); pop(d1); pop(d2); cap.textContent = 'High roll wins it. The loser gets a Spark'; await s(2100);
-        hg[1].el.classList.add('rn-taken'); hg[4].el.classList.add('rn-taken'); cap.textContent = 'The quiet 4 goes home untouched'; fill([[4]]); await s(1700);
+        hg[4].cl.append(tk(0), tk(1)); hg[4].el.classList.add('rn-knot'); hg[1].cl.append(tk(2)); hg[1].el.classList.add('rn-lone'); hg[3].cl.append(tk(3)); hg[3].el.classList.add('rn-lone'); [0, 2].forEach(i => hg[i].el.classList.add('rn-none')); cap.textContent = 'Two claims on the 6: a roll-off'; await s(1900);
+        const d1 = Art.die(5, { size: 26, color: 'p0', yaw: .1 }), d2 = Art.die(2, { size: 26, color: 'p3', yaw: -.1 }); d1.classList.add('die'); d2.classList.add('die'); hg[4].cl.append(h('span.rn-dd', null, d1, d2)); pop(d1); pop(d2); cap.textContent = 'High roll wins it. The loser gets a Spark, but no rune'; await s(2100);
+        hg[1].el.classList.add('rn-taken'); hg[3].el.classList.add('rn-taken'); hg[4].el.classList.add('rn-taken'); cap.textContent = 'The quiet 4 goes home untouched'; fill([[4]]); await s(1700);
         fill([[3], [4], [5]]); cap.textContent = 'Round by round, a weave grows…'; await s(1500);
         fill([[3, 'rn-in'], [4, 'rn-in'], [5, 'rn-in'], [6, 'rn-in']]); slots.forEach(sl => pop(sl.firstChild)); cap.innerHTML = '3 4 5 6, a Run of 4: <u>+12</u>'; await s(2900);
       });
@@ -286,7 +288,7 @@
       if (!x) { T.say(me.runes.length ? 'Which rune joins your weave?' : 'Claim one rune for your weave'); B.cap('The number is your gain. Dots: rivals it suits best'); return; }
       const r = read(me.runes.concat([x.face])), b0 = read(me.runes), w = x.want || [], seen = B.seen || {}, here = Object.keys(seen).filter(p => seen[p] === i);
       T.say('The ' + x.face + (r.v > b0.v ? ' makes a ' + NAME[r.name] + ': +' + x.g : ': +' + x.g + ' for your weave'));
-      B.cap(here.length ? cap1(names(here)) + (here.length === 1 ? ' has' : ' have') + ' claimed this one: a roll-off, unless you move' : w.length ? 'It suits ' + (w.length > 2 ? plural(w.length, 'rival') : names(w)) + ' best too: expect a roll-off' : B.N > 1 ? 'It suits no rival best: it should be yours' : '');
+      B.cap(here.length ? cap1(names(here)) + (here.length === 1 ? ' has' : ' have') + ' claimed this one: a roll-off, unless you move' : w.length ? 'It suits ' + (w.length > 2 ? plural(w.length, 'rival') : names(w)) + ' best too: a roll-off is more likely' : B.N > 1 ? 'It suits no rival best: less likely to be contested' : '');
     };
     B.on(i => { if ((T.ctl && T.ctl.locked) || S.rune === i || !B.hang[i]) return; S.rune = i; snd('flip', { vol: .6, pitch: .8 + B.hang[i].face * .07 }); buzz(8); paint(); pop(B.hang[i].tab, 1.12); T.changed(); });
     B.repaint = paint; paint();

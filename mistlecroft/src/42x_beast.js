@@ -261,10 +261,10 @@
         const die = Art.die(5, { size: 30, color: 'p0', yaw: .12 }), dw = h('span.sb-dmd', null, die), st = [...pay.children], cur = i => st.forEach((x, j) => { x.classList.toggle('cur', j === i); x.classList.toggle('past', j < i); });
         el.append(h('div.sb.sb-demo', null, h('div.sb-dms', null, pay, dw), R.el), cap);
         cap.textContent = 'It craves one of these six'; await s(2000);
-        cap.textContent = 'Your nose rules some out, for you alone'; R.cross(ING[1]); await s(900); R.cross(ING[5]); await s(1500);
-        cap.innerHTML = 'Guess now, 1 in 4, for <u>' + SCR[0] + '</u>…'; R.bowl[ING[2]].el.classList.add('on'); await s(2200); R.bowl[ING[2]].el.classList.remove('on');
+        cap.textContent = 'Your nose rules one out, for you alone'; await s(500); R.cross(ING[1]); await s(1900);
+        cap.innerHTML = 'Guess now, 1 in 5, for <u>' + SCR[0] + '</u>…'; R.bowl[ING[2]].el.classList.add('on'); await s(2200); R.bowl[ING[2]].el.classList.remove('on');
         cap.textContent = '…or Sniff: a ' + TWO() + ' rules out two more'; dw.classList.add('on'); R.beast.set('sniff'); await s(1100); R.cross(ING[2]); await s(500); R.cross(ING[0]); R.beast.set(''); await s(1100);
-        cur(1); cap.innerHTML = 'Next round, 1 in 2, for <u>' + SCR[1] + '</u>'; R.bowl[ING[4]].el.classList.add('on'); await s(2000);
+        cur(1); cap.innerHTML = 'Next round, 1 in 3, for <u>' + SCR[1] + '</u>'; R.bowl[ING[4]].el.classList.add('on'); await s(2000);
         cap.textContent = 'At the end, the lamp finds the craving'; R.beast.set('wake'); for (let j = 0; j < 11; j++) { R.spot(ING[j % 6]); await s(110 + j * 22); }
         for (const id of ING) R.bowl[id].el.className = 'sb-b' + (id === ING[4] ? ' crave' : ' pass'); R.beast.set('glad'); cap.innerHTML = iname(ING[4]) + '! Right: <u>+' + SCR[1] + '</u>'; await s(2600);
       });
@@ -292,10 +292,10 @@
         const t = h('button.sb-tt' + (S.test === id ? '.on' : '') + (no ? '.nope' : ''), { type: 'button', 'aria-label': 'Test ' + iname(id), onclick: () => test(id) }, T.token('ingredient', id, 38), n > 1 ? h('em', null, '×' + n) : null); if (!no) t.dataset.pick = '1'; return t; })));
     };
     const paint = () => {
-      const cand = B.cands(), n = cand.length, g = S.guess || null, sure = n === 1;
+      const cand = B.cands(), n = cand.length, g = S.guess || null, sure = n === 1, lent = ING.some(id => B.bowl[id].lender);   // a Sniff draws from what I have not learned myself: it can hand me a dish that a rival's notes have ruled out already
       B.flags(g, S.sniff ? S.test || null : null); B.pickable(true); B.guessIcon(g); m.sn.classList.toggle('on', !!S.sniff); m.sn.classList.toggle('nope', !fs); if (fs) m.sn.dataset.pick = '1'; else delete m.sn.dataset.pick;
       B.plates(g ? iname(g) : 'Guess now', sure ? 'You know it: ' + pts + ' points' : '1 chance in ' + n + ' for ' + pts,
-        fs ? 'Sniff first' : 'No more sniffing', fs ? (sure ? 'Nothing left to learn' : n === 2 ? 'Then a sure ' + nxt : 'Then 1 in ' + (n - 1) + ' or better, for ' + nxt) : 'The last round is for guessing');
+        fs ? 'Sniff first' : 'No more sniffing', fs ? (sure ? 'Nothing left to learn' : lent ? (n === 2 ? 'A sure ' + nxt + ', if it finds something new' : 'Then 1 in ' + n + ' or better, for ' + nxt) : n === 2 ? 'Then a sure ' + nxt : 'Then 1 in ' + (n - 1) + ' or better, for ' + nxt) : 'The last round is for guessing');
       tray();
       if (g) { B.note(sure ? 'Your nose is sure of it.' : n + ' dishes are still open. A wrong guess pays nothing, and you are out either way.'); say('You say it craves ' + iname(g)); }
       else if (S.sniff) { B.note(DIE_RULE() + (S.test ? ' The Test uses up your ' + iname(S.test) + '; its answer comes at the reveal.' : '')); say(S.test ? 'You sniff, and offer it your ' + iname(S.test) : 'You sniff around for clues'); }

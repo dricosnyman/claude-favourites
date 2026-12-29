@@ -43,7 +43,9 @@
     /* tiptoeing: remember where every chip stood, move them, then let each walk from its old place to its new one */
     const flip = (x, a, o) => { if (T.calm() || !a || !a.width) return; const b = x.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top; if (Math.abs(dx) + Math.abs(dy) < 3) return; const hop = o.hop ? 1 : 0, f = (q, up, r) => ({ transform: `translate(${dx * q}px,${dy * q - up * hop}px) rotate(${r * hop}deg)` });
       anim(x, [f(1, 0, 0), Object.assign(f(.75, 9, -5), { offset: .2 }), Object.assign(f(.5, 0, 4), { offset: .42 }), Object.assign(f(.25, 8, -4), { offset: .65 }), Object.assign(f(.06, 0, 2), { offset: .86 }), { transform: 'none' }], { duration: hop ? 820 : 520, delay: o.delay || 0, easing: 'ease-in-out', fill: 'backwards' }); };
-    const api = { el, seat, st, sd, pads, gol: golBox, hidesRivals: true, popY: '44%', isPantry: true,
+    /* what my shelf brings: a 6 will Surge, and once the round is counted (api.over: what each shelf gave beyond its die) the true sum */
+    const shelf = () => { const f = m.die.face, o = api.over && api.over[me]; return f == null ? '' : o != null ? T.signed(f + o) + ' this round' : f === 6 ? '+6 and a Surge' : '+' + f + ' this round'; };
+    const api = { el, seat, st, sd, pads, over: null, shelf, gol: golBox, hidesRivals: true, popY: '44%', isPantry: true,
       stage(x) { el.dataset.s = x; },
       /** the snores so far, and the Snore die that is on the table but has not landed yet */
       snore(n, pend) { st.snore = n; st.pend = pend == null ? null : pend; const tot = n + (pend || 0); pans.forEach((p, i) => { const j = i + 1; p.classList.toggle('yg', j <= n); p.classList.toggle('yn', pend != null && j > n && j <= tot); p.classList.toggle('yr', pend == null && !st.woke && j > n && j <= n + 6); }); num.textContent = n; el.classList.toggle('hot', tot >= W - 3); el.classList.toggle('doom', pend != null && tot >= W && !st.woke); api.odds(); },
@@ -59,18 +61,18 @@
       /** after put(): everybody glides to the new place, and the `hoppers` tiptoe one after another */
       flip(from, hoppers) { let j = 0; riv.forEach(p => { const hop = (hoppers || []).includes(p); flip(seat[p].el, from[p], { hop, delay: hop ? j++ * 110 : 0 }); }); return j; },
       num(p, n, bump) { const s = seat[p]; if (!s) return; s.v = n; s.n.textContent = n; vars(s.sk, { '--g': (.84 + Math.min(n, 24) / 24 * .3).toFixed(2) }); if (bump) again(s.sk, 'burst'); },
-      die(p, f, extra) { const s = seat[p]; if (!s) return; if (s.die.face !== f) s.die.set(f); s.slot.classList.toggle('has', f != null); const x = extra && extra.length ? sum(extra) : 0; if (x) s.slot.dataset.x = '+' + x; else delete s.slot.dataset.x; },
-      bonus(p, extra) { const s = seat[p]; if (s && extra && extra.length) { s.slot.dataset.x = '+' + sum(extra); again(s.slot, 'burst'); } },
+      die(p, f, extra) { const s = seat[p]; if (!s) return; if (s.die.face !== f) s.die.set(f); s.slot.classList.toggle('has', f != null); const x = extra && extra.length ? sum(extra) : 0; if (x) s.slot.dataset.x = T.signed(x); else delete s.slot.dataset.x; },
+      bonus(p, extra) { const s = seat[p]; if (s && extra && extra.length) { s.slot.dataset.x = T.signed(api.over && api.over[p] != null ? api.over[p] : sum(extra)); again(s.slot, 'burst'); } },
       dieEl: p => seat[p] && seat[p].die,
       tag(p, t) { const s = seat[p]; if (!s || !s.tag) return; s.tag.textContent = t || ''; s.el.classList.toggle('tagged', !!t); },
       side(a) { m.el.dataset.side = a || ''; },
       empties() { const nin = riv.filter(p => seat[p].w !== 'out').length, nout = riv.length - nin; emIn.textContent = nin ? '' : m.w === 'in' ? 'Only you are left' : 'Empty'; emOut.textContent = nout ? '' : m.w === 'out' ? 'Only you so far' : 'Nobody yet'; vars(el, { '--in': nin, '--out': nout }); },
-      meText() { const w = m.w; m.cap.textContent = w === 'out' ? 'Banked. You are safe' : w === 'caught' ? 'Caught! All dropped' : 'In your bag'; m.ts.textContent = w === 'in' ? 'Your shelf' : 'Shelves'; m.ls.textContent = w === 'in' && m.die.face != null ? '+' + m.die.face + ' this round' : ''; m.td.textContent = w === 'out' ? 'Outside' : 'Slip out'; m.ld.textContent = w === 'out' ? 'You are out' : w === 'in' ? 'The way out' : ''; },
+      meText() { const w = m.w; m.cap.textContent = w === 'out' ? 'Banked. You are safe' : w === 'caught' ? 'Caught! All dropped' : 'In your bag'; m.ts.textContent = w === 'in' ? 'Your shelf' : 'Shelves'; m.ls.textContent = w === 'in' ? shelf() : ''; m.td.textContent = w === 'out' ? 'Outside' : 'Slip out'; m.ld.textContent = w === 'out' ? 'You are out' : w === 'in' ? 'The way out' : ''; },
       unseal() { for (const p in seat) if (seat[p].lk) { seat[p].lk.innerHTML = ''; seat[p].on = false; seat[p].el.classList.remove('sealed'); } },
       gain(p, g, bag) { const s = seat[p]; if (!s) return; api.num(p, bag, true); T.float(s.sk, '+' + g, 'gold'); },
       update(v2) { api.locks(v2); },
       sync(v2) {
-        const ch = v2.ch; if (!ch || ch.id !== 'pantry' || !ch.data || ch.data.snore == null) return; const d = ch.data, t = v2.step && v2.step.type, tw = t === 'tweak', sh = tw && ch.shared && ch.shared.snore != null ? ch.shared.snore : null;
+        const ch = v2.ch; if (!ch || ch.id !== 'pantry' || !ch.data || ch.data.snore == null) return; api.over = null; const d = ch.data, t = v2.step && v2.step.type, tw = t === 'tweak', sh = tw && ch.shared && ch.shared.snore != null ? ch.shared.snore : null;
         api.stage(tw ? 'tweak' : ['choose', 'peek'].includes(t) ? 'choose' : 'rest'); api.wake(!!d.woke);
         for (const p of ord) { const w = d.caught && d.caught[p] ? 'caught' : d.inside[p] ? 'in' : 'out', r = ch.rolls && ch.rolls[p]; api.put(p, w); api.num(p, w === 'in' ? d.bag[p] : w === 'out' ? d.bank[p] : 0); api.die(p, tw && r && w === 'in' ? r.dice[0] : null, tw && r ? r.extra : null); api.tag(p, ''); }
         api.snore(Math.min(d.snore, W), sh); api.snoreDie(sh); api.round(ch.round);
@@ -85,7 +87,7 @@
   function choose(T, c, v, B) {
     const f = (c.fields || [])[0] || {}, S = T.sel, m = B.seat[v.me], pads = B.pads, bag = f.bag != null ? f.bag : m.v || 0, sn = f.snore != null ? f.snore : B.st.snore, W = f.wake || WAKE(), bad = clamp(7 - (W - sn), 0, 6);
     const d = (v.ch && v.ch.data) || {}, held = p => d.caught && d.caught[p] ? 0 : d.inside && d.inside[p] ? d.bag[p] : (d.bank || {})[p] || 0, ahead = v.players.filter(p => p.id !== v.me && held(p.id) > bag).length, place = ['1st', '2nd', '3rd', '4th', '5th', '6th'][ahead] || '';
-    B.stage('choose'); m.ts.textContent = 'Stay'; m.ls.textContent = bad >= 6 ? 'It will wake!' : bad ? '+1 to 6, but ' + bad + ' in 6 it wakes' : '+1 to 6, no risk yet'; m.ld.textContent = 'Bank ' + bag + (bag && place ? ': ' + place + ' as it stands' : ' for good');
+    B.stage('choose'); m.ts.textContent = 'Stay'; m.ls.textContent = bad >= 6 ? 'It will wake!' : bad ? 'One die, but ' + bad + ' in 6 it wakes' : 'One die, and a 6 Surges'; m.ld.textContent = 'Bank ' + bag + (bag && place ? ' and a herb: ' + place + ' as it stands' : ', and grab a herb');
     const paint = () => { const a = S.act; B.side(a || ''); for (const x in pads) pads[x].classList.toggle('on', a === x);
       m.cap.textContent = !a ? (bag ? 'At stake: ' + bag : 'Nothing to lose') : a === 'stay' ? (bad && bag ? 'You risk ' + bag : 'One more shelf') : 'Out with ' + bag;
       T.say(!a ? (bad === 0 ? 'It is fast asleep. Stay, or slip out?' : bad >= 6 ? 'The next snore wakes it. Slip out!' : 'Stay for more, or slip out with ' + bag + '?') : a === 'stay' ? (bad === 0 ? 'You stay. It cannot wake this round' : bad >= 6 ? 'You stay, and it will wake. Sure?' : 'You stay: ' + bad + ' in 6 you drop all ' + bag) : 'You slip out and bank ' + plural(bag, 'crumb')); };
@@ -103,12 +105,13 @@
     /* two levers for my Sparks: my shelf die (roll it again) and, where the door was, the Hush (the Snore die rolls again) */
     tweak(T, c, v, B) {
       const m = B.seat[v.me], st = B.st, S = T.sel, W = WAKE(), doom = st.pend != null && st.snore + st.pend >= W, mine = c.dice && c.dice.length, hush = !!c.hush, pad = B.pads.slip, cost = c.hushCost || 1, rich = c.sparks >= cost; B.stage('tweak');
-      const ctl = T.tweakCtl(hush ? Object.assign({}, c, { hush: false }) : c, { dice: mine ? [{ ref: c.dice[0].ref, el: m.die, hit: m.slot }] : [], title: doom ? (hush && rich ? 'It will wake! Hush it for a Spark?' : 'This snore wakes it!') : hush && rich ? 'Reroll your shelf, or hush the snore?' : 'Reroll your shelf die for a Spark?' });
-      if (m.w === 'in' && mine) { m.ls.textContent = '+' + c.dice[0].v + ' this round'; m.cap.textContent = doom ? 'About to drop ' + m.v : 'In your bag'; }
+      const title = doom ? (hush && rich ? 'It will wake! Hush it for a Spark?' : 'This snore wakes it!') : hush && rich ? 'Reroll your shelf, or hush the snore?' : mine && c.sparks > 0 ? 'Reroll your shelf die for a Spark?' : 'Any last-moment magic?';
+      const ctl = T.tweakCtl(hush ? Object.assign({}, c, { hush: false }) : c, { dice: mine ? [{ ref: c.dice[0].ref, el: m.die, hit: m.slot }] : [], title });
+      if (m.w === 'in' && mine) { m.ls.textContent = B.shelf(); m.cap.textContent = doom ? 'About to drop ' + m.v : 'In your bag'; }
       if (!hush) return ctl;
-      const paint = () => { pad.classList.toggle('on', !!S.hush); m.ld.textContent = S.hush ? 'The snore rolls again' : rich ? plural(cost, 'Spark') + ': a new snore' : 'No Spark for it'; };
+      const paint = () => { pad.classList.toggle('on', !!S.hush); m.ld.textContent = S.hush ? 'One reroll for all' : rich ? plural(cost, 'Spark') + ': one reroll for all' : 'No Spark for it'; };
       pad.classList.add('hush'); pad.classList.toggle('nope', !rich); m.td.textContent = 'Hush!'; pad.dataset.pick = '1'; pad.setAttribute('role', 'button'); paint();
-      pad.onclick = () => { if (T.ctl && T.ctl.locked) return; if (!S.hush) { if (!rich) { UI.toast('No Sparks to spend'); return; } if ((S.re || []).length + cost > c.sparks) { S.re.pop(); m.slot.classList.remove('mark'); } } S.hush = !S.hush; snd(S.hush ? 'whisper' : 'tap', { vol: .8 }); buzz(10); paint(); T.changed(); };
+      pad.onclick = () => { if (T.ctl && T.ctl.locked) return; if (!S.hush) { if (!rich) { UI.toast('No Sparks to spend'); return; } if ((S.re || []).length + cost > c.sparks) { S.re.pop(); m.slot.classList.remove('mark'); } } S.hush = !S.hush; T.say(S.hush ? 'The snore rolls again once, however many hush' : title); snd(S.hush ? 'whisper' : 'tap', { vol: .8 }); buzz(10); paint(); T.changed(); };
       const end = ctl.destroy; ctl.destroy = () => { if (end) end(); pad.classList.remove('hush', 'on', 'nope'); pad.onclick = null; delete pad.dataset.pick; pad.removeAttribute('role'); B.meText(); };
       return ctl;
     }
@@ -128,7 +131,7 @@
       await T.playCasts(b, b.all('cast').filter(x => x.when !== 'tweak')); await b.wait(2900);
     },
     async roll(T, b, B) {
-      const e = b.find('pantry-roll'); if (!e || !B) return; const W = WAKE(), ps = b.find('pantry-slip'), ins = e.inside.filter(p => B.seat[p]); B.stage('roll'); B.wake(false); B.round(e.round);
+      const e = b.find('pantry-roll'); if (!e || !B) return; const W = WAKE(), ps = b.find('pantry-slip'), ins = e.inside.filter(p => B.seat[p]); B.over = null; B.stage('roll'); B.wake(false); B.round(e.round);
       /* the truth about who is where, for a phone that missed the reveal */
       const from = B.rects(), mv = []; if (ps) for (const p of ps.who) if (B.seat[p] && B.seat[p].w !== 'out') { B.put(p, 'out'); B.num(p, ps.banked[p], true); mv.push(p); } for (const p of ins) if (B.seat[p].w !== 'in') { B.put(p, 'in'); mv.push(p); } if (mv.length) B.flip(from, mv);
       for (const p in B.seat) { B.die(p, null); B.tag(p, ''); } B.snore(Math.min(e.snore, W), null); B.snoreDie(null); B.side(B.seat[T.v.me].w === 'out' ? 'slip' : ''); B.meText();
@@ -143,9 +146,10 @@
       const e = b.find('pantry'), w = b.find('golem-wakes'), m = e || w; if (!m) return; T.ctlEl.innerHTML = ''; const W = WAKE();
       if (!B || !B.isPantry) { if (w) { snd('surge'); T.banner('It wakes!', w.caught.length ? who(w.caught, 'dropped everything', 'dropped everything') : 'Nobody was caught', 'bad', 1800); } else T.say('The golem is at ' + e.snore + ' of ' + W); await b.wait(3600); return; }
       B.stage('score'); const rl = lastEv('pantry-roll'), before = Math.min(rl && rl.round === m.round ? rl.snore : B.st.snore, W), die = clamp(m.snore - before, 1, 6), hush = b.find('hush'), busy = b.events.some(x => ['spark-reroll', 'cast', 'hex', 'hex-fail', 'surge', 'fizzle'].includes(x.t));
+      B.over = e ? Object.fromEntries(Object.keys(e.gain).map(p => [p, e.gain[p] - e.rolls[p].dice[0]])) : null;   // Surges, the comet, the Lanterntoad and magic, all in one badge
       const re = []; if (e) for (const p in e.rolls) { const x = B.seat[p]; if (x && x.die.face != null && x.die.face !== e.rolls[p].dice[0]) re.push({ el: x.die, face: e.rolls[p].dice[0], color: T.dieColor(p), main: isMe(p), flair: false }); }
       if (busy || re.length) await Promise.race([Promise.all([busy ? T.playTweaks(b, B) : 0, re.length ? T.roll(re, { duration: 700 }) : 0]), b.sleep(hush ? 800 : 1050)]);
-      if (e) for (const p in e.rolls) { const r = e.rolls[p]; B.die(p, r.dice[0], (r.extra || []).concat(...(r.chains || []))); } B.meText();
+      if (e) for (const p in e.rolls) B.die(p, e.rolls[p].dice[0], [B.over[p]]); B.meText();
       if (hush) { T.say(who(hush.who, 'hushes the golem', 'hush the golem') + ': a new snore'); T.float(B.gol, 'Hush!', 'verd'); snd('whisper', { vol: .8 }); B.snore(before, null); await T.roll([{ el: B.sd, face: die, color: 'pearl', main: true, flair: false }], { duration: 750 }); }
       B.snoreDie(die); B.snore(before, die); const top = Math.min(m.snore, W), stp = Math.min(110, 600 / Math.max(1, top - before));
       for (let i = before + 1; i <= top; i++) { if (w && i === top) { T.say('…'); snd('heartbeat', { vol: 1.1 }); buzz(H.heart); await b.sleep(420); } B.ring(i); snd('tick', { vol: .7, pitch: .7 + i * .07 }); buzz(6); await b.sleep(stp); }

@@ -15,7 +15,8 @@
   const mName = m => 'the ' + NAMES[m - 1] + ' Mirror';
   const flat = r => [].concat(r.extra || [], ...(r.chains || []));
   const tot = r => Math.max(0, sum(r.dice) + sum(flat(r)) + (r.bonus || 0) - (r.hex || 0));
-  const avg = m => Math.round(m * 3.5);
+  /* what m dice bring on average, Surges included: 4.2 a die, or 4.4 in Comet Season (no chain limit, +1 for every bonus die) */
+  const avg = m => { const comet = !!(T.v && T.v.term && T.v.term.modifier === 'comet'), n = comet ? k('SURGE_UNLIMITED', 12) : k('SURGE_CHAIN_MAX', 2); let x = 3.5, p = 1; for (let i = 0; i < n; i++) { p /= 6; x += p * (3.5 + (comet ? 1 : 0)); } return Math.round(m * x); };
   /* the nested arches that make a mirror look deep: one for every die it rolls */
   const arches = n => { let s = ''; for (let i = 1; i <= n; i++) { const d = i * 5.4, w = 60 - 2 * d, r = w / 2; s += `<path d="M${d} 100V${(d * 1.25 + r).toFixed(1)}a${r} ${r} 0 0 1 ${w} 0V100" fill="rgba(8,8,34,${(.1 + i * .035).toFixed(2)})" stroke="#e6ecff" stroke-opacity="${(.36 - i * .04).toFixed(2)}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`; } return s; };
   const CRACK = 'M32 0 27 19 37 36 25 55 34 74 28 100M27 19 10 28M37 36 53 44M25 55 8 67M34 74 50 84M37 36 31 44';
@@ -95,9 +96,10 @@
         mine(v2, totals) {
           const m = api.where(me); if (!m) return ''; const others = Object.keys(occ).filter(p => p !== me && occ[p].m === m && !occ[p].el.classList.contains('peek')), mt = totals ? totals[me] : (occ[me] || {}).t;
           if (mt == null) return others.length ? join(others.map(nm)) + (others.length > 1 ? ' crowd' : ' crowds') + ' into your mirror: only the best roll scores' : 'You have ' + mName(m) + ' to yourself';
-          if (!others.length) return 'Alone in ' + mName(m) + ': all ' + mt + ' would be yours';
+          const six = [me].concat(others).some(p => seat[p] && seat[p].die.some(d => d.face === 6)) ? '. A six still Surges' : '';
+          if (!others.length) return 'Alone in ' + mName(m) + ': all ' + mt + ' would be yours' + six;
           const best = others.slice().sort((a, b) => (occ[b].t || 0) - (occ[a].t || 0))[0], bt = occ[best].t || 0;
-          return mt > bt ? 'Your ' + mt + ' leads ' + mName(m) + (others.length > 1 ? '' : ' over ' + nm(best) + '’s ' + bt) : mt === bt ? 'Level with ' + nm(best) + ' at ' + mt + ': a tie halves it' : nm(best) + '’s ' + bt + ' beats your ' + mt + ', for now';
+          return (mt > bt ? 'Your ' + mt + ' leads ' + mName(m) + (others.length > 1 ? '' : ' over ' + nm(best) + '’s ' + bt) : mt === bt ? 'Level with ' + nm(best) + ' at ' + mt + ': a tie halves it' : nm(best) + '’s ' + bt + ' beats your ' + mt + ', for now') + six;
         },
         dieEl: (p, ref) => seat[p] && seat[p].die[+ref[1]],
         update(v2) { api.locks(v2); },
@@ -167,8 +169,8 @@
           const mine = ps.includes(me); snd(win.length ? 'point' : 'miss', { vol: mine ? .9 : .5, pitch: .8 + m * .08 }); if (ps.length > win.length) snd('whoosh', { vol: .2, pitch: .7 }); if (mine) buzz(win.includes(me) ? H.double : H.thud);
         }
         await b.wait(t0 + ms.length * st + 100); for (const p in e.score) B.score(p, e.score[p]);
-        if (e.at[me]) { const m = e.at[me], ps = Object.keys(e.at).filter(p => e.at[p] === m && p !== me), g = e.scored[me], top = ps.slice().sort((x, y) => e.totals[y] - e.totals[x])[0];
-          T.say(!ps.length ? 'Alone in ' + mName(m) + ': +' + g : g && g < e.totals[me] ? 'Tied at ' + e.totals[me] + ': half each, +' + g : g ? 'Your ' + e.totals[me] + ' takes ' + mName(m) + ': +' + g : nm(top) + '’s ' + e.totals[top] + ' takes ' + mName(m) + '. Nothing for you');
+        if (e.at[me]) { const m = e.at[me], ps = Object.keys(e.at).filter(p => e.at[p] === m && p !== me), g = e.scored[me], top = ps.slice().sort((x, y) => e.totals[y] - e.totals[x])[0], tied = !!ps.length && e.totals[top] === e.totals[me];
+          T.say(!ps.length ? 'Alone in ' + mName(m) + ': +' + g : tied ? 'Tied at ' + e.totals[me] + ': half each' + (e.totals[me] % 2 ? ', rounded up' : '') + ', +' + g : g ? 'Your ' + e.totals[me] + ' takes ' + mName(m) + ': +' + g : nm(top) + '’s ' + e.totals[top] + ' takes ' + mName(m) + '. Nothing for you');
           B.cap(g ? '<b>+' + g + '</b> this round' : 'Your reflection mists over'); if (g) { snd('success', { vol: .7 }); buzz(H.surge); } else snd('miss', { vol: .5 }); }
         b.hurry(); await b.wait(3900);
       }
@@ -194,7 +196,7 @@
       const m = S.mirror; for (const x in B.mir) { B.mir[x].el.classList.toggle('on', +x === m); B.mir[x].el.setAttribute('aria-pressed', String(+x === m)); }
       if (m == null) { B.unplace(me); B.ghosts(0); B.cap('Alone, the whole roll is yours. Shared, only the best roller scores.'); T.say(react ? 'Undertow: slip into another mirror?' : v.ch.round > 1 && hs.length ? 'Which mirror this time? The glass remembers last round' : 'Which mirror do you step into?'); return; }
       B.place(me, m, { quiet }); if (react) { B.verdict(); B.cap(B.capNow()); T.say('Undertow: ' + B.mine(v)); return; } B.ghosts(m);
-      const o = opt(m) || {}, pk = PERK[o.perk || perkOf(m, N)]; B.cap('<b>' + plural(m, 'die', 'dice') + '</b> · ' + m + ' to ' + m * 6 + ', about ' + avg(m) + (pk ? ' · <u>' + pk[1] + ' for sure</u>' : ''));
+      const o = opt(m) || {}, pk = PERK[o.perk || perkOf(m, N)]; B.cap('<b>' + plural(m, 'die', 'dice') + '</b> · about ' + avg(m) + ' · every 6 Surges' + (pk ? ' · <u>' + pk[1] + ' for sure</u>' : ''));
       if (mode !== true) T.say(m === 1 ? 'The Honest Mirror: one die, and a Spark whatever happens' : m === f.options.length ? 'The deepest glass: ' + WORD[m - 1] + ', if nobody outrolls you' : m === 2 ? 'The Laughing Mirror: two dice and a herb' : cap1(WORD[m - 1]) + ', if you are alone or the best there');
     };
     const tap = m => { if ((T.ctl && T.ctl.locked) || !opt(m) || S.mirror === m) return; S.mirror = m; snd('chime', { vol: .45, pitch: .8 + m * .1 }); buzz(10); paint(); const q = at(B.mir[m].gl); Art.fx.sparkle(q.x, q.y, { color: T.color(me).l, count: 8 }); T.changed(); };

@@ -14,6 +14,7 @@
   const kk = (key, d) => { try { const o = T.st && T.st.g && T.st.g.kkey ? JSON.parse(T.st.g.kkey) : null; if (o && o[key] != null) return o[key]; } catch (e) {} return k(key, d); };
   const budget = () => kk('MARKET_BUDGET', 10), per = () => Math.max(1, kk('MARKET_GLOW_DIV', 2));
   const glowOf = kept => Math.ceil(Math.max(0, kept) / per());
+  const WIN_ALL = 'Glow if you win them all';
   const lotName = id => (C.lots[id] || {}).name || String(id);
   const LOT = {
     tome: { hue: ['#ee6f62', '#5c2a52'], say: n => 'Pick 1 of ' + n.tomeSee + ' spells, already gilded' },
@@ -43,6 +44,14 @@
   };
   const art = id => `<svg viewBox="0 0 64 64" aria-hidden="true">${ART[id] || ART.sealed}</svg>`;
   const LAMP = '<svg class="mk-lsv" viewBox="0 0 24 32" aria-hidden="true"><path d="M9 4a3 3 0 0 1 6 0" fill="none" stroke="#c9973a" stroke-width="1.600"/><path d="M6.500 5.500h11l2.500 4.500H4Z" fill="#c9973a" stroke="#1b1430" stroke-width="1.200" stroke-linejoin="round"/><path class="mk-lg" d="M5 10h14v14.500a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3Z" stroke="#1b1430" stroke-width="1.200"/><path class="mk-lf" d="M12 12.500c2.800 3.200 4 5.300 4 7.400a4 4 0 0 1-8 0c0-1.500.6-2.600 1.700-3.700.3 1.400.9 2.100 1.600 2.100-.3-2.100 0-3.800.7-5.800Z"/><path d="M7 29h10" stroke="#c9973a" stroke-width="2.400" stroke-linecap="round"/></svg>';
+  /** what spells have added to or taken from everybody's kept Moonbeams tonight, from the log: { pid: n }. The awards count them, the sale does not */
+  const magic = () => {
+    const L = (Net.state && Net.state.log) || [], o = {}; let i = L.length - 1; while (i >= 0 && L[i].t !== 'market-bids') i--;
+    for (i++; i > 0 && i < L.length; i++) { const e = L[i]; if (e.t === 'awards') break; if (e.t === 'hex') o[e.target] = (o[e.target] || 0) - e.n;
+      else if (e.t === 'cast' && e.when === 'tweak' && e.fx === 'bonus') { const s = C.spells[e.id], x = e.kind === 'spell' && s ? (e.gold ? s.gold : s.base).n : e.kind === 'potion' ? ((C.potions[e.id] || {}).p || {}).n : kk('TOAD_YOUNG_BONUS', 1); o[e.p] = (o[e.p] || 0) + (x || 0); } }
+    return o;
+  };
+  const counted = kept => { const m = magic(), o = {}; for (const p in kept || {}) o[p] = clamp(kept[p] + (m[p] || 0), 0, budget()); return o; };
   const bidsOf = o => { const out = {}; for (const p in o || {}) { const x = o[p]; out[p] = (Array.isArray(x) ? x : (x && x.bids) || []).slice(); } return out; };
   const small = () => window.innerHeight < 700 || window.innerWidth < 380;
 
@@ -130,8 +139,8 @@
         const gone = Object.keys(b.col).filter(p => p !== w.p); if (now || T.calm()) { gone.forEach(p => unset(b, p)); return; }
         gone.forEach(p => { b.col[p].el.classList.add('home'); }); setTimeout(() => { if (b.sold === w) reflow(b, () => gone.forEach(p => unset(b, p))); }, 430);
       },
-      /** the purses after the sale: what everybody kept and the Glow it lights */
-      keeps(kept, glow) { for (const p of riv) { const s = seat[p]; if (!kept || kept[p] == null) { s.k.textContent = bud; s.g.textContent = ''; s.el.classList.remove('fin'); continue; } s.k.textContent = kept[p]; s.g.textContent = '+' + (glow && glow[p] != null ? glow[p] : glowOf(kept[p])); s.el.classList.add('fin'); } },
+      /** the purses after the sale: what everybody kept (magic counted) and the Glow it lights */
+      keeps(kept) { for (const p of riv) { const s = seat[p]; if (!kept || kept[p] == null) { s.k.textContent = bud; s.g.textContent = ''; s.el.classList.remove('fin'); continue; } s.k.textContent = kept[p]; s.g.textContent = '+' + glowOf(kept[p]); s.el.classList.add('fin'); } },
       /** Second Look: a rival's bid sheet lies open on the stalls */
       peek(info) { for (const p in info || {}) { const x = info[p] && info[p].choice, bd = x && x.bids; if (!bd || !seat[p]) continue; booth.forEach((b, i) => { if (bd[i] > 0) set(b, p, bd[i], i * 60 + 1).el.classList.add('peek', 'cnt'); }); seat[p].el.classList.add('seen'); seat[p].k.textContent = bud - sum(bd); } },
       /** what was inside the Sealed Crate */
@@ -139,15 +148,15 @@
       unseal() { for (const p in seat) { seat[p].lk.innerHTML = ''; seat[p].on = false; seat[p].el.classList.remove('sealed', 'seen'); } },
       reset() { api.all = null; api.ro = {}; el.classList.remove('locked', 'rolling', 'hush', 'mini'); booth.forEach(b => { for (const p in b.col) unset(b, p); b.top = []; b.max = 0; b.sold = null; b.stamp.innerHTML = ''; b.say.textContent = ''; b.el.classList.remove('lit', 'none', 'tied', 'sold', 'mine', 'nope'); if (b.tx.classList.contains('open')) { b.tx.classList.remove('open'); b.tx.textContent = lot(b.id).say(LN()); } }); for (const p in seat) seat[p].el.classList.remove('seen'); api.keeps(null); },
       /** the stalls with every bid open, as they stand before the hammer */
-      open(A, ro) { api.stage('open'); api.bids(A); api.lead(); if (ro && Object.keys(ro).length) api.dice(ro); for (const p of riv) seat[p].k.textContent = bud - sum(api.stake(p)); const out = api.stake(), pay = sum(out), mine = sum(A[me] || []); api.purse(out); api.text(pay ? 'You stand to pay ' + pay : mine ? 'Outbid everywhere: all ' + bud + ' come home' : 'Your purse stayed shut', pay ? (mine > pay ? plural(mine - pay, 'Moonbeam') + ' outbid and on the way home' : booth.some(b => b.top.length > 1 && b.top.includes(me)) ? 'if the dice fall your way' : 'when the hammer falls') : 'Every two you keep light 1 Glow', 'Glow at least'); },
+      open(A, ro) { api.stage('open'); api.bids(A); api.lead(); if (ro && Object.keys(ro).length) api.dice(ro); for (const p of riv) seat[p].k.textContent = bud - sum(api.stake(p)); const out = api.stake(), pay = sum(out), mine = sum(A[me] || []); api.purse(out); api.text(pay ? 'You stand to pay ' + pay : mine ? 'Outbid everywhere: all ' + bud + ' come home' : 'Your purse stayed shut', pay ? (mine > pay ? plural(mine - pay, 'Moonbeam') + ' outbid and on the way home' : booth.some(b => b.top.length > 1 && b.top.includes(me)) ? 'if the dice fall your way' : 'when the hammer falls') : 'Every two you keep light 1 Glow', booth.some(b => b.top.length > 1 && b.top.includes(me)) ? WIN_ALL : 'Glow'); },
       /** the stalls after the hammer. wins: [{lot, p, bid}] */
-      sold(A, wins, kept, glow) { api.stage('sold'); if (A) api.bids(A); const out = lots.map(() => 0); booth.forEach((b, i) => { const w = wins.find(x => x.lot === b.id) || null; api.sell(i, w, true); if (w && isMe(w.p)) out[i] = w.bid; }); api.finish(out, wins, kept, glow); },
-      finish(out, wins, kept, glow) { api.purse(out, true); api.keeps(kept, glow); const mine = wins.filter(w => isMe(w.p)), g = glow && glow[me] != null ? glow[me] : glowOf(api.kept); pu.big.textContent = g; api.text(api.kept + ' kept: +' + g + ' Glow', mine.length ? 'and ' + join(mine.map(w => 'the ' + lotName(w.lot))) : 'No Lot for you tonight', 'Glow'); },
+      sold(A, wins, kept) { api.stage('sold'); if (A) api.bids(A); const out = lots.map(() => 0); booth.forEach((b, i) => { const w = wins.find(x => x.lot === b.id) || null; api.sell(i, w, true); if (w && isMe(w.p)) out[i] = w.bid; }); api.finish(out, wins, kept); },
+      finish(out, wins, kept) { const cn = counted(kept); api.purse(out, true); api.keeps(cn); const mine = wins.filter(w => isMe(w.p)), n = cn[me] == null ? api.kept : cn[me], g = glowOf(n); pu.big.textContent = g; api.text(api.kept + ' kept' + (n !== api.kept ? ', ' + n + ' after magic' : '') + ': +' + g + ' Glow', mine.length ? 'and ' + join(mine.map(w => 'the ' + lotName(w.lot))) : 'No Lot for you tonight', 'Glow'); },
       dieEl: (p, ref) => { const m = /^o:l(\d+)$/.exec(ref || ''), c = m && booth[+m[1]] && booth[+m[1]].col[p]; return (c && c.die) || null; },
       update(v2) { api.locks(v2); },
       sync(v2) {
         const ch = v2.ch; if (!ch || ch.id !== 'market') return; const d = ch.data || {}, st = v2.step, zero = lots.map(() => 0); api.reset();
-        if (!ch.revealed) { const own = ((ch.choices || {})[me] || {}).bids || zero; api.stage('bid'); api.mine(own); api.purse(own); api.text('', '', 'Glow at least'); }
+        if (!ch.revealed) { const own = ((ch.choices || {})[me] || {}).bids || zero; api.stage('bid'); api.mine(own); api.purse(own); api.text('', '', sum(own) ? WIN_ALL : 'Glow'); }
         else { const A = bidsOf(ch.choices), won = d.won || {}, done = (st && st.type === 'loot') || Object.keys(won).length > 0;
           if (!done) api.open(A, ch.rolloffs);
           else { const wins = []; for (const p in won) for (const id of won[p]) wins.push({ lot: id, p, bid: (A[p] || [])[lots.indexOf(id)] || 0 }); const kept = {}; for (const p of all) kept[p] = bud - ((d.paid || {})[p] || 0); api.sold(A, wins, kept); el.classList.toggle('mini', !!(st && st.type === 'loot' && v2.choices)); } }
@@ -166,7 +175,7 @@
     const paint = (i, d) => {
       const t = total(), g = glowOf(max - t), top = glowOf(max); B.mine(S.bids, i, d); B.purse(S.bids);
       if (!t) B.text('All ' + max + ' stay in your purse', 'Every ' + (per() === 2 ? 'two' : per()) + ' you keep light 1 Glow: ' + top + ' in all', 'Glow');
-      else B.text('Win every bid: ' + g + ' Glow and the Lots', g < top ? 'A bid that loses flies home: up to ' + top + ' Glow' : 'This bid costs you no Glow at all', g < top ? 'Glow at least' : 'Glow');
+      else B.text('Win every bid: ' + g + ' Glow and the Lots', g < top ? 'A bid that loses flies home: up to ' + top + ' Glow' : 'This bid costs you no Glow at all', g < top ? WIN_ALL : 'Glow');
     };
     const act = (i, d) => {
       if (locked()) return; const t = total();
@@ -185,7 +194,7 @@
   const beats = {
     async reveal(T, b, B) {
       const e = b.find('reveal'); if (!e || !B) return; T.ctlEl.innerHTML = ''; const me = T.v.me, A = bidsOf(e.choices), names = B.lots.map(lotName);
-      B.on(null); B.reset(); B.unseal(); B.stage('open'); B.el.classList.add('hush'); B.bids(A, 0); B.purse(A[me] || []); B.text('', '', 'Glow at least');
+      B.on(null); B.reset(); B.unseal(); B.stage('open'); B.el.classList.add('hush'); B.bids(A, 0); B.purse(A[me] || []); B.text('', '', sum(A[me] || []) ? WIN_ALL : 'Glow');
       T.say('Every purse opens…'); snd('heartbeat'); buzz(H.heart); await b.wait(700); snd('heartbeat', { vol: 1.1 }); snd('drumroll', { vol: .3 }); await b.wait(1150); B.el.classList.remove('hush');
       let M = 0; for (const p in A) M = Math.max(M, ...A[p], 0); const step = M ? Math.min(200, 1300 / M) : 0;
       for (let n = 1; n <= M; n++) { B.bids(A, n, true); snd('tick', { vol: .5, pitch: .8 + n * .08 }); if (Math.max(...(A[me] || [0]), 0) >= n) buzz(5); await b.wait(1150 + n * step); }
@@ -219,7 +228,7 @@
         if (slots.length || blind) { T.say(ties.length ? 'Still level: the dice roll again' : 'A Spark, and a die rolls again'); await b.wait(200); if (slots.length) await Promise.race([T.roll(slots, { duration: 800 }), b.wait(1250)]); B.dice(ro); t0 = 1400; }
       }
       /* the hammer, stall by stall */
-      const L = B.lots.length, st = Math.min(560, (2500 - t0) / Math.max(1, L)), out = B.lots.map(() => 0), mine = e.wins.filter(w => isMe(w.p)), aw = later('awards'), glow = {}; if (aw) for (const r of aw.rows || []) glow[r.p] = r.award;
+      const L = B.lots.length, st = Math.min(560, (2500 - t0) / Math.max(1, L)), out = B.lots.map(() => 0), mine = e.wins.filter(w => isMe(w.p));
       T.say(e.wins.length ? 'Going, going…' : 'Nobody bought a thing');
       for (let i = 0; i < L; i++) {
         await b.wait(t0 + i * st); const w = e.wins.find(x => x.lot === B.lots[i]) || null, bo = B.booth[i]; B.sell(i, w);
@@ -227,7 +236,7 @@
         Art.fx.burst(q.x, q.y, { color: T.color(w.p).c, count: my ? 24 : 10, radius: my ? 120 : 64 }); snd('seal', { vol: my ? 1 : .6 }); snd('land', { vol: .5, pitch: 1 + i * .08 }); if (my) buzz(H.double);
         const gl = /glow$/.test(String(w.got)) ? (parseInt(w.got, 10) || LN().sealedGlow || 0) : 0; if (gl) T.flyGlow(bo.el, w.p, gl);
       }
-      await b.wait(t0 + L * st + 120); B.stage('sold'); B.finish(out, e.wins, e.kept, aw ? glow : null); const sc = b.find('sealed-crate'); if (sc) B.crate(sc);
+      await b.wait(t0 + L * st + 120); B.stage('sold'); B.finish(out, e.wins, e.kept); const sc = b.find('sealed-crate'); if (sc) B.crate(sc);
       const myBids = sum((B.all || {})[me] || []); for (const l of B.lamps) if (l.classList.contains('on')) { const q = at(l); Art.fx.sparkle(q.x, q.y, { color: '#ffe08a', count: 4 }); }
       T.say(mine.length ? (mine.length === 1 ? 'The ' + lotName(mine[0].lot) + ' is yours for ' + mine[0].bid : 'Yours: ' + join(mine.map(w => 'the ' + lotName(w.lot)))) : myBids ? 'Outbid everywhere: every Moonbeam flies home' : 'You kept your purse shut');
       if (mine.length) { snd('success'); buzz(H.surge); } else snd('count', { vol: .6 }); b.hurry(); await b.wait(3900);
@@ -257,9 +266,9 @@
   }
 
   UI.registerChallenge('market', {
-    pitch: ['Lots on the stalls, ' + (k('MARKET_BUDGET', 10) === 10 ? 'ten' : k('MARKET_BUDGET', 10)) + ' Moonbeams in your purse: bid in secret.', 'The highest bid takes each Lot and pays. Every two Moonbeams you keep become a Glow.'],
+    pitch: ['Lots on the stalls, ' + (k('MARKET_BUDGET', 10) === 10 ? 'ten' : k('MARKET_BUDGET', 10)) + ' Moonbeams in your purse: bid in secret.', 'The highest bid takes each Lot and pays. Every two Moonbeams you keep become a Glow, rounded up.'],
     caption: 'Buy the shiny things, or keep your Moonbeams?',
-    note: r => { const e = lastEv('market'); if (!e) return ''; const w = (e.wins || []).filter(x => x.p === r.p); return 'Kept ' + r.score + (w.length ? ' · ' + w.map(x => lotName(x.lot) + ' for ' + x.bid).join(', ') : ' · no Lot'); },
+    note: r => { const e = lastEv('market'); if (!e) return ''; const w = (e.wins || []).filter(x => x.p === r.p); const kp = (e.kept || {})[r.p]; return 'Kept ' + (kp != null && kp !== r.score ? kp + ', ' + r.score + ' after magic' : r.score) + (w.length ? ' · ' + w.map(x => lotName(x.lot) + ' for ' + x.bid).join(', ') : ' · no Lot'); },
     mount, demo, beats, art,
     steps: {
       /* a winner picks the find: the Corridor's picker does it (the table has no picker of its own for a loot step inside a challenge) */

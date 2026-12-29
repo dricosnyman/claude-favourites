@@ -41,7 +41,7 @@
       <g class="wd-pb">${base}</g><g class="wd-ps">${lit}</g><g class="wd-ds">${dusk}</g>
       <path class="wd-ck" d="M180 80l-9 20 13 15-11 19 10 15-6 17M171 100l-24 10-9 19M184 115l25 7 11 21M173 134l-19 12"/>
       <g class="wd-tk">${tick}</g><path class="wd-bs" d="M6 193H354"/>
-      <text class="wd-lb" x="102" y="162">Ward</text><text class="wd-wn" x="102" y="188">0</text><text class="wd-lb d" x="258" y="162">Dusk</text><text class="wd-sn" x="258" y="188">?</text></svg>`);
+      <text class="wd-lb" x="102" y="162">Ward</text><text class="wd-wn" x="102" y="188">0</text><text class="wd-lb d" x="258" y="162">Wave</text><text class="wd-sn" x="258" y="188">?</text></svg>`);
     const PL = [...el.querySelectorAll('.wd-pl')], DK = [...el.querySelectorAll('.wd-dk')], wn = el.querySelector('.wd-wn'), sn = el.querySelector('.wd-sn');
     return { el, M, wn, sn,
       /** list[i] = { c: colour, cls } for every lit pane, from the left */
@@ -52,10 +52,10 @@
       nums(w, s, x) { wn.textContent = w; if (x) { const t = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); t.setAttribute('class', 'wd-x'); t.textContent = x; wn.appendChild(t); } sn.textContent = s; },
       paneEl: i => PL[clamp(i, 0, M - 1)], duskEl: i => DK[clamp(i, 0, M - 1)] };
   }
-  const WHITE = '#f4ecff', CAP0 = 'To hold, the light must reach as far as the dusk';
+  const WHITE = '#f4ecff', CAP0 = 'To hold, the light must reach as far as the wave';
 
   UI.registerChallenge('warding', {
-    pitch: ['Two waves of dusk break over the school. In secret, everyone pours Light into the dome.', 'If it holds, all who gave are paid. If it breaks, whoever gave the least is branded Craven.'],
+    pitch: ['Two waves break over the school. In secret, everyone pours Light into the dome.', 'If it holds, all who gave are paid and the Dusk falls by 1. If it breaks, the Dusk rises by 1 and whoever gave the least is Craven.'],
     caption: 'Give, or let the others give?',
     note(r) { const e = lastEv('ward'), L0 = k('WARD_LIGHT', 6); if (!e || !e.light || e.light[r.p] == null) return plural(r.score, 'point'); const kept = e.light[r.p]; return 'Poured ' + (L0 - kept) + ' Light, kept ' + kept + ' · ' + plural(r.score, 'point'); },
 
@@ -126,7 +126,7 @@
         const paint = () => {
           btn.forEach((b, i) => { b.classList.toggle('mark', i < S.sp); b.classList.toggle('on', i < S.sp); }); B.fill(cm, S.sp * val); const g = gap() - S.sp * val;
           B.cap(gap() > 0 ? (g > 0 ? (S.sp ? 'Even with yours, ' + g + ' short' : g + ' short') + '. Others may add Sparks too' : 'Your ' + plural(S.sp, 'Spark') + ' would close the gap') : g === 0 ? 'The dome holds by a hair. Nothing to spare' : 'The dome stands, with ' + (-g) + ' to spare');
-          T.say(nothing ? (gap() > 0 ? 'The dusk is ' + gap() + ' ahead. Nothing left but hope' : 'The dome stands. Watching the others…') : !can ? 'Any last-moment magic?' : gap() > 0 ? gap() + ' short: each Spark pours ' + val + ' more Light' : 'It holds for now. A Spark adds ' + val + ' Light, if you want the glory');
+          T.say(nothing ? (gap() > 0 ? 'The wave is ' + gap() + ' ahead. Nothing left but hope' : 'The dome stands. Watching the others…') : !can ? 'Any last-moment magic?' : gap() > 0 ? gap() + ' short: each Spark pours ' + val + ' more Light' : 'It holds for now. A Spark adds ' + val + ' Light, if you want the glory');
         };
         if (can) { const n = Math.min(c.sparks, 5); for (let i = 0; i < n; i++) { const b = h('button.wd-sk.twk', { type: 'button', 'aria-label': 'Spend a Spark', html: Art.icon('sparkle', 22) }, h('b', null, '+' + val)); b.onclick = () => { if (T.ctl && T.ctl.locked) return; S.sp = S.sp === i + 1 ? i : i + 1; snd('spark'); buzz(10); paint(); T.changed(); }; btn.push(b); } box.append(h('span.wd-sl', null, 'Sparks: +' + val + ' Light each'), h('span.wd-sr', null, btn)); }
         paint(); if (can) setTimeout(() => { if (box.isConnected && T.ctl === ctl) box.scrollIntoView({ block: 'nearest' }); }, 460);
@@ -153,7 +153,7 @@
       },
       async roll(T, b, B) {
         const e = b.find('ward-roll'); if (!e || !B) return; T.ctlEl.innerHTML = ''; B.on(null); B.stage('roll'); B.cap(''); for (const p in e.commit) B.chip(p, e.commit[p]); B.str = null; B.fill(e.commit); B.D.dusk(0); B.D.nums(B.ward, 0);
-        const vn = (C.villains[T.v.term.villain] || {}).name || 'The villain'; T.say(vn + ' gathers the dusk…'); B.base(e.base); B.tot.textContent = '?'; B.rng.textContent = plural(e.strength.length, 'die', 'dice') + (e.base ? (e.base > 0 ? ' and ' + e.base + ' more' : ', less ' + (-e.base)) : '');
+        const vn = (C.villains[T.v.term.villain] || {}).name || 'The villain'; T.say(vn + ' gathers a wave…'); B.base(e.base); B.tot.textContent = '?'; B.rng.textContent = plural(e.strength.length, 'die', 'dice') + (e.base ? (e.base > 0 ? ' and ' + e.base + ' more' : ', less ' + (-e.base)) : '');
         await b.wait(300); B.slots.forEach(s => s.el.classList.remove('q')); snd('whoosh', { vol: .3 });
         await T.roll(e.strength.map((f, i) => ({ el: B.slots[i] && B.slots[i].die, face: f, color: 'sick', main: i === 0, delay: i * 80 })).filter(x => x.el), { duration: 1500 }); e.strength.forEach((f, i) => { const s = B.slots[i]; if (s && s.die.face !== f) s.die.set(f); });
         /* the dusk climbs the rim: first its own weight, then die by die */
@@ -162,7 +162,7 @@
         for (let i = 0; i < parts.length; i++) {
           await b.wait(2150 + i * st); const [n, di] = parts[i]; cur += n; B.dusk(cur); B.tot.textContent = cur; again(B.D.sn, 'bump'); if (di != null) again(B.slots[di].el, 'burst'); else again($('.wd-eb', B.el), 'burst');
           snd('hit', { vol: .35, pitch: .6 + i * .06 }); buzz(8); const q = at(B.D.duskEl(Math.max(0, cur - 1))); Art.fx.smoke(q.x, q.y, { count: 6, color: '#8b4fc4' });
-          if (!passed && cur > B.ward) { passed = true; snd('heartbeat', { vol: 1 }); T.say('The dusk is past the light…'); }
+          if (!passed && cur > B.ward) { passed = true; snd('heartbeat', { vol: 1 }); T.say('The wave is past the light…'); }
         }
         await b.wait(2200 + parts.length * st + 250); B.dice(e.strength, e.base, e.total); b.hurry(); const g = e.total - B.ward;
         T.say(g > 0 ? e.total + ' against ' + B.ward + ': the dome is ' + g + ' short' : g === 0 ? e.total + ' against ' + B.ward + ': it holds by a hair' : B.ward + ' against ' + e.total + ': the dome stands'); if (g > 0) { snd('miss', { vol: .5 }); buzz(H.thud); } else snd('glow', { vol: .6 });
@@ -200,7 +200,7 @@
         const reset = () => { box.classList.remove('held', 'broke', 'short', 'safe'); tk.forEach(t => { t.g.textContent = '?'; t.g.className = 'wd-g un'; t.st.innerHTML = ''; }); D.panes([]); D.dusk(null, i => (i <= 5 ? 1 : i >= 16 ? .1 : 1 - (i - 5) / 12)); D.nums('?', '?'); };
         reset(); cap.textContent = 'Everyone pours Light in secret: 0 to 4'; await s(2400);
         const L = [0, 0, 0, 0]; give.forEach((n, i) => { L[i] = n; tk[i].g.textContent = n; tk[i].g.className = 'wd-g' + (n ? '' : ' zero'); }); panes(L); D.nums(9, '?'); cap.textContent = 'Nine Light in the dome'; await s(1700);
-        cap.textContent = 'The dusk rolls its dice…'; for (const n of [2, 6, 10]) { D.dusk(n); D.nums(9, n); await s(520); } box.classList.add('short'); cap.textContent = '10 against 9: one short'; await s(1500);
+        cap.textContent = 'The wave rolls its dice…'; for (const n of [2, 6, 10]) { D.dusk(n); D.nums(9, n); await s(520); } box.classList.add('short'); cap.textContent = '10 against 9: one short'; await s(1500);
         panes(L, 2); D.nums(11, 10); box.classList.remove('short'); cap.textContent = 'A Spark pours 2 more…'; await s(1300);
         box.classList.add('held'); cap.innerHTML = 'It holds: <u>+4</u> to all who gave'; tk[2].st.appendChild(h('b.val', null, 'Valiant +2')); await s(2600);
         reset(); give.forEach((n, i) => { const x = [2, 0, 1, 1][i]; L[i] = x; tk[i].g.textContent = x; tk[i].g.className = 'wd-g' + (x ? '' : ' zero'); }); panes(L); D.dusk(11); D.nums(4, 11); box.classList.add('short'); cap.textContent = 'Next wave, nobody gives much'; await s(1700);
@@ -212,11 +212,13 @@
   function wardChoose(T, c, v, B) {
     const f = c.fields[0], S = T.sel, max = f.max, left = f.left == null ? B.seat[v.me].light : f.left, N = B.N, W = B.W, me = B.seat[v.me];
     B.stage('choose'); if (S.light != null) S.light = clamp(S.light, 0, max);
+    /* if I give nothing: the most the others can still pour, against every wave the villain can roll */
+    const without = () => { const most = sum(B.ord.filter(p => !isMe(p)).map(p => Math.min(k('WARD_MAX', 4), B.seat[p].light))), x = W.hold(most); return most < W.min ? 'Without you it cannot hold, unless Sparks or spells help' : x < .495 ? 'Without you, even the most they can pour holds only ' + pc(x) : 'Without you, the others need about ' + W.mid + ' Light'; };
     const paint = () => {
       const n = S.light; B.pour(n, max); B.ghost(n);
       if (n == null) { T.say('How much Light will you pour into the dome?'); B.cap(CAP0); B.note([['Light you keep: +1 each at the end', 'dim']]); return; }
       const kept = left - n; T.say(n ? 'You pour ' + n + ', and keep ' + kept : 'You give nothing, and keep all ' + kept);
-      B.cap(n ? (N === 2 ? 'If you both pour ' + n : 'If all ' + N + ' pour ' + n) + ': a ward of ' + n * N + ' holds ' + pc(W.hold(n * N)) : 'Without you, the others need about ' + W.mid + ' Light');
+      B.cap(n ? (N === 2 ? 'If you both pour ' + n : 'If all ' + N + ' pour ' + n) + ': a ward of ' + n * N + ' holds ' + pc(W.hold(n * N)) : without());
       B.note([['Kept +' + kept, kept ? 'good' : 'dim'], n ? ['Holds +' + HOLD(), 'good'] : ['Holds: 0 for you', 'dim'], n ? ['Top giver +' + VAL(), 'good.x'] : null, ['Breaks: least −' + CRV(), n ? 'dim' : 'bad']].filter(Boolean));
     };
     B.on(i => {

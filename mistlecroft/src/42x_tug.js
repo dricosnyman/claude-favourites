@@ -239,7 +239,7 @@
       const n = S.target == null ? null : S.target; B.target(n); B.SL.sel(n); B.step(n == null || n > f.min, n == null || n < f.max);
       if (n == null) { T.say('Choose your secret number'); B.note([[plural(2 * B.N, 'die', 'dice') + ' will open the sky, most often near ' + mid, ''], ['On your number: +' + TOP() + '. Every step away: ' + PER() + ' less', 'dim']]); return; }
       const d = Math.abs(n - mid);
-      T.say(d === 0 ? 'Dead centre: likely, and crowded' : d <= 2 ? 'Near the centre: likely shared' : d <= 4 ? 'Off-centre: you will have to pull' : 'Far out: a long pull, all yours');
+      T.say(d === 0 ? 'Dead centre: where the dice tend to open' : d <= 2 ? 'Near the centre: the dice often open close by' : d <= 4 ? 'Off-centre: you may have to pull' : 'Far from where the dice tend to open: expect to pull');
       B.note([['The dice open within 2 of ' + n + ' ' + pc(within(n, 2)), 'good'], ['Nobody sees your number until the end', 'dim']]);
     };
     const set = n => { if (T.ctl && T.ctl.locked) return; n = clamp(n, f.min, f.max); if (n === S.target) return; S.target = n; snd('tick', { vol: .7, pitch: .8 + (n - f.min) / Math.max(1, f.max - f.min) * .8 }); buzz(6); paint(); T.changed(); };

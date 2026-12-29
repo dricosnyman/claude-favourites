@@ -90,7 +90,7 @@
   /* ================================================================== THE BOARD */
   const verb = (l, one, many) => (l.length ? (l.length > 2 ? l.length + ' brewers ' + many : join(l.map(T.name)) + ' ' + (l.length === 1 && !isMe(l[0]) ? one : many)) : null);
   UI.registerChallenge('cauldron', {
-    pitch: ['Stir your brew towards a perfect 20, and never past it.', 'Each round in secret: stir for one more die, add a herb for its exact heat, or put the lid on.'],
+    pitch: ['Stir your brew towards a perfect 20, and never past it.', 'Each round in secret: stir for one more die, add a herb for its exact heat (once), or put the lid on.'],
     caption: 'Twenty is perfect. Twenty-one is a mess.',
     note(r, e) { const hh = ((e.extra || {}).heat || {})[r.p]; if (hh == null) return ''; return hh > TOP() ? 'Boiled over at ' + hh : hh === TOP() ? 'A perfect ' + TOP() + ', and ' + plural(k('CAULDRON_PERFECT_SPARKS', 1), 'Spark') : 'Brewed to ' + hh; },
     mount(T, v) {
@@ -251,7 +251,7 @@
     }
     paint(); if (v.ch.round === 1 && !B.kindled && !c.done && T.now() < c.opensAt + 2500) B.kindle(d.heat); B.kindled = true;
     return { valid: () => S.act === 'stir' || S.act === 'settle' || (S.act === 'add' && !!S.ing), value: () => (S.act === 'add' ? { act: 'add', ing: S.ing } : { act: S.act }),
-      label: () => (S.act === 'stir' ? 'Stir the pot' : S.act === 'add' ? 'Add ' + ING(S.ing).name : S.act === 'settle' ? 'Settle at ' + H0 : 'Ladle, herb or lid?'), sub: () => (S.act === 'stir' ? (boil ? boil + ' in 6 boils over' : 'nothing can go wrong') : S.act === 'add' ? 'exactly ' + (H0 + ING(S.ing).heat) : S.act === 'settle' ? 'the lid stays on' : ''),
+      label: () => (S.act === 'stir' ? 'Stir the pot' : S.act === 'add' ? 'Add ' + ING(S.ing).name : S.act === 'settle' ? 'Settle at ' + H0 : 'Ladle, herb or lid?'), sub: () => (S.act === 'stir' ? (boil ? boil + ' in 6 boils over' : 'no face boils over') : S.act === 'add' ? 'exactly ' + (H0 + ING(S.ing).heat) : S.act === 'settle' ? 'the lid stays on' : ''),
       hint: 'Tap the ladle, a herb or the lid', onLock() { B.el.classList.add('locked'); if (S.act === 'settle') po.lid('on'); }, onUnlock() { B.el.classList.remove('locked'); paint(); },
       destroy() { dead = true; B.el.classList.remove('locked'); $$('[data-pick]', B.tl).forEach(x => x.removeAttribute('data-pick')); } };
   }

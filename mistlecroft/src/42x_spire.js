@@ -11,7 +11,8 @@
   void C; void K; void icon; void token; void lastEv; void ic; void clone; void locker;
 
   /* ================================================================== THE RULES, AS THE SCREEN NEEDS THEM */
-  const KK = () => ({ g: k('SPIRE_GLIDE', 2), gb: k('SPIRE_GLIDE_BONUS', 2), d: k('SPIRE_DIVE', 3), one: k('SPIRE_DIVE_ONE', -3), s: k('SPIRE_SLIP', 1), laps: k('SPIRE_LAPS', 3), chain: k('SURGE_CHAIN_MAX', 2) });
+  const comet = () => !!(T.v && T.v.term && T.v.term.modifier === 'comet');   // Comet Season: Surges without end, and +1 for every bonus die
+  const KK = () => ({ g: k('SPIRE_GLIDE', 2), gb: k('SPIRE_GLIDE_BONUS', 2), d: k('SPIRE_DIVE', 3), one: k('SPIRE_DIVE_ONE', -3), s: k('SPIRE_SLIP', 1), laps: k('SPIRE_LAPS', 3), chain: comet() ? k('SURGE_UNLIMITED', 12) : k('SURGE_CHAIN_MAX', 2), plus: comet() ? 1 : 0 });
   const MOVES = ['glide', 'dive', 'slip'], NAME = { glide: 'Glide', dive: 'Dive', slip: 'Slipstream' }, VERB = { glide: ['glide', 'glides'], dive: ['dive', 'dives'], slip: ['slipstream', 'slipstreams'] };
   const GLY = {
     glide: '<path d="M3 15C8 11 14 9.500 20 9.500"/><path d="M16.500 6 20.500 9.500 16.500 13"/>',
@@ -35,12 +36,12 @@
   /** how far each plan usually carries: the middle half of all flights (a…b) and the middle four fifths (lo…hi), Surges included */
   let ODDS = null;
   function odds() {
-    if (ODDS) return ODDS; const kk = KK();
-    const die = one => { const o = {}; const rec = (acc, p, dep) => { for (let f = 1; f <= 6; f++) { const v = acc + (f === 1 ? one : f), q = p / 6; if (f === 6 && dep < kk.chain) rec(v, q, dep + 1); else o[v] = (o[v] || 0) + q; } }; rec(0, 1, 0); return o; };
+    const kk = KK(); if (ODDS && ODDS.key === kk.plus) return ODDS;
+    const die = one => { const o = {}; const rec = (acc, p, dep) => { for (let f = 1; f <= 6; f++) { const v = acc + (f === 1 ? one : f) + (dep ? kk.plus : 0), q = p / 6; if (f === 6 && dep < kk.chain) rec(v, q, dep + 1); else o[v] = (o[v] || 0) + q; } }; rec(0, 1, 0); return o; };
     const conv = (a, b) => { const o = {}; for (const x in a) for (const y in b) { const v = +x + +y; o[v] = (o[v] || 0) + a[x] * b[y]; } return o; };
     const many = (d, n) => { let o = { 0: 1 }; for (let i = 0; i < n; i++) o = conv(o, d); return o; };
     const q = (d, add) => { const o = {}; for (const x in d) { const v = Math.max(0, +x + add); o[v] = (o[v] || 0) + d[x]; } const ks = Object.keys(o).map(Number).sort((a, b) => a - b), f = t => { let c = 0; for (const x of ks) { c += o[x]; if (c >= t - 1e-9) return x; } return ks[ks.length - 1]; }; return { lo: f(.1), a: f(.25), b: f(.75), hi: f(.9) }; };
-    return (ODDS = { glide: q(many(die(1), kk.g), kk.gb), dive: q(many(die(kk.one), kk.d), 0), slip: { lo: kk.s, a: kk.s, b: 6 * kk.s, hi: 6 * kk.s + 9 } });
+    return (ODDS = { key: kk.plus, glide: q(many(die(1), kk.g), kk.gb), dive: q(many(die(kk.one), kk.d), 0), slip: { lo: kk.s, a: kk.s, b: 6 * kk.s, hi: 6 * kk.s + 9 } });
   }
   /** the stretch of sky the course shows: from just behind the last rider to well ahead of the first */
   const camOf = (dist, head) => { const ds = Object.values(dist), mn = Math.min(...ds), mx = Math.max(...ds), lo = Math.max(0, 5 * Math.floor((mn - 3) / 5)); return { lo, hi: Math.max(lo + 30, 5 * Math.ceil((mx + (head == null ? 20 : head)) / 5)) }; };
@@ -113,17 +114,17 @@
       total(p, n, count) { const s = seat[p]; if (count && n !== s.n) { Art.countUp(s.tot, s.n, n, 700); again(s.tot, 'sx-bump'); } else s.tot.textContent = n; s.n = n; },
       laps(p, list, round) { const s = seat[p]; s.laps.innerHTML = ''; for (let i = 0; i < kk.laps; i++) { const x = list[i]; s.laps.appendChild(x ? h('span.sx-lp', { 'data-m': x.m || '', html: (x.m ? gly(x.m, 14) : '') + '<u>' + x.n + '</u>' }) : h('span.sx-lp.' + (i === round - 1 ? 'sx-cur' : 'sx-nil'))); } },
       lapNo(r) { api.lap = r; lapn.textContent = r >= kk.laps ? 'Last lap' : 'Lap ' + r; $('.sx-lapn i', el).textContent = r >= kk.laps ? '' : 'of ' + kk.laps; },
-      /** who is in front, and by how much */
-      rank(dist) {
+      /** who is in front, and by how much. won: the winners, once the race is over (a faster last lap decides between level riders) */
+      rank(dist, won) {
         const ds = Object.values(dist), mx = Math.max(...ds), w = Object.keys(dist).filter(p => dist[p] === mx), any = ds.some(d => d < mx), second2 = Math.max(...ds.filter(d => d < mx), 0);
-        for (const p in seat) { seat[p].el.classList.toggle('sx-lead', any && dist[p] === mx); const g = dist[p] - dist[me]; if (!isMe(p)) seat[p].gp.textContent = !mx ? '' : g > 0 ? g + ' ahead' : g < 0 ? -g + ' behind' : 'level'; }
-        ld.textContent = !any ? (mx ? 'All level' : 'Everyone on the line') : w.length > 1 ? (w.length > 2 ? plural(w.length, 'rider') : join(w.map(you))) + ' share the lead' : you(w[0]) + (isMe(w[0]) ? ' lead by ' : ' leads by ') + (mx - second2);
+        for (const p in seat) { seat[p].el.classList.toggle('sx-lead', won && won.length < w.length ? won.includes(p) : any && w.includes(p)); const g = dist[p] - dist[me]; if (!isMe(p)) seat[p].gp.textContent = !mx ? '' : g > 0 ? g + ' ahead' : g < 0 ? -g + ' behind' : 'level'; }
+        ld.textContent = won && won.length < w.length ? join(w.map(you)) + ' level on ' + mx : !any ? (mx ? 'All level' : 'Everyone on the line') : w.length > 1 ? (w.length > 2 ? plural(w.length, 'rider') : join(w.map(you))) + ' share the lead' : you(w[0]) + (isMe(w[0]) ? ' lead by ' : ' leads by ') + (mx - second2);
       },
       /** a rider's flight plan: how the broom sits, and the pennant ahead of it. how: 'pop' | 'peek' */
       plan(p, m, how) { const s = seat[p]; if (!s) return; m = m || null; const ch = s.m !== m; s.m = m; MOVES.forEach(x => s.rd.classList.toggle('sx-' + x, x === m)); if (m) api.seal(p, false); s.pn.dataset.m = s.kd.dataset.m = m || ''; s.pn.classList.toggle('sx-peek', how === 'peek'); if (ch || how) { s.pn.innerHTML = m ? gly(m, 15) : ''; s.kd.innerHTML = m ? gly(m, 15) : ''; if (m && how) pop(s.pn, 1.3); } },
       /** my own lane shows how far the chosen plan usually carries */
       band(m) {
-        const s = seat[me], o = m && odds()[m]; api.bandM = m || null; s.air.dataset.b = s.gp.dataset.b = m || ''; s.gp.textContent = o ? (m === 'slip' ? '+' + o.a + ' to ' + o.b + ', and the wake' : 'often +' + o.a + ' to ' + o.b) : ''; if (!o || !api.cam) return;
+        const s = seat[me], o = m && odds()[m]; api.bandM = m || null; s.air.dataset.b = s.gp.dataset.b = m || ''; s.gp.textContent = o ? (m === 'slip' ? '+' + kk.s + ' to ' + 5 * kk.s + ' or a Surge, and the wake' : 'often +' + o.a + ' to ' + o.b) : ''; if (!o || !api.cam) return;
         vars(s.air, { '--w0': f2(api.pct(s.d + o.lo)), '--w1': f2(api.pct(s.d + o.hi)), '--c0': f2(api.pct(s.d + o.a)), '--c1': f2(api.pct(s.d + o.b)) });
       },
       cards: { on(f) { onPick = f; cards.classList.toggle('sx-live', !!f); }, set(m) { for (const x in card) { card[x].classList.toggle('on', x === m); card[x].setAttribute('aria-pressed', String(x === m)); } cards.classList.toggle('sx-set', !!m); }, slip(t) { card.slip.od.textContent = t; } },
@@ -160,7 +161,7 @@
           s.bx.forEach(b => { mark(b.slot, b.el.face, false); $('.sx-dt', b.slot).textContent = m === 'dive' && b.el.face === 1 && !r.sf ? String(kk.one).replace('-', '−') : ''; });
           mvn.textContent = '+' + mv[p]; if (moves) again(mvn, 'sx-bump');
           const fs = faces(r), ones = m === 'dive' && !r.sf ? fs.filter(f => f === 1).length : 0, parts = fs.map(f => (m === 'dive' && f === 1 && !r.sf ? kk.one : f)), txt = parts.map((x, i) => (i ? (x < 0 ? ' − ' : ' + ') : x < 0 ? '−' : '') + Math.abs(x)).join('');
-          const magic = mv[p] - Math.max(0, sum(parts) + (m === 'glide' ? kk.gb : 0) + (m === 'slip' ? wk.wake : 0)), tail = magic ? (magic > 0 ? ', and ' + magic + ' by magic' : ', less ' + (-magic) + ' by magic') : '';
+          const com = kk.plus * sum((r.chains || []).map(c => c.length)), magic = mv[p] - Math.max(0, sum(parts) + com + (m === 'glide' ? kk.gb : 0) + (m === 'slip' ? wk.wake : 0)), tail = (com ? ', and ' + com + ' by the comet' : '') + (magic ? (magic > 0 ? ', and ' + magic + ' by magic' : ', less ' + (-magic) + ' by magic') : '');
           fx.textContent = m === 'glide' ? txt + ', and ' + kk.gb + ' for the glide' + tail : m === 'dive' ? txt + (ones ? ': ' + (ones > 1 ? 'the 1s drag' : 'the 1 drags') + ' you back' : ': a clean dive') + tail
             : wk.best == null ? txt + ': nobody to follow' + tail : txt + ', and ' + wk.wake + ' from ' + (wk.lead ? nm(wk.lead) + '’s' : 'the') + ' wake (half of ' + wk.best + ')' + tail;
         }
@@ -262,10 +263,10 @@
       }
       await b.wait(t + 80);
       /* 4. where that leaves everybody */
-      const hs = hist(e.ci); for (const p of ids) B.laps(p, (hs[p] || []).slice(0, e.round), e.round + 1); B.rank(e.dist); snd('count', { vol: .6 }); const mx = Math.max(...ids.map(p => e.dist[p])), win = ids.filter(p => e.dist[p] === mx), mv = e.moves[me];
+      const hs = hist(e.ci); for (const p of ids) B.laps(p, (hs[p] || []).slice(0, e.round), e.round + 1); const mx = Math.max(...ids.map(p => e.dist[p])), level = ids.filter(p => e.dist[p] === mx), quick = Math.max(...level.map(p => e.moves[p])), win = level.filter(p => e.moves[p] === quick), mv = e.moves[me]; B.rank(e.dist, last ? win : null); snd('count', { vol: .6 });
       if (last) {
-        for (const p of win) { const c = at(B.seat[p].rd); Art.fx.burst(c.x, c.y, { color: T.color(p).c, radius: 120, count: 26 }); B.flag(p, 'Home first', 'win'); } const f = later('fastest-lap'); if (f && B.seat[f.p] && !win.includes(f.p)) B.flag(f.p, 'Fastest lap', 'fast'); else if (f && B.seat[f.p]) B.flag(f.p, 'Home first · fastest lap', 'win');
-        T.say(win.length > 1 ? join(win.map(you)) + ' cross the last spire together' : isMe(win[0]) ? 'You win the race with ' + mx + '!' : nm(win[0]) + ' wins the race with ' + mx); if (win.includes(me)) { snd('success'); buzz(H.surge); } else snd('gong', { vol: .35, pitch: 1.4 });
+        for (const p of win) { const c = at(B.seat[p].rd); Art.fx.burst(c.x, c.y, { color: T.color(p).c, radius: 120, count: 26 }); B.flag(p, 'Home first', 'win'); } const f = later('fastest-lap'), sp = '+' + plural(k('SPIRE_FASTEST_SPARK', 1), 'Spark'); if (f && B.seat[f.p] && !win.includes(f.p)) B.flag(f.p, 'Fastest lap: ' + sp, 'fast'); else if (f && B.seat[f.p]) B.flag(f.p, 'Home first · fastest lap', 'win');
+        const end = win.length < level.length ? 'Level on ' + mx + ': ' + (win.length > 1 ? 'the faster last lap puts ' + join(win.map(T.name)) + ' first' : (isMe(win[0]) ? 'your' : nm(win[0]) + '’s') + ' faster last lap decides it') : win.length > 1 ? join(win.map(you)) + ' cross the last spire together' : isMe(win[0]) ? 'You win the race with ' + mx + '!' : nm(win[0]) + ' wins the race with ' + mx; T.say(end + (f && win.includes(f.p) ? (/!$/.test(end) ? ' ' : '. ') + 'Fastest lap: ' + sp : '')); if (win.includes(me)) { snd('success'); buzz(H.surge); } else snd('gong', { vol: .35, pitch: 1.4 });
       } else if (mv != null) T.say('You fly ' + mv + ': ' + gapText(e.dist, me));
       b.hurry(); await b.wait(3950);
     }
@@ -282,7 +283,7 @@
       el.append(h('div.sx.sx-dm', null, course), cap); const X = n => n / 13 * 100;
       cap.textContent = 'Each lap, everyone picks a flight in secret'; await s(2400);
       cap.innerHTML = 'Glide: 4 + 3, and a steady +2: <u>9</u>'; L[0].show(); L[0].dice([4, 3]); await s(900); L[0].to(X(9), 900); await s(2300);
-      cap.innerHTML = 'Dive: 6 + 5, but the 1 drags you back 3: <u>8</u>'; L[1].show(); L[1].dice([6, 5, 1], 2); await s(1000); L[1].to(X(8), 900); await s(2500);
+      cap.innerHTML = 'Dive: 5 + 5, but the 1 drags you back 3: <u>7</u>'; L[1].show(); L[1].dice([5, 5, 1], 2); await s(1000); L[1].to(X(7), 900); await s(2500);
       cap.innerHTML = 'Slipstream: 4, plus half the fastest: <u>8</u>'; L[2].show(); L[2].dice([4]); await s(900); const c = Art.fx.center(L[0].rd); if (el.isConnected && c.x) Art.fx.glowTo(L[0].rd, L[2].rd, { count: 3, color: '#d3e4ff' }); await s(450); L[2].to(X(8), 800); await s(2300);
       cap.textContent = 'Three laps. The farthest flyer wins.'; await s(2100);
     });
@@ -299,7 +300,7 @@
       peek(T, c, v, B) { const ctl = second(choose, look)(T, c, v, B), own = (v.ch.choices[v.me] || {}).move, same = () => T.sel.move === own; ctl.value = () => (same() ? null : { move: T.sel.move }); ctl.label = () => (same() ? 'Keep my choice' : 'Change it'); return ctl; },
       tweak(T, c, v, B) {
         const s = B.seat[v.me], r = v.ch.rolls[v.me], m = (v.ch.choices[v.me] || {}).move, one = m === 'dive' && r && r.dice.includes(1);
-        return T.tweakCtl(c, { dice: s.big.map((d, i) => ({ ref: 'd' + i, el: d.el, hit: d.slot })), title: one ? 'That 1 drags you back. Reroll it for a Spark?' : 'Tap a die to reroll it for a Spark' });
+        return T.tweakCtl(c, { dice: s.big.map((d, i) => ({ ref: 'd' + i, el: d.el, hit: d.slot })), title: !(c.sparks > 0) ? 'Any last-moment magic?' : one ? 'That 1 drags you back. Reroll it for a Spark?' : 'Tap a die to reroll it for a Spark' });
       }
     },
     watch: { peek(T) { T.say('Somebody is taking a second look…'); return { text: 'Hold your breath' }; } },

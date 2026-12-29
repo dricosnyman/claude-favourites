@@ -48,24 +48,29 @@ The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests a
 - Test tools: `dev/finale/` (finale), `dev/challenges/` (one challenge), `dev/qa/whole.js` (a whole evening, local or `--live`).
 
 **Half done**
-- **Text corrections for the nine `42x` challenge screens.** A reviewer found 17 texts that disagree with the engine (wrong odds
-  where dice Surge, rules left out, a winner announced wrongly in two rare cases). The list and a helper's corrected, tested but
-  unreviewed copies of the nine files are in `dev/challenges/wip/` (not built). The versions in `src/` play correctly; only some
-  hints and captions are off.
-- **Look-and-play review** of all screens at three phone sizes: a reviewer was still working when this was written; its report
-  has not been acted on.
+- **Layout fixes from the look-and-play review.** The game is stable, but on a 360×640 phone with 5–6 players several steps
+  push the player's own dice or buttons below the visible area, and there is a list of smaller faults. Two work lists exist
+  only in the session's scratch folder; their content is summarised in "Final QA" below. Until they are merged, six-player
+  evenings are best played on larger phones; with 4 players nothing blocks play.
 
 **Final QA so far (29 December, local mode, commit `9299518`)**
 - Whole evenings from lobby to Cup, every phone ending on the same result, 0 console errors, nobody stuck: 2 players (7
   challenges, 148 moves), 4 players at 360×640 (7, 285 moves) and at 915×412 (7, 285), 4 players in reduced motion (5), 5 players
   (5, with a dropout), 6 players (7, 418 moves, refreshes and a dropout). `tools/e2e.js` local: 28 checks pass. Engine tests: 474.
+- Texts of the nine `42x` screens against the engine: 17 faults found (odds that ignored Surges, rules left out, a winner
+  announced wrongly in rare ties) and all corrected.
+- Look-and-play review, 61 challenge runs and 5 finales at 360×640, 412×915 and 915×412: 0 errors, nothing stuck, no
+  resemblance to any existing franchise. Faults found: (A) at 360×640 with 6 players the player's own dice or choices fall below
+  the fold in Pantry, Duel, Wager, Spire, Mirrors and Market; the last results row is cut; the "more below" arrow covers text.
+  (B) villain introduction too fast and cut on small phones; finale Full Moon ring misplaced on small dice; "Another evening"
+  has no confirmation; a Spark offered to players with none; lobby start button below the fold; landscape title-card demos.
 - Live tests (approved by the owner on 29 December; a few temporary rooms, delete nothing): `tools/e2e.js --live` passed on
   commit `9299518`: 30 checks in 214 s, room `XRKA`; a move reached the other phones in 0.63 s (median), a refresh and a reopened
   tab rejoined the same seat. Still to run: `node dev/qa/whole.js --live --n 2` and `--n 6` (one room each).
 
 **Next steps, in order**
 1. Done: all eleven challenge screens are merged.
-2. Merge the text corrections (see "Half done"), then act on the look-and-play review. The rest of the final QA, local first: whole evenings at 2, 4 and 6 players (`dev/qa/whole.js`, with `--refresh`
+2. Finish the layout fixes (see "Half done"). The rest of the final QA, local first: whole evenings at 2, 4 and 6 players (`dev/qa/whole.js`, with `--refresh`
    and `--drop`), 360×640, landscape, reduced motion; every new screen's texts against the engine; fix what it finds.
 3. The live tests, which the owner approved on 29 December (a small number of temporary rooms; delete nothing, change no
    database setup): `node tools/e2e.js --live` and `node dev/qa/whole.js --live --n 2` and `--n 6`. Report the rooms created.

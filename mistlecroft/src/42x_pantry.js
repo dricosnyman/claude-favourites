@@ -48,7 +48,7 @@
       /** the snores so far, and the Snore die that is on the table but has not landed yet */
       snore(n, pend) { st.snore = n; st.pend = pend == null ? null : pend; const tot = n + (pend || 0); pans.forEach((p, i) => { const j = i + 1; p.classList.toggle('yg', j <= n); p.classList.toggle('yn', pend != null && j > n && j <= tot); p.classList.toggle('yr', pend == null && !st.woke && j > n && j <= n + 6); }); num.textContent = n; el.classList.toggle('hot', tot >= W - 3); el.classList.toggle('doom', pend != null && tot >= W && !st.woke); api.odds(); },
       odds() { const n = st.snore, pend = st.pend, need = W - n, bad = clamp(7 - need, 0, 6); faces.forEach((f, i) => { f.classList.toggle('yw', i + 1 >= need); f.classList.toggle('ya', pend === i + 1); });
-        oddsT.textContent = st.woke ? 'It is wide awake' : pend != null ? (n + pend >= W ? (need > 1 ? 'This snore wakes it! Hushed, it sleeps on ' + (need - 1) + ' in 6' : 'This snore wakes it, Hush or no Hush') : 'This snore takes it to ' + (n + pend)) : bad === 0 ? 'It cannot wake this round' : bad === 6 ? 'Any snore wakes it now' : 'Wakes on ' + (need === 6 ? 'a 6' : need + ' or more') + ': ' + bad + ' in 6'; el.dataset.bad = bad; },
+        oddsT.textContent = st.woke ? 'It is wide awake' : pend != null ? (n + pend >= W ? (el.dataset.s === 'score' ? 'This snore wakes it!' : need > 1 ? 'This snore wakes it! Hushed, it sleeps on ' + (need - 1) + ' in 6' : 'This snore wakes it, Hush or no Hush') : 'This snore takes it to ' + (n + pend)) : bad === 0 ? 'It cannot wake this round' : bad === 6 ? 'Any snore wakes it now' : 'Wakes on ' + (need === 6 ? 'a 6' : need + ' or more') + ': ' + bad + ' in 6'; el.dataset.bad = bad; },
       round(r) { const mx = k('PANTRY_MAX_ROUNDS', 8); rdL.textContent = r ? (r >= mx ? 'The last shelf' : 'Shelf ' + r + ' of ' + mx) : 'The Snore die'; },
       snoreDie(f) { if (sd.face !== f) sd.set(f); sdSlot.classList.toggle('has', f != null); },
       ring(i) { const p = pans[i - 1]; if (!p) return; p.classList.remove('yn', 'yr'); p.classList.add('yg'); again(p, 'ys'); },
@@ -65,13 +65,13 @@
       tag(p, t) { const s = seat[p]; if (!s || !s.tag) return; s.tag.textContent = t || ''; s.el.classList.toggle('tagged', !!t); },
       side(a) { m.el.dataset.side = a || ''; },
       empties() { const nin = riv.filter(p => seat[p].w !== 'out').length, nout = riv.length - nin; emIn.textContent = nin ? '' : m.w === 'in' ? 'Only you are left' : 'Empty'; emOut.textContent = nout ? '' : m.w === 'out' ? 'Only you so far' : 'Nobody yet'; vars(el, { '--in': nin, '--out': nout }); },
-      meText() { const w = m.w; m.cap.textContent = w === 'out' ? 'Banked. You are safe' : w === 'caught' ? 'Caught! All dropped' : 'In your bag'; m.ts.textContent = w === 'in' ? 'Your shelf' : 'Shelves'; m.ls.textContent = w === 'in' && m.die.face != null ? '+' + m.die.face + ' this round' : ''; m.ld.textContent = w === 'out' ? 'You are out' : w === 'in' ? 'The way out' : ''; },
+      meText() { const w = m.w; m.cap.textContent = w === 'out' ? 'Banked. You are safe' : w === 'caught' ? 'Caught! All dropped' : 'In your bag'; m.ts.textContent = w === 'in' ? 'Your shelf' : 'Shelves'; m.ls.textContent = w === 'in' && m.die.face != null ? '+' + m.die.face + ' this round' : ''; m.td.textContent = w === 'out' ? 'Outside' : 'Slip out'; m.ld.textContent = w === 'out' ? 'You are out' : w === 'in' ? 'The way out' : ''; },
       unseal() { for (const p in seat) if (seat[p].lk) { seat[p].lk.innerHTML = ''; seat[p].on = false; seat[p].el.classList.remove('sealed'); } },
       gain(p, g, bag) { const s = seat[p]; if (!s) return; api.num(p, bag, true); T.float(s.sk, '+' + g, 'gold'); },
       update(v2) { api.locks(v2); },
       sync(v2) {
         const ch = v2.ch; if (!ch || ch.id !== 'pantry' || !ch.data || ch.data.snore == null) return; const d = ch.data, t = v2.step && v2.step.type, tw = t === 'tweak', sh = tw && ch.shared && ch.shared.snore != null ? ch.shared.snore : null;
-        api.stage(tw ? 'tweak' : ['choose', 'peek', 'react'].includes(t) ? 'choose' : 'rest'); api.wake(!!d.woke);
+        api.stage(tw ? 'tweak' : ['choose', 'peek'].includes(t) ? 'choose' : 'rest'); api.wake(!!d.woke);
         for (const p of ord) { const w = d.caught && d.caught[p] ? 'caught' : d.inside[p] ? 'in' : 'out', r = ch.rolls && ch.rolls[p]; api.put(p, w); api.num(p, w === 'in' ? d.bag[p] : w === 'out' ? d.bank[p] : 0); api.die(p, tw && r && w === 'in' ? r.dice[0] : null, tw && r ? r.extra : null); api.tag(p, ''); }
         api.snore(Math.min(d.snore, W), sh); api.snoreDie(sh); api.round(ch.round);
         if (ch.revealed && !tw) for (const p in ch.choices || {}) if (ch.choices[p] && d.inside[p]) api.tag(p, ch.choices[p].act === 'slip' ? 'Slipping out' : 'Staying');
@@ -84,7 +84,8 @@
   /* ---------------------------------------------------------------- steps */
   function choose(T, c, v, B) {
     const f = (c.fields || [])[0] || {}, S = T.sel, m = B.seat[v.me], pads = B.pads, bag = f.bag != null ? f.bag : m.v || 0, sn = f.snore != null ? f.snore : B.st.snore, W = f.wake || WAKE(), bad = clamp(7 - (W - sn), 0, 6);
-    B.stage('choose'); m.ts.textContent = 'Stay'; m.ls.textContent = bad >= 6 ? 'It will wake!' : bad ? '+1 to 6, but ' + bad + ' in 6 it wakes' : '+1 to 6, no risk yet'; m.ld.textContent = 'Bank ' + bag + ' for good';
+    const d = (v.ch && v.ch.data) || {}, held = p => d.caught && d.caught[p] ? 0 : d.inside && d.inside[p] ? d.bag[p] : (d.bank || {})[p] || 0, ahead = v.players.filter(p => p.id !== v.me && held(p.id) > bag).length, place = ['1st', '2nd', '3rd', '4th', '5th', '6th'][ahead] || '';
+    B.stage('choose'); m.ts.textContent = 'Stay'; m.ls.textContent = bad >= 6 ? 'It will wake!' : bad ? '+1 to 6, but ' + bad + ' in 6 it wakes' : '+1 to 6, no risk yet'; m.ld.textContent = 'Bank ' + bag + (bag && place ? ': ' + place + ' as it stands' : ' for good');
     const paint = () => { const a = S.act; B.side(a || ''); for (const x in pads) pads[x].classList.toggle('on', a === x);
       m.cap.textContent = !a ? (bag ? 'At stake: ' + bag : 'Nothing to lose') : a === 'stay' ? (bad && bag ? 'You risk ' + bag : 'One more shelf') : 'Out with ' + bag;
       T.say(!a ? (bad === 0 ? 'It is fast asleep. Stay, or slip out?' : bad >= 6 ? 'The next snore wakes it. Slip out!' : 'Stay for more, or slip out with ' + bag + '?') : a === 'stay' ? (bad === 0 ? 'You stay. It cannot wake this round' : bad >= 6 ? 'You stay, and it will wake. Sure?' : 'You stay: ' + bad + ' in 6 you drop all ' + bag) : 'You slip out and bank ' + plural(bag, 'crumb')); };
@@ -99,10 +100,6 @@
   const steps = {
     choose,
     peek: second(choose, Object.assign((B, info) => { for (const p in info) { const x = info[p] && info[p].choice; if (x) B.tag(p, x.act === 'slip' ? 'Slipping out' : 'Staying'); } }, { say: info => 'you know what ' + join(Object.keys(info).map(nm)) + ' will do' })),
-    react(T, c, v, B) {
-      const f = (c.fields || [])[0]; if (!f || f.type !== 'choice' || f.only !== 'act') return T.GEN.steps.react(T, c, v, B);
-      const S = T.sel; if (S.act == null && f.current) S.act = f.current.act; const was = S.act, ctl = choose(T, { fields: f.fields || [] }, v, B); T.say('Undertow: change your mind, now that you have seen it all'); ctl.label = () => S.act === was ? 'Keep my choice' : 'Change it'; ctl.casts = false; return ctl;
-    },
     /* two levers for my Sparks: my shelf die (roll it again) and, where the door was, the Hush (the Snore die rolls again) */
     tweak(T, c, v, B) {
       const m = B.seat[v.me], st = B.st, S = T.sel, W = WAKE(), doom = st.pend != null && st.snore + st.pend >= W, mine = c.dice && c.dice.length, hush = !!c.hush, pad = B.pads.slip, cost = c.hushCost || 1, rich = c.sparks >= cost; B.stage('tweak');
@@ -112,7 +109,7 @@
       const paint = () => { pad.classList.toggle('on', !!S.hush); m.ld.textContent = S.hush ? 'The snore rolls again' : rich ? plural(cost, 'Spark') + ': a new snore' : 'No Spark for it'; };
       pad.classList.add('hush'); pad.classList.toggle('nope', !rich); m.td.textContent = 'Hush!'; pad.dataset.pick = '1'; pad.setAttribute('role', 'button'); paint();
       pad.onclick = () => { if (T.ctl && T.ctl.locked) return; if (!S.hush) { if (!rich) { UI.toast('No Sparks to spend'); return; } if ((S.re || []).length + cost > c.sparks) { S.re.pop(); m.slot.classList.remove('mark'); } } S.hush = !S.hush; snd(S.hush ? 'whisper' : 'tap', { vol: .8 }); buzz(10); paint(); T.changed(); };
-      const end = ctl.destroy; ctl.destroy = () => { if (end) end(); pad.classList.remove('hush', 'on', 'nope'); pad.onclick = null; delete pad.dataset.pick; pad.removeAttribute('role'); m.td.textContent = 'Slip out'; B.meText(); };
+      const end = ctl.destroy; ctl.destroy = () => { if (end) end(); pad.classList.remove('hush', 'on', 'nope'); pad.onclick = null; delete pad.dataset.pick; pad.removeAttribute('role'); B.meText(); };
       return ctl;
     }
   };
@@ -121,24 +118,24 @@
   const who = (l, one, many) => join(l.map(T.name)) + ' ' + (l.length === 1 && !isMe(l[0]) ? one : many);
   const beats = {
     async reveal(T, b, B) {
-      const e = b.find('reveal'); if (!e || !B) return; T.ctlEl.innerHTML = ''; B.stage('reveal'); B.unseal(); const ord = T.order().map(p => p.id).filter(p => e.choices[p]), sl = ord.filter(p => e.choices[p].act === 'slip'), stay = ord.filter(p => e.choices[p].act !== 'slip'), ps = later('pantry-slip'), hold = T.v.step && T.v.step.type === 'react' && !ps;
+      const e = b.find('reveal'); if (!e || !B) return; T.ctlEl.innerHTML = ''; B.stage('reveal'); B.unseal(); const ord = T.order().map(p => p.id).filter(p => e.choices[p]), sl = ord.filter(p => e.choices[p].act === 'slip'), stay = ord.filter(p => e.choices[p].act !== 'slip'), ps = later('pantry-slip');
       T.say('Who stays? Who slips away?'); snd('heartbeat'); buzz(H.heart); await b.wait(600); snd('heartbeat', { vol: 1.1 }); await b.wait(1100); const from = B.rects();
       if (isMe(sl[0]) || isMe(stay[0])) B.side(e.choices[T.v.me].act);
-      for (let i = 0; i < ord.length; i++) { const p = ord[i], out = e.choices[p].act === 'slip'; if (hold || !out) { B.tag(p, out ? 'Slipping out' : 'Staying'); continue; } const n = ps && ps.banked[p] != null ? ps.banked[p] : B.seat[p].v; B.put(p, 'out'); B.num(p, n); if (isMe(p)) { buzz(H.double); B.meText(); } }
-      const j = B.flip(from, hold ? [] : sl); if (sl.length && !hold) { snd('door', { vol: .5 }); snd('reveal', { vol: .6 }); } else snd('flip');
+      for (let i = 0; i < ord.length; i++) { const p = ord[i], out = e.choices[p].act === 'slip'; if (!out) { B.tag(p, 'Staying'); continue; } const n = ps && ps.banked[p] != null ? ps.banked[p] : B.seat[p].v; B.put(p, 'out'); B.num(p, n); if (isMe(p)) { buzz(H.double); B.meText(); } }
+      const j = B.flip(from, sl); if (sl.length) { snd('door', { vol: .5 }); snd('reveal', { vol: .6 }); } else snd('flip');
       T.say(!sl.length ? (stay.length > 1 ? 'Nobody moves. Everyone stays for more' : who(stay, 'stays for more', 'stay for more')) : !stay.length ? (sl.length > 1 ? 'Everyone tiptoes out, bags full' : who(sl, 'tiptoes out', 'tiptoe out')) : who(sl, 'slips out', 'slip out') + '. ' + who(stay, 'stays', 'stay'));
-      if (!hold && sl.length) { await b.sleep(Math.min(1000, 760 + j * 110)); for (const p of sl) { const s = B.seat[p], q = at(s.sk); again(s.sk, 'burst'); Art.fx.sparkle(q.x, q.y, { color: '#ffe08a', count: isMe(p) ? 12 : 6 }); } snd('point', { vol: .5 }); }
+      if (sl.length) { await b.sleep(Math.min(1000, 760 + j * 110)); for (const p of sl) { const s = B.seat[p], q = at(s.sk); again(s.sk, 'burst'); Art.fx.sparkle(q.x, q.y, { color: '#ffe08a', count: isMe(p) ? 12 : 6 }); } snd('point', { vol: .5 }); }
       await T.playCasts(b, b.all('cast').filter(x => x.when !== 'tweak')); await b.wait(2900);
     },
     async roll(T, b, B) {
       const e = b.find('pantry-roll'); if (!e || !B) return; const W = WAKE(), ps = b.find('pantry-slip'), ins = e.inside.filter(p => B.seat[p]); B.stage('roll'); B.wake(false); B.round(e.round);
-      /* the truth about who is where (an Undertow may have changed a mind after the reveal) */
+      /* the truth about who is where, for a phone that missed the reveal */
       const from = B.rects(), mv = []; if (ps) for (const p of ps.who) if (B.seat[p] && B.seat[p].w !== 'out') { B.put(p, 'out'); B.num(p, ps.banked[p], true); mv.push(p); } for (const p of ins) if (B.seat[p].w !== 'in') { B.put(p, 'in'); mv.push(p); } if (mv.length) B.flip(from, mv);
       for (const p in B.seat) { B.die(p, null); B.tag(p, ''); } B.snore(Math.min(e.snore, W), null); B.snoreDie(null); B.side(B.seat[T.v.me].w === 'out' ? 'slip' : ''); B.meText();
       T.say(e.round === 1 ? 'Everyone grabs a first shelf…' : ins.length === 1 ? (isMe(ins[0]) ? 'You reach for another shelf…' : nm(ins[0]) + ' reaches for another shelf…') : 'Another shelf, quietly now…'); await b.wait(350);
       ins.forEach(p => B.seat[p].slot.classList.add('has')); await T.roll(ins.map((p, i) => ({ el: B.seat[p].die, face: e.shelf[p], color: T.dieColor(p), main: isMe(p), delay: i * 70 })), { duration: 1500 }); ins.forEach(p => B.die(p, e.shelf[p])); B.meText();
       await b.wait(2500); T.say('…and the golem snores'); again(B.gol, 'snort'); snd('whoosh', { vol: .4, pitch: .6 }); $('.py-sd', B.el).classList.add('has'); await T.roll([{ el: B.sd, face: e.snoreDie, color: 'pearl', main: true, flair: false }], { duration: 1300 }); B.snoreDie(e.snoreDie);
-      const tot = e.snore + e.snoreDie, doom = tot >= W; B.snore(Math.min(e.snore, W), e.snoreDie); if (doom) { snd('sting', { vol: .7 }); buzz(H.thud); } else snd('tick');
+      const s0 = Math.min(e.snore, W), tot = e.snore + e.snoreDie, doom = tot >= W; for (let i = 1; i < e.snoreDie; i++) { B.snore(s0, i); snd('tick', { vol: .5, pitch: .8 + (s0 + i) * .06 }); await b.sleep(95); } B.snore(s0, e.snoreDie); if (doom) { snd('sting', { vol: .7 }); buzz(H.thud); again(B.gol, 'snort'); } else snd('tick', { pitch: .8 + tot * .06 });
       T.say(doom ? 'A ' + e.snoreDie + ' would wake it! Will anyone Hush?' : 'A snore of ' + e.snoreDie + ' would make it ' + tot + ' of ' + W); b.hurry();
       if (b.events.some(x => ['surge', 'fizzle'].includes(x.t))) await T.playLuck(b, B); await b.wait(5600);
     },
@@ -146,14 +143,15 @@
       const e = b.find('pantry'), w = b.find('golem-wakes'), m = e || w; if (!m) return; T.ctlEl.innerHTML = ''; const W = WAKE();
       if (!B || !B.isPantry) { if (w) { snd('surge'); T.banner('It wakes!', w.caught.length ? who(w.caught, 'dropped everything', 'dropped everything') : 'Nobody was caught', 'bad', 1800); } else T.say('The golem is at ' + e.snore + ' of ' + W); await b.wait(3600); return; }
       B.stage('score'); const rl = lastEv('pantry-roll'), before = Math.min(rl && rl.round === m.round ? rl.snore : B.st.snore, W), die = clamp(m.snore - before, 1, 6), hush = b.find('hush'), busy = b.events.some(x => ['spark-reroll', 'cast', 'hex', 'hex-fail', 'surge', 'fizzle'].includes(x.t));
-      if (busy) await Promise.race([T.playTweaks(b, B), b.sleep(hush ? 600 : 1000)]);
+      const re = []; if (e) for (const p in e.rolls) { const x = B.seat[p]; if (x && x.die.face != null && x.die.face !== e.rolls[p].dice[0]) re.push({ el: x.die, face: e.rolls[p].dice[0], color: T.dieColor(p), main: isMe(p), flair: false }); }
+      if (busy || re.length) await Promise.race([Promise.all([busy ? T.playTweaks(b, B) : 0, re.length ? T.roll(re, { duration: 700 }) : 0]), b.sleep(hush ? 800 : 1050)]);
       if (e) for (const p in e.rolls) { const r = e.rolls[p]; B.die(p, r.dice[0], (r.extra || []).concat(...(r.chains || []))); } B.meText();
       if (hush) { T.say(who(hush.who, 'hushes the golem', 'hush the golem') + ': a new snore'); T.float(B.gol, 'Hush!', 'verd'); snd('whisper', { vol: .8 }); B.snore(before, null); await T.roll([{ el: B.sd, face: die, color: 'pearl', main: true, flair: false }], { duration: 750 }); }
       B.snoreDie(die); B.snore(before, die); const top = Math.min(m.snore, W), stp = Math.min(110, 600 / Math.max(1, top - before));
-      for (let i = before + 1; i <= top; i++) { B.ring(i); snd('tick', { vol: .7, pitch: .7 + i * .07 }); buzz(6); await b.sleep(stp); }
+      for (let i = before + 1; i <= top; i++) { if (w && i === top) { T.say('…'); snd('heartbeat', { vol: 1.1 }); buzz(H.heart); await b.sleep(420); } B.ring(i); snd('tick', { vol: .7, pitch: .7 + i * .07 }); buzz(6); await b.sleep(stp); }
       B.snore(top, null);
       if (e) {
-        snd('count'); T.say(e.done ? 'Dawn! Everyone inside keeps their bag' : top >= W - 3 ? 'It stirs at ' + top + ' of ' + W + ', but sleeps on' : 'It sleeps on at ' + top + ' of ' + W + '. The bags grow');
+        snd('count'); if (top >= W - 3 && !e.done) again(B.gol, 'snort'); T.say(e.done ? 'Dawn! Everyone inside keeps their bag' : top >= W - 3 ? 'It stirs at ' + top + ' of ' + W + ', but sleeps on' : 'It sleeps on at ' + top + ' of ' + W + '. The bags grow');
         for (const p in e.gain) B.gain(p, e.gain[p], e.bags[p] || (e.done ? e.bank[p] : 0)); if (e.gain[T.v.me]) buzz(12);
         if (e.done) { await b.sleep(500); const from = B.rects(); for (const p in e.gain) { B.put(p, 'out'); B.num(p, e.bank[p], true); } B.flip(from, Object.keys(e.gain)); B.side(B.seat[T.v.me].w === 'out' ? 'slip' : ''); B.meText(); snd('success', { vol: .6 }); }
       } else {

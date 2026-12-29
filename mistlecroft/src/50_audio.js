@@ -8,7 +8,7 @@
         flip deal shake land whoosh cast chime success fail glow gong page whisper ooh aah
         tap toggle join leave error reveal surge fizzle tick heartbeat point seal drumroll
         in the game: ignite beam hit parry miss count sting door bonk bubble brew plop gild crunch hatch kazoo
-        spark hex call (the creature: pass kind: 'quillsquid'…)
+        spark hex call (the creature: pass kind: 'quillsquid'…) · the ending: toll shatter fanfare
    Audio.music(on)                 start/stop the evening soundtrack (true/false)
    Audio.intensity(n)              0 ambient · 1 evening · 2 challenge · 3 finale (crossfades layers)
    Audio.duck(amount=.6, ms=1400)  dip the music under a big moment
@@ -100,6 +100,10 @@
     tick(t, o) { const d = out(.3 * o.vol); osc('sine', 1800 * o.pitch, t, .025, d, { v: .5 }); noise(t, .01, d, { bp: 3000, v: .3 }); },
     heartbeat(t, o) { const d = out(.7 * o.vol); [0, .22].forEach((dt, i) => { osc('sine', 62, t + dt, .18, d, { to: 44, v: i ? .6 : .9 }); noise(t + dt, .06, d, { lp: 180, v: .5 }); }); },
     seal(t, o) { const d = out(.6 * o.vol, .15); osc('sine', 160, t, .12, d, { to: 70, v: .9 }); noise(t, .04, d, { lp: 1200, v: .6 }); noise(t + .03, .25, d, { bp: 3500, q: .8, v: .12, a: .05 }); },
+    /* ---- the Long Bell and the ending (43_finale.js) */
+    toll(t, o) { const d = out(.8 * o.vol, .9); const f0 = 65.4 * o.pitch; [[1, 1, 6], [2, .7, 5], [2.4, .5, 4.2], [3, .34, 3.4], [4.2, .2, 2.6], [5.4, .12, 2]].forEach(([m, a, dc]) => osc('sine', f0 * m, t, dc, d, { v: a * .6, a: .004 })); noise(t, .05, d, { bp: 900, q: .8, v: .5 }); osc('sine', f0 * 2.01, t, 5, d, { v: .12, vib: [1.3, 2] }); },
+    shatter(t, o) { const d = out(.7 * o.vol, .7); SFX.gong(t, { vol: o.vol * .8, pitch: .8 }); for (let i = 0; i < 26; i++) { const tt = t + .12 + i * .045 + R() * .05; bell((1400 + R() * 3800) * o.pitch, tt, .28 * (1 - i / 34), d, .5 + R() * .9); if (i % 2) noise(tt, .03, d, { hp: 3800, v: .35 }); } noise(t + .1, 1.6, d, { hp: 5200, v: .16, a: .02 }); },
+    fanfare(t, o) { const d = out(.5 * o.vol, .6); [[0, 62], [.16, 66], [.32, 69], [.5, 74], [.5, 66], [.86, 74], [.86, 78], [.86, 69]].forEach(([x, m]) => { osc('triangle', mtof(m) * o.pitch, t + x, x > .8 ? 1.5 : .32, d, { v: .34, a: .015 }); bell(mtof(m + 12) * o.pitch, t + x, .2, d, x > .8 ? 2.2 : 1); }); osc('sine', mtof(38) * o.pitch, t + .86, 1.6, d, { v: .4, a: .03 }); },
     drumroll(t, o) { const d = out(.4 * o.vol, .2); const n = 26; for (let i = 0; i < n; i++) { const k = i / n; noise(t + i * .05, .04, d, { bp: 220 + k * 120, q: .9, v: .3 + k * .6 }); } },
     /* ---- the table (in-game) */
     drum(t, o) { const d = out(.85 * o.vol, .35); osc('sine', 92 * o.pitch, t, .5, d, { to: 46 * o.pitch, v: 1 }); noise(t, .09, d, { lp: 420, v: .55 }); },

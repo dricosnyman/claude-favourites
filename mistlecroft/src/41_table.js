@@ -303,7 +303,8 @@
   T.setGlow = setGlow;
   function syncHud(v, animate) {
     if (!v.term) return; const s = snapshot(v), first = !shown; if (first) shown = snapshot(v);
-    for (const p of v.players) if (first || s.glow[p.id] !== shown.glow[p.id]) setGlow(p.id, s.glow[p.id], animate && !first);
+    const hold = v.phase === 'over' && PHS.over && PHS.over.holdsGlow;   // the ending counts the lanterns itself (T.setGlow)
+    for (const p of v.players) if (first || (!hold && s.glow[p.id] !== shown.glow[p.id])) setGlow(p.id, s.glow[p.id], animate && !first);
     const od = shown.dusk, ost = shown.stage; Object.assign(shown, { sparks: s.sparks, dusk: s.dusk, bond: s.bond, stage: s.stage, keeper: s.keeper, bright: s.bright });
     paintHud(v); if (!first && od !== s.dusk) { hud.v.classList.remove('bump'); void hud.v.offsetWidth; hud.v.classList.add('bump'); T.float(hud.v, signed(s.dusk - od) + ' Dusk', s.dusk > od ? 'gloam' : 'verd', { side: true }); snd(s.dusk > od ? 'whisper' : 'chime', { vol: .6 }); }
     void ost;

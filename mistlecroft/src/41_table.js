@@ -139,7 +139,7 @@
     if (url) { const im = h('img', { alt: '', decoding: 'async', draggable: 'false' }); im.onload = () => el.classList.add('on'); im.onerror = () => im.remove(); im.src = url; el.appendChild(im); if (im.complete && im.naturalWidth) el.classList.add('on'); }
     return el;
   }
-  T.painted = painted; T.artUrl = artUrl;
+  T.painted = painted; T.artUrl = artUrl; T.motifOf = motifOf;
   /** round painted token with a gold rim */
   T.token = (type, id, size, o) => { const t = vars(h('span.tk' + (o && o.gold ? '.gold' : ''), { title: nameOf(type, id) }), { '--ts': (size || 40) + 'px' }); t.appendChild(painted(type, id)); return t; };
 
@@ -410,7 +410,7 @@
       h('div.tt', null, t.timetable.map((id, i) => { const r = res[i], mine = r && r.rows.find(x => x.p === v.me), top = r && r.rows.filter(x => x.pos === 1), st = r ? 'did' : i === t.ci && v.phase === 'challenge' ? 'now' : '';
         return h('div.tt-r.' + (st || 'next'), null, h('span.tt-a', null, painted('challenge', id)), h('div', null, h('b', null, nameOf('challenge', id)), h('span', null, r ? (top.length ? join(top.map(x => T.name(x.p))) + ' first' + (mine && mine.pos > 1 ? ' · you came ' + ord(mine.pos) : '') : '') : st === 'now' ? 'Being played now' : C.families[C.challenges[id].family])), mine ? h('span.tt-g', null, '+' + (mine.glow + (mine.bounty || 0))) : null); }),
         h('div.tt-r' + (over ? '.now' : '.next'), null, h('span.tt-a', null, painted('villain', t.villain)), h('div', null, h('b', null, 'The Long Bell'), h('span', null, 'Everyone against ' + C.villains[t.villain].name)))),
-      h('div.row.center', { style: { marginTop: '6px' } }, h('button.btn.small.glass', { onclick: () => { UI.howTo(); } }, 'How to play'), h('button.btn.small.glass', { onclick: () => UI.settings() }, 'Settings'), v.host === v.me && v.phase !== 'over' ? h('button.btn.small.glass', { onclick: () => { $$('.scrim').forEach(s => s.click()); Net.send('pause', { on: !T.v.paused }); } }, T.v.paused ? 'Resume' : 'Pause') : null)));
+      h('div.row.center.wrap', { style: { marginTop: '6px' } }, h('button.btn.small.glass', { onclick: () => { UI.howTo(); } }, 'How to play'), h('button.btn.small.glass', { onclick: () => UI.guide.open(v.phase === 'challenge' ? t.timetable[t.ci] : null) }, 'Mini-games'), h('button.btn.small.glass', { onclick: () => UI.settings() }, 'Settings'), v.host === v.me && v.phase !== 'over' ? h('button.btn.small.glass', { onclick: () => { $$('.scrim').forEach(s => s.click()); Net.send('pause', { on: !T.v.paused }); } }, T.v.paused ? 'Resume' : 'Pause') : null)));
   }
   const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || 'th');
   T.ord = ord;
@@ -1038,7 +1038,7 @@ const pop = h('div.whp', { role: 'dialog', 'aria-label': 'Whispers' }, C.whisper
   GEN.steps.brief = (T, c, v) => {
     const id = v.term.timetable[v.term.ci], d = CHS[id] || {}, m = META[id] || {}, x = C.challenges[id], pitch = d.pitch || m.pitch || [x.text || '', '']; T.say(null); T.showRivals(true);
     const demo = h('div.demo'), br = v.term.brightest, one = br.length === 1 ? br[0] : null;
-    const el = h('div.brief', null, h('div.bf-sp'), h('div.bf-h', null, h('span.lbl', null, 'Challenge ' + (v.term.ci + 1) + ' of ' + v.term.nch + ' · ' + (C.families[x.family] || cap(x.family || ''))), h('h1.bf-t.gold-text', null, x.name)), h('div.bf-p', null, h('p', null, pitch[0]), pitch[1] ? h('p', null, pitch[1]) : null), demo, h('p.bf-c', null, d.caption || m.caption || ''),
+    const el = h('div.brief', null, h('div.bf-sp'), h('div.bf-h', null, h('span.lbl', null, 'Challenge ' + (v.term.ci + 1) + ' of ' + v.term.nch + ' · ' + (C.families[x.family] || cap(x.family || ''))), h('h1.bf-t.gold-text', null, x.name)), h('div.bf-p', null, h('p', null, pitch[0]), pitch[1] ? h('p', null, pitch[1]) : null), demo, h('p.bf-c', null, d.caption || m.caption || ''), UI.guide && UI.GuideData && UI.GuideData.games.some(x => x.id === id) ? h('button.link-btn.bf-ex', { onclick: () => { snd('tap'); UI.guide.open(id, { tab: 'example' }); } }, 'See a full example') : null,
       br.length ? h('div.bfb' + (br.includes(v.me) ? '.me' : ''), null, h('span.sig', { html: `<svg viewBox="0 0 100 100">${Art.motif(MOTIF.villain[v.term.villain], { a: '#d9b2ff', b: '#8b4fc4', ink: '#1a0826', glow: '#f3e4ff' })}</svg>` }), h('span', null, br.includes(v.me) ? (one ? 'You shine brightest, and it has noticed. Finish first for ' + (v.term.modifier === 'rivalry' ? '2 Sparks.' : 'a Spark.') : 'You are among the brightest. Finish first for ' + (v.term.modifier === 'rivalry' ? '2 Sparks.' : 'a Spark.')) : (one ? P(one).name + ' shines brightest. ' : join(br.map(T.name)) + ' shine brightest. ') + 'Beat them for +' + (v.term.modifier === 'rivalry' ? k('RIVAL_BOUNTY', 2) : k('BOUNTY', 1)) + ' Glow.')) : null);
     let stop = null, dead = false; const t0 = setTimeout(() => { if (dead) return; try { if (d.demo) stop = d.demo(demo, T); else demo.remove(); } catch (e) { console.error('demo', e); } }, 900);
     if (c.opensAt > now() - 2500 && !c.done) { snd('gong', { vol: .55 }); snd('whoosh', { vol: .4 }); T.el.classList.add('titlein'); setTimeout(() => T.el && T.el.classList.remove('titlein'), 1500); }

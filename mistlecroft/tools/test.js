@@ -8,7 +8,7 @@
  *   3. whole games at 2–6 players with the invariant checker.
  */
 'use strict';
-const path = require('path');
+const path = require('path'), fs = require('fs');
 
 /* ------------------------------------------------------------------ the secrecy check (also used by sim.js --check) */
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -518,6 +518,15 @@ function runTests(E, opt) {
     const need = ids.map(id => 'challenge ' + id + '/choose').concat(['challenge wager/show', 'challenge wager/talk', 'challenge wager/tweak', 'corridor/doors', 'corridor/loot', 'corridor/workshop', 'finale/commit', 'finale/tweak', 'rite/rite', 'draft/draft']); ok(need.every(x => cover[x]) && Object.keys(cover).some(x => /peek/.test(x) && /challenge/.test(x)) && Object.keys(cover).some(x => /react/.test(x)), 'the secrecy check met every challenge and step type', need.filter(x => !cover[x]));
     if (opt.verbose) console.log(cover);
   });
+  section('the mini-game guide (src/45_guide_data.js)', () => {
+    const root = path.join(__dirname, '..'), data = path.join(root, 'src', '45_guide_data.js');
+    const g = require(path.join(root, 'dev', 'guide', 'check-examples.js')).check(opt.enginePath || path.join(root, 'src', '10_engine.js'), data, (m, good) => { if (!good) console.log('  ' + m); else if (opt.verbose) console.log(m); });
+    ok(g.checks >= 50 && !g.bad, 'every worked example of the guide gives the engine\'s own scores and Glow (' + g.checks + ' checks)', g.bad + ' wrong');
+    const U = {}; new Function('UI', fs.readFileSync(data, 'utf8'))(U); const G = U.GuideData.games, norm = x => String(x).replace(/[’‘]/g, "'");
+    eq(G.map(x => x.id).sort(), Object.keys(E.CONTENT.challenges).sort(), 'the guide covers exactly the engine\'s mini-games');
+    eq(G.map(x => norm(x.n)), G.map(x => norm((E.CONTENT.challenges[x.id] || {}).name)), 'the guide uses the engine\'s names for them');
+    ok(G.every(x => x.goal && x.do.length && x.sc.length && x.tip && x.f.length >= 4 && x.f.every(f => f.length === 7 && f.slice(3).every(r => r.split('|').length === 3))), 'every guide entry is complete: goal, steps, scoring, tip and frames of four rows');
+  });
   console.log(pass + ' passed, ' + fail + ' failed');
   return fail;
 }
@@ -525,5 +534,5 @@ module.exports = { runTests, leakOf, scramble };
 if (require.main === module) {
   const a = process.argv.slice(2), v = (n, d) => { const i = a.indexOf(n); return i >= 0 ? a[i + 1] : d; };
   const E = require(path.resolve(v('--engine', path.join(__dirname, '..', 'src', '10_engine.js'))));
-  process.exit(runTests(E, { verbose: a.includes('--verbose'), leakGames: +v('--leak-games', 16) }) ? 1 : 0);
+  process.exit(runTests(E, { verbose: a.includes('--verbose'), leakGames: +v('--leak-games', 16), enginePath: v('--engine', null) && path.resolve(v('--engine')) }) ? 1 : 0);
 }

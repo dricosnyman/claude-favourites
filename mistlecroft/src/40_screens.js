@@ -189,7 +189,7 @@ Object.assign(UI, (function () {
       const small = Art.logo({ animate: false }); small.style.width = 'min(68vw,300px)';
       return h('div', null, topbar(identityChip(), null, gear()),
         h('div.col.stagger', { style: { flex: 1, justifyContent: 'center', gap: '20px' } }, small, panel,
-          h('div.row.center', null, h('button.link-btn', { onclick: () => { tap(); howTo(); } }, 'How to play'))));
+          learnRow()));
     }, { camera: .32, mood: 'calm' });
   }
   async function createRoom(btn) {
@@ -278,7 +278,7 @@ Object.assign(UI, (function () {
       const hostBox = h('div.stack', { style: { gap: '12px', scrollMarginTop: '10px' } }), bar = h('div.lob-bar');
       el.appendChild(topbar(leaveBtn, h('div.t-label', null, 'The Lantern Cup'), gear()));
       el.appendChild(h('div.col.stagger', { style: { gap: '14px', paddingBottom: '10px' } }, codePanel, playersPanel, hostBox, housesPanel,
-        h('div.row.center', null, h('button.link-btn', { onclick: () => { tap(); howTo(); } }, 'How to play'))));
+        learnRow()));
       el.appendChild(bar);
       const rows = new Map(); let hostOpts = null, prevCount = -1;
       api = {
@@ -383,6 +383,8 @@ Object.assign(UI, (function () {
       h('div.t-small.center', { style: { marginTop: '10px', opacity: .7 } }, 'Mistlecroft ' + (MC.version || '') + ' · an original game'));
     const close = sheet(body);
   }
+  /* the two links under the gatehouse and the lobby: the five-page introduction, and the guide with worked examples (46_guide.js) */
+  const learnRow = () => h('div.row.center.wrap.learn-row', null, h('button.link-btn', { onclick: () => { tap(); howTo(); } }, 'How to play'), h('button.link-btn', { onclick: () => { tap(); UI.guide.open(); } }, 'Learn the mini-games'));
   const HOWTO = [
     { art: () => h('div.htp-art', null, Art.card({ type: 'challenge', title: 'Spire Race', art: 'broom', size: 178 })), t: 'One evening, one term', b: 'A game is a single school term: a handful of short magical challenges, a different mix every night. About 40 minutes, one winner.' },
     { art: () => { const w = h('div.row.center', { style: { gap: '0' } }); const s = Art.seal({ color: '#8e1f2c', glyph: 'eye', size: 84 }); w.appendChild(Art.card({ type: 'spell', title: 'Kindlewink', art: 'eye', size: 112, flipped: true })); s.style.marginLeft = '-24px'; w.appendChild(s); return w; }, t: 'Choose in secret', b: 'Every challenge starts with a secret choice on your own phone. Then every phone reveals at the same moment — nobody waits for anybody.' },
@@ -396,7 +398,8 @@ Object.assign(UI, (function () {
     track.addEventListener('scroll', () => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i)); }, { passive: true });
     const next = h('button.btn.block', { onclick: () => { tap(); const i = Math.round(track.scrollLeft / track.clientWidth); if (i >= HOWTO.length - 1) close(); else track.scrollTo({ left: (i + 1) * track.clientWidth, behavior: 'smooth' }); } }, 'Next');
     track.addEventListener('scroll', () => { const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); next.textContent = i >= HOWTO.length - 1 ? 'Got it' : 'Next'; }, { passive: true });
-    const close = sheet(h('div.stack', { style: { gap: '12px' } }, h('div.panel-title', { style: { margin: '0' } }, h('div.t-label', null, 'How to play')), track, dots, next));
+    const close = sheet(h('div.stack', { style: { gap: '12px' } }, h('div.panel-title', { style: { margin: '0' } }, h('div.t-label', null, 'How to play')), track, dots, next,
+      h('div.row.center', null, h('button.link-btn', { onclick: () => { tap(); UI.guide.open(); } }, 'Learn the mini-games, with examples'))));
   }
 
   /* ---------------------------------------------------------------- routing */

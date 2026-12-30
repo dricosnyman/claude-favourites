@@ -1,5 +1,9 @@
 // Runs every worked example of the guide through the game's own scoring code.
-const fs = require('fs'), [, , enginePath, pagePath] = process.argv;
+// node dev/guide/check-examples.js [path to 10_engine.js] [file with the /*DATA*/ block]   (defaults: src/10_engine.js, src/45_guide_data.js)
+// Also run by `node tools/test.js`: check(enginePath, dataPath, log) returns { checks, bad }.
+const fs = require('fs'), path = require('path');
+function check(enginePath, pagePath, log) {
+log = log || (m => console.log(m));
 let src = fs.readFileSync(enginePath, 'utf8');
 const mark = "if (typeof module !== 'undefined' && module.exports) module.exports = API;";
 if (!src.includes(mark)) throw new Error('export line not found');
@@ -11,7 +15,7 @@ const G = new Function(page.split('/*DATA*/')[1].split('/*END*/')[0] + ';return 
 const O = ['Y', 'B', 'C', 'D'], map = a => Object.fromEntries(O.map((p, i) => [p, a[i]]));
 const cell = f => f.slice(3).map(s => (s.split('|')[2] || '').replace('−', '-'));
 const glowIn = f => f.slice(3).map(s => { const x = s.match(/\+(\d+) Glow\}/); return x ? +x[1] : null; });
-let bad = 0; const ok = (n, a, b) => { const g = JSON.stringify(a) === JSON.stringify(b); if (!g) bad++; console.log((g ? 'ok   ' : 'WRONG') + ' ' + n + (g ? '' : '  engine ' + JSON.stringify(a) + '  page ' + JSON.stringify(b))); };
+let bad = 0, checks = 0; const ok = (n, a, b) => { const g = JSON.stringify(a) === JSON.stringify(b); checks++; if (!g) bad++; log((g ? 'ok   ' : 'WRONG') + ' ' + n + (g ? '' : '  engine ' + JSON.stringify(a) + '  guide ' + JSON.stringify(b)), g); };
 function mk() {
   const P = {}; for (const p of O) P[p] = { id: p, sparks: 2, ings: [], bond: 0, glow: 0, st: { duskDown: 0 }, spells: [], book: [], potions: [] };
   return { g: { N: 4, order: O.slice(), P, dusk: 5, log: [], events: [], modifier: null, villain: 'gloam', creature: null }, ev: [] };
@@ -29,7 +33,7 @@ function finish(id, S, ch, page) {
   if (id !== 'market') ok(id + ' Glow', O.map(p => pl[p].award), glowIn(last));
   return { r, sc, pl };
 }
-const T = (id, fn) => { try { fn(); } catch (e) { bad++; console.log('ERROR ' + id + ' ' + e.stack.split('\n').slice(0,3).join(' ')); } };
+const T = (id, fn) => { try { fn(); } catch (e) { bad++; checks++; log('ERROR ' + id + ' ' + e.stack.split('\n').slice(0,3).join(' '), false); } };
 
 T('duel', () => { const S = S0(), ch = ch0('duel'); CH.duel.init(S, S.g, ch, R);
   const V = [[[[5, 2], 0, 'C'], [[4, 3], 1, 'Y'], [[6, 1], 0, 'Y'], [[3, 3], 0, 'B']], [[[6, 4], 1, 'B'], [[5, 1], 0, 'C'], [[4, 2], 1, 'B'], [[6, 5], 0, 'Y']], [[[3, 1], 0, 'D'], [[6, 2], 0, 'C'], [[5, 5], 0, 'Y'], [[4, 3], 0, 'B']]];
@@ -61,4 +65,7 @@ T('cauldron', () => { const S = S0(), ch = ch0('cauldron'); ch.data = { heat: ma
 T('warding', () => { const S = S0(), ch = ch0('warding'); CH.warding.init(S, S.g, ch); const W = [[[3, 2, 4, 0], [2, 4, 3], { Y: 2 }], [[2, 3, 2, 1], [5, 4, 1], {}]];
   W.forEach(([c, s, x], i) => { ch.round = i + 1; ch.rd = rd0(); ch.rd.commit = {}; O.forEach((p, j) => { ch.data.light[p] -= c[j]; ch.rd.commit[p] = c[j] + (x[p] || 0); }); ch.rd.strength = s; ch.rd.strengthBase = K.WARD_BASE[4]; CH.warding.resolve(S, S.g, ch); ok('warding wave ' + (i + 1), O.map(p => String(ch.data.pts[p])), cell(game('warding').f[i + 1])); }); ok('warding holds, breaks', ch.data.waves.map(w => w.hold), [true, false]); finish('warding', S, ch); });
 T('rune', () => { const S = S0(), ch = ch0('rune'); CH.rune.init(S, S.g, ch); ch.data.runes = { Y: [4, 5, 3, 6], B: [6, 6, 6], C: [6, 3, 6], D: [5, 3, 4, 2] }; finish('rune', S, ch); const p = K.RUNE_PATTERNS; ok('rune pattern values', [p.pair, p.run3, p.twoPair, p.three, p.run4, p.four], [3, 6, 7, 9, 12, 15]); });
-console.log(bad ? bad + ' PROBLEMS' : 'ALL EXAMPLES MATCH THE GAME');
+return { checks, bad };
+}
+module.exports = { check };
+if (require.main === module) { const root = path.join(__dirname, '..', '..'), r = check(process.argv[2] || path.join(root, 'src', '10_engine.js'), process.argv[3] || path.join(root, 'src', '45_guide_data.js')); console.log(r.bad ? r.bad + ' PROBLEMS' : 'ALL EXAMPLES MATCH THE GAME (' + r.checks + ' checks)'); process.exit(r.bad ? 1 : 0); }

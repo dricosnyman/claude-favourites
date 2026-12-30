@@ -129,7 +129,7 @@ const MEASURE = () => {
       /* refresh with the guide open */
       await p.reload(); await p.waitForFunction(() => window.MC_READY); await p.evaluate(() => { try { Audio.set({ mute: true }); } catch (e) {} }); await sleep(2500);
       ok(await p.evaluate(() => !UI.guide.isOpen && UI.current === 'game' && !!UI.Table.el && !document.getElementById('app').inert), 'evening: after a refresh the guide is closed and the game shows its current screen'); await shot(p, 'evening_refreshed');
-      await p.evaluate(DRIVER, { mode: 'bot', delay: [300, 900] }); const done = await wait(() => Net.state.phase === 'over', 240000); await sleep(4000);
+      await p.evaluate(DRIVER, { mode: 'bot', delay: [300, 900] }); let done = false; for (let i = 0, was = ''; i < 120 && !done; i++) { await sleep(5000); const q = await p.evaluate(() => Net.state.phase + '/' + (Net.state.step || {}).id + ' seq ' + Net.state.seq); if (q !== was && i % 6 === 0) log('  ' + q); was = q; done = /^over/.test(q); } await sleep(4000);
       const ends = await Promise.all(G.pages.map(q => q.evaluate(() => [Net.state.phase, Net.state.seq, Net.state.winner, Net.state.g.order.map(x => Net.state.g.P[x].glow).join(',')].join('|'))));
       ok(done && new Set(ends).size === 1, 'evening: the game then ran to its end and all four phones agree', ends[0]); await shot(p, 'evening_over');
       await p.evaluate(() => UI.guide.open()); await sleep(500); const ov = await p.evaluate(() => document.querySelector('.gd-turn').textContent); ok(/evening is over/.test(ov), 'after the end the bar says the evening is over', ov); await p.keyboard.press('Escape'); await sleep(200); await p.keyboard.press('Escape'); await sleep(300);

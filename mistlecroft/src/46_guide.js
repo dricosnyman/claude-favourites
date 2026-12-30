@@ -62,7 +62,7 @@ UI.guide = (function () {
     if (key !== S.turnKey) {
       el.className = 'gd-turn' + (key ? ' ' + key : ' hide'); el.innerHTML = '';
       if (key) {
-        const txt = h('span.gd-tt'), go = h('button.btn.small' + (key === 'turn' ? '' : '.glass'), { onclick: () => { tap(); close(); } }, key === 'turn' ? 'Go' : 'Back to the game');
+        const txt = h('span.gd-tt'), go = h('button.btn.small' + (key === 'turn' ? '' : '.glass'), { onclick: () => { tap(); close(); } }, key === 'turn' ? 'Go' : 'To the game');
         el.appendChild(h('span.gd-ti', { html: Art.icon(key === 'turn' ? 'bell' : key === 'over' ? 'trophy' : key === 'paused' ? 'pause' : 'lantern', 20) })); el.appendChild(txt);
         if (key !== 'on') el.appendChild(go); S.turnTxt = txt;
       }

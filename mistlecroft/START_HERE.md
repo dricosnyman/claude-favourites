@@ -22,12 +22,13 @@ This note is for a Claude session that takes over with only this repository. Rea
 | `src/20_net.js` | multiplayer: Supabase action log, presence, referee, "ghost" players |
 | `src/30_art.js`, `40_screens.js`, `41_table.js`, `50_audio.js`, `shell.html` | art toolkit, lobby screens, in-game frame and step system, sound, design tokens |
 | `src/42_challenges.*`, `src/43_finale.*` | bespoke screens for the challenges, and the finale and ending |
+| `src/44_practice.*`, `src/45_guide_data.js`, `src/46_guide.*` | practice against bots; the texts and worked examples of "Learn the mini-games" (the only copy); the screen that shows them |
 | `HANDOFF_ENGINE.md`, `HANDOFF_SCREENS.md`, `HANDOFF_CHALLENGES.md`, `HANDOFF_FINALE.md` | exact state and next step of each part (the finale's is a record of finished work) |
 | `dev/` | test scripts, notes and screenshots (`dev/shots/`) |
 
 ## Commands (from `mistlecroft/`)
 - Build: `node tools/build.js --out dist --art art`, then serve `dist/`. `?local=1` plays without a server, with several tabs in one browser.
-- Engine tests: `node tools/test.js`. Simulations: `node tools/sim.js --games 2000 --players 4 --length long` or `--bands`.
+- Engine tests: `node tools/test.js` (they also replay every example of the mini-game guide through the engine). Simulations: `node tools/sim.js --games 2000 --players 4 --length long` or `--bands`.
 - Four-phone test: `node tools/e2e.js` (local) or `node tools/e2e.js --live` (real servers). `--dist <dir>` tests an existing build.
 
 ## Services
@@ -35,12 +36,11 @@ This note is for a Claude session that takes over with only this repository. Rea
 - **Vercel** project `mistlecroft` (`prj_MtSwo0wusmilzcd0UlVqrbQPCnWM`, team `team_tn45WJ0FpcwL8ifGNIy7hRt8`). Pushing does NOT publish. To publish, create a production deployment with the Vercel tools: `gitSource` = github, org `dricosnyman`, repo `claude-favourites`, this branch, `project: mistlecroft`, `target: production`. Settings are in `vercel.json`. Then open the site and check it.
 - A cloud session needs these hosts allowed: `dczcuklexllvrnoniecw.supabase.co`, `mistlecroft.vercel.app`.
 
-## Resume here (kept current; last updated 29 December 2026, 22:55 UTC)
+## Resume here (kept current; last updated 30 December 2026)
 The tip of `claude/nice-johnson-a013mi` is always safe to deploy: engine tests and the build pass before every push.
-**The live site is behind this branch.** On 29 December at 22:50 UTC it showed `main` at `2756e58` byte for byte: all eleven
-challenge screens, the finale and practice mode, but **not** the 17 text corrections, the small-phone fixes or the Cauldron
-target fix that came after. This branch holds everything: `main` was merged into it (practice mode, no conflicts). The owner
-publishes; a session does not.
+**This branch is ahead of `main` by one feature: "Learn the mini-games"** (30 December, see the section at the end of this
+file). `main` is at `5882647`, which holds everything before it. The owner publishes; a session does not, and does not push
+to `main`.
 
 **The work the owner asked for is finished.** Nothing is half done. What is left is the owner's: publish, then try it on real phones.
 
@@ -107,3 +107,42 @@ publishes; a session does not.
 - `src/44_practice.js/.css`: setup screen and tips. Check the tip texts against `RULES.md` whenever a rule changes.
 - `src/20_net.js`: `PRACTICE`, `isBot`, `botTurn`, `seatBots` (local backend, no timeouts, bots play as themselves through `Engine.bot`). `src/40_screens.js`: the button, routing and settings line. `src/41_table.js`: no fuse in practice.
 - Test: `node dev/qa/practice.js --n 3` (a whole game by touch, with a refresh and 20 s offline) and `--wait 45` (nobody moves on while the player thinks).
+
+## Learn the mini-games (added 30 December 2026)
+A guide inside the game: a list of the eleven mini-games; for each one the goal, what you do, how you score, a tip, and a worked
+example for four players (You, Ben, Cleo, Dev) with Watch/Pause, Back, Next, swipe and the arrow keys. A first page, "Know these
+things first", holds six basics and the Glow-per-place table (read from `Engine.K.AWARDS`, not typed in again).
+- **Where players find it:** "Learn the mini-games" next to "How to play" on the first screen and in the lobby; a link at the
+  bottom of the "How to play" sheet; and during an evening: tap the title at the top, then "Mini-games" in "This evening",
+  which opens the mini-game being played.
+- **One source:** `src/45_guide_data.js` (`UI.GuideData`). The header of that file explains the short notation of the examples.
+  The stand-alone page it came from (`dev/guide/guide-source.html`) was deleted so that there is only one copy.
+- **The screen:** `src/46_guide.js/.css` (`UI.guide.open(id, { tab, at })`, `UI.guide.close()`). It is a layer over the current
+  screen (z-index 52: above sheets, below toasts and the reconnect notice). It sends nothing, does not pause or change the
+  game, and the table keeps drawing underneath, so closing always shows the current screen. `#app` is `inert` while it is open.
+  After a refresh the guide is closed. Reopened within ten minutes it returns to the same page and step.
+- **Noticing your turn:** a bar under the title, checked every 0.4 s. In an evening it says "It is your turn in the game: N s
+  left" with a "Go" button, chimes and buzzes once, and turns red for the last 10 seconds. In practice mode there is no countdown.
+- **Not on the title card:** a "See a full example" line under the demo was tried and removed. At 360×640 and 375×812 it pushed
+  the card below the fold for 20 of 22 title cards.
+- **Tests:** `node tools/test.js` has a section "the mini-game guide": `dev/guide/check-examples.js` replays all examples
+  through the engine's own scoring (54 checks) and fails the run if a rule change breaks one; it also checks that the guide
+  covers exactly the engine's mini-games under the engine's names. Numbers that stand only in a sentence are **not** checked
+  by a machine: after a rule change read the sentences of that mini-game too.
+  `node dev/qa/guide.js` (local only, no network) opens every page and step at 360×640, 375×812, 915×412 and 1280×800 and
+  checks the buttons, Watch, and opening and closing from the first screen, the lobby, practice mode and the middle of an
+  evening with a refresh. `--only layout` or `--only flows` runs half of it.
+- **Checked on 30 December, all local, nothing on the network:** engine tests 478 pass (474 plus the guide's four);
+  `dev/qa/guide.js`: 65 pages and steps at each of the four sizes with no sideways scrolling, nothing sticking out and the
+  buttons on screen, also in reduced motion at 360×640; Watch stops at the last step and when the guide closes; all open and
+  close flows pass, including a reader who does nothing (the step ends by its own timer, the guide stays open) and a refresh;
+  `tools/e2e.js` local 28 checks; a whole evening with 6 players at 360×640 (341 moves, with refreshes); `dev/qa/practice.js`
+  with one bot at 360×640. Not checked: real phones, sound by ear, a screen reader, and the published site.
+- **Texts corrected against the engine** when the guide was built in (the examples' numbers were all right; these are sentences):
+  Sparks do not reroll in Stargazer's Tug or The Warding, and the bottom-half Spark is not a refund; which rolls never Surge, and
+  "two extra dice for each 6"; the leader is whoever led when the mini-game began; a Test in The Sulking Beast is once per
+  mini-game and only in rounds 1 and 2; Warding: level players each lose 1 or each get 2, and the villain's dice for every table
+  size; Tug: a die stays between 1 and 6; Mirrors: everybody at mirrors 1 and 2 gets the extra, and there is no tie-break;
+  Market: what the places still decide; Cauldron example: Ben cannot see that you settle; Mirrors example: why Ben finished last;
+  Pantry: "cook-golem", the game's own word.
+

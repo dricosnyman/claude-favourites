@@ -1,4 +1,4 @@
-/* node dev/qa/guide.js [--dist dir] [--only layout|flows] [--vp 360x640,375x812,915x412,1280x800]
+/* node dev/qa/guide.js [--dist dir] [--only layout|flows] [--vp 360x640,375x812,915x412,1280x800] [--calm (reduced motion, layout part)]
    The "Learn the mini-games" guide (src/46_guide.js) in a real browser, local mode only: nothing here touches the network.
    layout: every page and every step of every example at each size. Fails on sideways scrolling, on anything wider than its box,
            on a button of the example outside the screen, and if Watch does not stop at the last step or when the guide closes.
@@ -31,7 +31,7 @@ const MEASURE = () => {
 
   /* ------------------------------------------------------------ layout */
   if (only !== 'flows') for (const vp of opt('vp', '360x640,375x812,915x412,1280x800').split(',')) {
-    const { b, ctx } = await launch({ vp, dsf: vp === '1280x800' ? 1 : 2 }), p = await boot(ctx), dir = path.join(out, vp); fs.mkdirSync(dir);
+    const { b, ctx } = await launch({ vp, dsf: vp === '1280x800' ? 1 : 2, calm: A.includes('--calm') }), p = await boot(ctx), dir = path.join(out, vp); fs.mkdirSync(dir);
     const ids = await p.evaluate(() => UI.GuideData.games.map(g => [g.id, g.f.length])); let n = 0, worst = 0; const bad = [];
     /* the game's own fonts first: a browser fetches each weight of a font the first time any screen shows it, so they are loaded before counting */
     await p.evaluate(async () => { await Promise.all([...document.fonts].map(f => f.load().catch(() => {}))); await document.fonts.ready; });

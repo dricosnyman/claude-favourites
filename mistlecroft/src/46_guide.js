@@ -106,7 +106,7 @@ UI.guide = (function () {
     const bW = h('button.btn.small.gd-w', { onclick: () => { tap(); P.t ? stop() : watch(); } }, 'Watch'), bB = h('button.btn.small.glass', { 'aria-label': 'Previous step', onclick: () => { tap(); stop(); go(P.at - 1); } }, 'Back'), bN = h('button.btn.small.glass', { 'aria-label': 'Next step', onclick: () => { tap(); stop(); go(P.at + 1); } }, 'Next');
     const dots = h('div.gd-dots', { 'aria-hidden': 'true' }, g.f.map(() => h('i')));
     const draw = dir => {
-      const fr = frame(g, P.at); stage.innerHTML = ''; stage.appendChild(fr); stage.style.minHeight = '';
+      const fr = frame(g, P.at); stage.innerHTML = ''; stage.appendChild(fr);
       if (dir && !calm()) fr.animate([{ opacity: 0, transform: 'translateX(' + (dir > 0 ? 26 : -26) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.16,1,.3,1)' });
       out.textContent = 'Step ' + (P.at + 1) + ' of ' + N; bB.disabled = P.at === 0; bN.disabled = P.at === N - 1; [...dots.children].forEach((d, i) => d.classList.toggle('on', i === P.at));
       if (last && last.id === g.id) last.at = P.at;
@@ -117,6 +117,8 @@ UI.guide = (function () {
     const stop = () => { clearTimeout(P.t); P.t = 0; bW.textContent = P.at >= N - 1 ? 'Watch again' : 'Watch'; bW.classList.remove('on'); bar(0); };
     const tick = () => { const ms = wait(); bar(ms); P.t = setTimeout(() => { if (!root || !stage.isConnected) return stop(); go(P.at + 1); if (P.at >= N - 1) stop(); else tick(); }, ms); };
     const watch = () => { if (P.at >= N - 1) { P.at = 0; draw(-1); } bW.textContent = 'Pause'; bW.classList.add('on'); tick(); };
+    /* on a phone the buttons must not jump from step to step: the stage is as tall as the tallest step of this example */
+    const fit = () => { if (!stage.isConnected || stage.offsetParent === null) return; stage.style.setProperty('--gd-h', '0px'); let mx = 0; for (let k = 0; k < N; k++) { stage.innerHTML = ''; stage.appendChild(frame(g, k)); mx = Math.max(mx, stage.scrollHeight); } stage.style.setProperty('--gd-h', mx + 'px'); P.fitW = innerWidth; draw(0); };
     let x0 = null, y0 = 0;
     stage.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     stage.addEventListener('touchend', e => { if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.4) { stop(); go(P.at + (dx < 0 ? 1 : -1)); } }, { passive: true });
@@ -127,9 +129,9 @@ UI.guide = (function () {
           h('div.gd-tip', null, h('b', null, 'How to do well. '), g.tip), h('button.btn.small.glass.gd-toex', { onclick: () => { tap(); setTab('example'); } }, h('span', { html: Art.icon('play', 18) }), 'See the example'), pager(g.id, 'wide')),
         h('div.gd-ex', null, h('div.t-label.gd-exh', null, 'An example with four players'), stage, h('div.gd-ctl', null, prog, bW, bB, bN, h('span.gd-step', null, dots, out)))),
       pager(g.id, 'narrow'));
-    const setTab = t => { P.tab = t; el.dataset.tab = t; tabs.forEach((b, i) => { const on = (i ? 'example' : 'rules') === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); }); if (t !== 'example') stop(); if (last && last.id === g.id) last.tab = t; if (S && S.body) S.body.scrollTop = 0; };
+    const setTab = t => { P.tab = t; el.dataset.tab = t; tabs.forEach((b, i) => { const on = (i ? 'example' : 'rules') === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); }); if (t !== 'example') stop(); else if (P.fitW !== innerWidth) fit(); if (last && last.id === g.id) last.tab = t; if (S && S.body) S.body.scrollTop = 0; };
     setTab(P.tab); draw(0);
-    el.gd = { stop, key: k => { if (el.dataset.tab !== 'example' && getComputedStyle(tabs[0].parentNode).display !== 'none') return false; stop(); go(P.at + k); return true; } };
+    el.gd = { stop, fit: () => { if (P.fitW !== innerWidth) fit(); }, key: k => { if (el.dataset.tab !== 'example' && getComputedStyle(tabs[0].parentNode).display !== 'none') return false; stop(); go(P.at + k); return true; } };
     return el;
   }
 
@@ -143,6 +145,7 @@ UI.guide = (function () {
     S.ttl.textContent = g ? g.n : id === 'basics' ? 'Know these things first' : 'Learn the mini-games'; S.ttl.classList.toggle('big', !!S.id);
     S.sub.textContent = g ? 'Mini-game ' + (games().indexOf(g) + 1) + ' of ' + games().length : ''; S.body.classList.toggle('game', !!g);
     if (!calm()) el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)' });
+    if (el.gd) el.gd.fit();
     try { S.ttl.focus({ preventScroll: true }); } catch (e) {}
   }
   function back() { if (!root) return; if (S.id) { snd('page', { vol: .35 }); show(null); } else close(); }
@@ -152,6 +155,7 @@ UI.guide = (function () {
     else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && S.page && S.page.gd && !/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) { if (S.page.gd.key(e.key === 'ArrowRight' ? 1 : -1)) e.preventDefault(); }
   }
   const onHide = () => { if (root && document.hidden && S.page && S.page.gd) S.page.gd.stop(); };
+  const onSize = () => { if (root && S.page && S.page.gd) S.page.gd.fit(); };
   function open(id, o) {
     if (!D()) return;
     document.querySelectorAll('.scrim').forEach(s => s.click());            // a sheet that led here closes itself
@@ -164,14 +168,14 @@ UI.guide = (function () {
       turnEl, body);
     S = { body, turnEl, backBtn, sub, ttl, turnKey: null, page: null, id: null };
     document.body.appendChild(root); const app = document.getElementById('app'); if (app) app.inert = true;
-    document.addEventListener('keydown', onKey, true); document.addEventListener('visibilitychange', onHide);
+    document.addEventListener('keydown', onKey, true); document.addEventListener('visibilitychange', onHide); window.addEventListener('resize', onSize);
     snd('page', { vol: .5 });
     if (!id && last && Date.now() - last.when < RESUME_MS) show(last.id, { tab: last.tab, at: last.at }); else show(id || null, o);
     notice(); S.turnKey = S.turnKey || ''; S.iv = setInterval(notice, 400);
   }
   function close() {
     if (!root) return; const el = root, s = S; if (s.page && s.page.gd) s.page.gd.stop(); clearInterval(s.iv); if (last) last.when = Date.now();
-    root = null; S = null; document.removeEventListener('keydown', onKey, true); document.removeEventListener('visibilitychange', onHide);
+    root = null; S = null; document.removeEventListener('keydown', onKey, true); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('resize', onSize);
     const app = document.getElementById('app'); if (app) app.inert = false;
     el.classList.add('out'); setTimeout(() => el.remove(), calm() ? 0 : 260); snd('page', { vol: .4 });
     try { if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true }); } catch (e) {} lastFocus = null;

@@ -68,7 +68,7 @@
 .gd-pager{display:flex;justify-content:space-between;gap:10px}.gd-pager .link-btn{padding:10px 2px;text-align:left}.gd-pager .link-btn:last-child{text-align:right}
 .gd button:focus-visible{outline:3px solid var(--candle);outline-offset:2px}
 
-@media (max-width:819px){.gd-exh{display:none}.gd-stage{padding-top:12px}}
+@media (max-width:819px){.gd-exh{display:none}.gd-stage{padding-top:12px;min-height:var(--gd-h,0)}}
 @media (max-width:380px){.gd-ctl{gap:5px;padding:8px 9px 11px}.gd-ctl .btn{padding:0 10px;font-size:13px}.gd-ctl .gd-w{min-width:80px}.gd-stage{padding:8px 9px 10px}.gd-fx{font-size:15.5px}.gd-out{font-size:13px}}
 /* wide screens and phones on their side: the rules and the example side by side, no tabs; each column scrolls by itself and the buttons of the example stay in view */
 @media (min-width:820px){
